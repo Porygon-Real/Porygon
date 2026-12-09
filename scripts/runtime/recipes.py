@@ -337,6 +337,152 @@ RECIPES: dict[str, dict[str, Any]] = {
     "matomo": {"tag": "matomo:5", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
                "health": tcp_http_check(80), "admin": ["apachectl", "-t"], "log": "docker_logs",
                "start_period": 60},
+    # ---------------------------------------------------------------- batch 4
+    # A third held-out set, 30 images, run through the identical protocol. The
+    # emphasis is the base-image axis, because batch 1's finding (a GNU coreutils
+    # multicall binary hiding the applet name) came from there: batches 1-3 are
+    # 46 Debian/glibc, 13 Alpine, 5 UBI 9 and 2 Debian-slim, and nothing else.
+    # Every image reuses an existing load driver, so this batch adds no driver code.
+
+    # Base-image and packaging families not present in batches 1-3.
+    "busybox-httpd": {"tag": "busybox:latest", "port": 80, "driver": "http",
+                      "cmd": ["sh", "-c", "mkdir -p /www && printf 'ok\\n' > /www/index.html && "
+                                          "exec httpd -f -v -p 80 -h /www"],
+                      "health": wget_check(80), "admin": ["busybox", "--list"], "log": "docker_logs"},
+    "wolfi-nginx": {"tag": "cgr.dev/chainguard/nginx:latest-dev", "port": 8080, "driver": "http",
+                    "health": wget_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "wolfi-python": {"tag": "cgr.dev/chainguard/python:latest-dev", "port": 8000, "driver": "http",
+                     "cmd": ["-m", "http.server", "8000"], "health": wget_check(8000),
+                     "admin": ["python", "-m", "pip", "list"], "log": "docker_logs"},
+    "bci-python": {"tag": "registry.suse.com/bci/python:3.12", "port": 8000, "driver": "http",
+                   "cmd": ["python3", "-m", "http.server", "8000"], "health": tcp_http_check(8000),
+                   "admin": ["python3", "-m", "pip", "list"], "log": "docker_logs"},
+    "bci-nodejs": {"tag": "registry.suse.com/bci/nodejs:22", "port": 3000, "driver": "http",
+                   "cmd": ["node", "-e", NODE_SERVER], "health": tcp_http_check(3000),
+                   "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "bitnami-nginx": {"tag": "bitnami/nginx:latest", "port": 8080, "driver": "http",
+                      "health": curl_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "s6-nginx": {"tag": "lscr.io/linuxserver/nginx:latest", "port": 80, "driver": "http",
+                 "env": {"PUID": "1000", "PGID": "1000", "TZ": "Etc/UTC"},
+                 "health": curl_check(80), "admin": ["nginx", "-t"], "log": "docker_logs",
+                 "start_period": 60},
+
+    # Service types not present in batches 1-3.
+    "jetty": {"tag": "jetty:12-jre21", "port": 8080, "driver": "http", "paths": ["/"],
+              "health": tcp_http_check(8080), "admin": ["java", "-version"], "log": "docker_logs",
+              "start_period": 60},
+    "emqx": {"tag": "emqx/emqx:5.8", "port": 1883, "driver": "mqtt",
+             "env": {"EMQX_NODE__COOKIE": THROWAWAY_PASSWORD, "EMQX_LOG__CONSOLE__LEVEL": "warning"},
+             "health": "emqx ctl status", "admin": ["emqx", "ctl", "broker"], "log": "docker_logs",
+             "start_period": 120},
+    "openresty": {"tag": "openresty/openresty:alpine", "port": 80, "driver": "http",
+                  "health": wget_check(80), "admin": ["openresty", "-t"], "log": "docker_logs"},
+    "verdaccio": {"tag": "verdaccio/verdaccio:6", "port": 4873, "driver": "http",
+                  "paths": ["/", "/-/ping"], "health": wget_check(4873, "/-/ping"),
+                  "admin": ["node", "--version"], "log": "docker_logs", "start_period": 60},
+    "swagger-ui": {"tag": "swaggerapi/swagger-ui:latest", "port": 8080, "driver": "http",
+                   "health": wget_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "pgadmin": {"tag": "dpage/pgadmin4:latest", "port": 80, "driver": "http",
+                "paths": ["/misc/ping", "/login"],
+                "env": {"PGADMIN_DEFAULT_EMAIL": "porygon-rt@example.invalid",
+                        "PGADMIN_DEFAULT_PASSWORD": THROWAWAY_PASSWORD,
+                        "PGADMIN_LISTEN_PORT": "80", "PGADMIN_CONFIG_SERVER_MODE": "False"},
+                "health": wget_check(80, "/misc/ping"), "admin": ["python3", "-m", "pip", "list"],
+                "log": "docker_logs", "start_period": 120},
+    "mailpit": {"tag": "axllent/mailpit:latest", "port": 8025, "driver": "http",
+                "paths": ["/readyz", "/api/v1/info"], "health": wget_check(8025, "/readyz"),
+                "admin": ["/mailpit", "version"], "log": "docker_logs"},
+    "vaultwarden": {"tag": "vaultwarden/server:latest", "port": 80, "driver": "http",
+                    "paths": ["/alive", "/api/config"],
+                    "env": {"ADMIN_TOKEN": THROWAWAY_PASSWORD, "SIGNUPS_ALLOWED": "false",
+                            "ROCKET_ADDRESS": "0.0.0.0", "ROCKET_PORT": "80"},
+                    "health": curl_check(80, "/alive"), "admin": ["/vaultwarden", "--version"],
+                    "log": "docker_logs", "start_period": 60},
+    "nocodb": {"tag": "nocodb/nocodb:latest", "port": 8080, "driver": "http",
+               "paths": ["/api/v1/health", "/dashboard"],
+               "env": {"NC_DISABLE_TELE": "true"},
+               "health": wget_check(8080, "/api/v1/health"), "admin": ["node", "--version"],
+               "log": "docker_logs", "start_period": 120},
+    "kong-dbless": {"tag": "kong:3.8", "port": 8001, "driver": "http",
+                    "paths": ["/status", "/"],
+                    "env": {"KONG_DATABASE": "off", "KONG_ADMIN_LISTEN": "0.0.0.0:8001",
+                            "KONG_PROXY_LISTEN": "0.0.0.0:8000",
+                            "KONG_DECLARATIVE_CONFIG_STRING": "_format_version: \'3.0\'"},
+                    "health": curl_check(8001, "/status"), "admin": ["kong", "version"],
+                    "log": "docker_logs", "start_period": 90},
+
+    # New versions of services already covered, for a within-service version axis.
+    "redis-8": {"tag": "redis:8", "port": 6379, "driver": "redis", "health": "redis-cli ping",
+                "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs"},
+    "valkey-8-alpine": {"tag": "valkey/valkey:8-alpine", "port": 6379, "driver": "redis",
+                        "health": "valkey-cli ping", "admin": ["valkey-cli", "INFO", "server"],
+                        "log": "docker_logs"},
+    "postgres-17-alpine": {"tag": "postgres:17-alpine", "port": 5432, "driver": "postgres",
+                           "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                                   "POSTGRES_DB": "porygon_rt"},
+                           "health": "pg_isready -U postgres -d porygon_rt",
+                           "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                           "log": "docker_logs", "start_period": 60},
+    "mysql-8.0": {"tag": "mysql:8.0", "port": 3306, "driver": "mysql",
+                  "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                  "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                  "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                  "log": "docker_logs", "start_period": 120},
+    "mariadb-10.11": {"tag": "mariadb:10.11", "port": 3306, "driver": "mysql",
+                      "env": {"MARIADB_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MARIADB_DATABASE": "porygon_rt"},
+                      "health": "healthcheck.sh --connect --innodb_initialized",
+                      "admin": ["mariadb-admin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                      "log": "docker_logs", "start_period": 90},
+    "mongo-6": {"tag": "mongo:6", "port": 27017, "driver": "mongo",
+                "health": "mongosh --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1",
+                "admin": ["mongosh", "--quiet", "--eval", "JSON.stringify(db.serverStatus().connections)"],
+                "log": "docker_logs", "start_period": 60},
+    "node-24-alpine": {"tag": "node:24-alpine", "port": 3000, "driver": "http",
+                       "cmd": ["node", "-e", NODE_SERVER], "health": wget_check(3000),
+                       "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "php84": {"tag": "php:8.4-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
+              "cmd": ["bash", "-c", "echo '<?php echo date(\"c\"), \"\\n\";' > /var/www/html/index.php && "
+                                    "exec apache2-foreground"],
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"],
+              "log": "docker_logs"},
+    "python-3.13": {"tag": "python:3.13", "port": 8000, "driver": "http",
+                    "cmd": ["python", "-m", "http.server", "8000"], "health": curl_check(8000),
+                    "admin": ["python", "-m", "pip", "list"], "log": "docker_logs"},
+    "golang-1.23": {"tag": "golang:1.23", "port": 8080, "driver": "http",
+                    "cmd": ["go", "run", "/src/main.go"],
+                    "env": {"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=mod"}, "mount_go_source": True,
+                    "health": curl_check(8080), "admin": ["go", "version"], "log": "docker_logs",
+                    "start_period": 120},
+    "tomcat-10": {"tag": "tomcat:10-jdk21", "port": 8080, "driver": "http",
+                  "health": tcp_http_check(8080), "admin": ["catalina.sh", "version"],
+                  "log": "docker_logs", "start_period": 60},
+    "traefik-3.2": {"tag": "traefik:v3.2", "port": 8080, "driver": "http",
+                    "paths": ["/ping", "/api/overview", "/api/rawdata"],
+                    "cmd": ["--api.insecure=true", "--ping=true", "--entrypoints.web.address=:80"],
+                    "health": "traefik healthcheck --ping", "admin": ["traefik", "version"],
+                    "log": "docker_logs"},
+
+    # Batch 4 reserves, used in this order when a primary cannot be run.
+    "meilisearch": {"tag": "getmeili/meilisearch:v1.11", "port": 7700, "driver": "http",
+                    "paths": ["/health", "/version"],
+                    "env": {"MEILI_MASTER_KEY": THROWAWAY_PASSWORD, "MEILI_ENV": "development",
+                            "MEILI_NO_ANALYTICS": "true"},
+                    "health": curl_check(7700, "/health"), "admin": ["meilisearch", "--version"],
+                    "log": "docker_logs"},
+    "clickhouse": {"tag": "clickhouse/clickhouse-server:24.8-alpine", "port": 8123, "driver": "http",
+                   "paths": ["/ping", "/?query=SELECT%201"],
+                   "env": {"CLICKHOUSE_SKIP_USER_SETUP": "1"},
+                   "health": wget_check(8123, "/ping"),
+                   "admin": ["clickhouse-client", "--query", "SELECT version()"],
+                   "log": "docker_logs", "start_period": 90},
+    "caddy-alpine": {"tag": "caddy:2-alpine", "port": 80, "driver": "http", "health": wget_check(80),
+                     "admin": ["caddy", "version"], "log": "docker_logs"},
+    "httpd-bookworm": {"tag": "httpd:2.4-bookworm", "port": 80, "driver": "http",
+                       "health": tcp_http_check(80), "admin": ["httpd", "-t"], "log": "docker_logs"},
+    "ruby-3.2": {"tag": "ruby:3.2", "port": 4567, "driver": "http",
+                 "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
+                 "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+
 }
 
 PILOT = "redis"
@@ -373,3 +519,23 @@ BATCH3_ORDER = [
 ]
 BATCH3_RESERVES = ["solr", "ubi9-ruby", "phpmyadmin", "matomo"]
 BATCH3_COREUTILS = ["ubi9-nodejs", "ubi9-php"]
+# Batch 4 queue order (third held-out set, 30 images). Base-family images, new
+# service types and version variants are interleaved, so a problem with one family
+# cannot cluster at one end of the queue.
+BATCH4_ORDER = [
+    "busybox-httpd", "redis-8", "jetty", "postgres-17-alpine", "wolfi-nginx", "openresty",
+    "mysql-8.0", "s6-nginx", "emqx", "node-24-alpine", "bci-python", "verdaccio",
+    "mongo-6", "bitnami-nginx", "solr", "php84", "wolfi-python", "mailpit",
+    "mariadb-10.11", "bci-nodejs", "kong-dbless", "python-3.13", "swagger-ui", "vaultwarden",
+    "tomcat-10", "valkey-8-alpine", "pgadmin", "golang-1.23", "nocodb", "traefik-3.2",
+]
+BATCH4_RESERVES = [
+    "meilisearch", "clickhouse", "caddy-alpine", "httpd-bookworm", "ruby-3.2", "ubi9-ruby",
+    "phpmyadmin", "matomo",
+]
+# The images whose whole userland is one multicall binary; batch 1's finding, and
+# what matcher v6's coreutils handling was written for.
+BATCH4_COREUTILS = ["busybox-httpd"]
+# Base-image families that batches 1-3 do not contain at all.
+BATCH4_NEW_BASES = ["busybox-httpd", "wolfi-nginx", "wolfi-python", "bci-python", "bci-nodejs",
+                    "bitnami-nginx", "s6-nginx"]

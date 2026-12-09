@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Check that adding batch 3 left batches 1 and 2 untouched.
+"""Check that adding a batch left the earlier batches untouched.
+
+Defaults to batch 3's check (batches 1 and 2 against the batch1-2 snapshot);
+--kept and --snapshot move it to a later batch.
 
 Compares the current dataset with the snapshot taken before batch 3 started
 (datasets/runtime/archive/batch1-2-<date>/), whose tables already carry the
@@ -24,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rt_common import RUNTIME_ROOT, read_json, sha256_file  # noqa: E402
 
 TABLES = ("windows.csv", "rule_matches.csv", "process_events.csv", "images.csv")
-KEPT = {"batch1", "batch2"}
+KEPT = {"batch1", "batch2"}  # default; --kept overrides it
 csv.field_size_limit(10**9)
 
 
@@ -36,7 +39,12 @@ def rows_of(path: Path) -> list[list[str]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--snapshot", default=str(RUNTIME_ROOT / "archive" / "batch1-2-2026-11-21"))
+    parser.add_argument("--kept", nargs="*", default=sorted(KEPT),
+                        help="the batches that must be identical to the snapshot "
+                             "(default: batch1 batch2, as for batch 3)")
     args = parser.parse_args()
+    kept = set(args.kept)
+    label = "/".join(b.replace("batch", "") for b in sorted(kept))
     snap = Path(args.snapshot)
     problems: list[str] = []
     if not snap.is_dir():
@@ -48,20 +56,21 @@ def main() -> int:
             problems.append(f"{name}: header changed")
             continue
         index = current[0].index("batch")
-        kept_now = [r for r in current[1:] if r[index] in KEPT]
+        kept_now = [r for r in current[1:] if r[index] in kept]
         if kept_now == snapshot[1:]:
-            print(f"OK   {name}: {len(kept_now)} batch 1/2 rows identical to the snapshot")
+            print(f"OK   {name}: {len(kept_now)} batch {label} rows identical to the snapshot")
         else:
-            problems.append(f"{name}: {len(kept_now)} batch 1/2 rows vs {len(snapshot) - 1} in the snapshot")
+            problems.append(f"{name}: {len(kept_now)} batch {label} rows vs "
+                            f"{len(snapshot) - 1} in the snapshot")
     now, then = read_json(RUNTIME_ROOT / "summary.json", {}) or {}, read_json(snap / "summary.json", {}) or {}
-    for batch in sorted(KEPT):
+    for batch in sorted(kept):
         if (now.get("per_batch") or {}).get(batch) != (then.get("per_batch") or {}).get(batch):
             problems.append(f"summary.json per_batch.{batch} changed")
     for image, figures in (then.get("per_image") or {}).items():
         if (now.get("per_image") or {}).get(image) != figures:
             problems.append(f"summary.json per_image.{image} changed")
     if not any(p.startswith("summary.json") for p in problems):
-        print("OK   summary.json: batch 1 and 2 figures equal the snapshot")
+        print(f"OK   summary.json: batch {label} figures equal the snapshot")
     checked = 0
     for name, digest in ((read_json(snap / "manifest.json", {}) or {}).get("files") or {}).items():
         if name.startswith("raw/"):
@@ -72,10 +81,10 @@ def main() -> int:
                 problems.append(f"raw file changed: {name}")
             else:
                 checked += 1
-    print(f"OK   raw/: {checked} batch 1/2 files match the snapshot's checksums")
+    print(f"OK   raw/: {checked} batch {label} files match the snapshot's checksums")
     for problem in problems:
         print("FAIL", problem)
-    print("batches 1 and 2 unchanged" if not problems else f"{len(problems)} problem(s)")
+    print(f"batches {label} unchanged" if not problems else f"{len(problems)} problem(s)")
     return 0 if not problems else 1
 
 
