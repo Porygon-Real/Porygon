@@ -949,7 +949,8 @@ class ImageScanCompleteIn(BaseModel):
     scanner_metadata: dict[str, Any] = Field(default_factory=dict)
     trivy_report: dict[str, Any]
     cyclonedx_sbom: dict[str, Any]
-    vulnerability_intel: list[VulnerabilityIntelIn] = Field(default_factory=list, max_length=10000)
+    # Matches vulnerability_max_findings' default; old images can exceed 10,000 distinct CVEs.
+    vulnerability_intel: list[VulnerabilityIntelIn] = Field(default_factory=list, max_length=50000)
 
 
 class ImageScanFailIn(BaseModel):

@@ -328,6 +328,9 @@ services:
       PORYGON_DOCKER_TIMEOUT_SECONDS: ${PORYGON_DOCKER_TIMEOUT_SECONDS:-30}
       PORYGON_TRIVY_VERSION: ${PORYGON_TRIVY_VERSION:-0.72.0}
       PORYGON_TRIVY_CACHE_DIR: /var/lib/trivy
+      # Trivy unpacks the whole image into its temp dir; the 1 GB /tmp tmpfs is too small
+      # for large images, so use the disk-backed cache volume instead.
+      TMPDIR: /var/lib/trivy
       PORYGON_TRIVY_TIMEOUT_SECONDS: ${PORYGON_TRIVY_TIMEOUT_SECONDS:-900}
       PORYGON_INTEL_TIMEOUT_SECONDS: ${PORYGON_INTEL_TIMEOUT_SECONDS:-30}
       PORYGON_INTEL_BATCH_SIZE: ${PORYGON_INTEL_BATCH_SIZE:-100}

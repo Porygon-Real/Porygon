@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: init config build up down reset logs ps test verify verify-static verify-unit verify-live-safe verify-scanner-live verify-experiment-live verify-response-live experiment-smoke experiment-replay experiment-pilot experiment-validate experiment-confirmatory study review-package review-status review-apply runtime-cleanup runtime-prefetch runtime-venv runtime-up runtime-image runtime-all runtime-build runtime-batch2 runtime-check-recipe runtime-verify-batch1
+.PHONY: init config build up down reset logs ps test verify verify-static verify-unit verify-live-safe verify-scanner-live verify-experiment-live verify-response-live experiment-smoke experiment-replay experiment-pilot experiment-validate experiment-confirmatory study review-package review-status review-apply dataset-day dataset-build dataset-validate dataset-prefetch runtime-cleanup runtime-prefetch runtime-venv runtime-up runtime-image runtime-all runtime-build runtime-batch2 runtime-check-recipe runtime-verify-batch1
 
 init:
 	@test -f .env || (cp .env.example .env && \
@@ -88,6 +88,32 @@ experiment-validate:
 
 experiment-confirmatory:
 	python3 -m experiments.run confirmatory --protocol "$(or $(PROTOCOL),docs/research/research-protocol.md)"
+
+# Daily vulnerability dataset (see scripts/dataset/). One command per collection day:
+# starts the scanning services, scans the day's panel, exports, validates, then stops
+# the services WITHOUT deleting volumes. Rerunning the same day retries only failures.
+DATASET_SERVICES := postgres backend gateway collector scanner
+# amd64 images are scanned under emulation on Apple silicon, and Java images need
+# Trivy's Java DB; the default 900 s Trivy limit is too short for those.
+DATASET_TRIVY_TIMEOUT := 3600
+
+dataset-day:
+	PORYGON_TRIVY_TIMEOUT_SECONDS=$(DATASET_TRIVY_TIMEOUT) docker compose up --detach --build --wait $(DATASET_SERVICES)
+	python3 scripts/dataset/daily_scan.py $(if $(DATE),--date $(DATE)) || true
+	python3 scripts/dataset/export_day.py $(if $(DATE),--date $(DATE))
+	python3 scripts/dataset/validate.py $(if $(DATE),--date $(DATE),--date $$(date +%F))
+	docker compose stop
+
+# Optional, the night before: download the next day's images (Docker only, no Porygon).
+# DATE defaults to tomorrow. Scanning day still re-pulls, so overnight changes are picked up.
+dataset-prefetch:
+	python3 scripts/dataset/prefetch.py $(if $(DATE),--date $(DATE))
+
+dataset-validate:
+	python3 scripts/dataset/validate.py
+
+dataset-build:
+	python3 scripts/dataset/build_dataset.py
 
 # Runtime monitoring dataset (see scripts/runtime/). Native arm64 images, each run live
 # for one hour through Falco -> Porygon. The responder service stays off.
