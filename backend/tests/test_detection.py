@@ -184,6 +184,111 @@ def test_busybox_applets_use_process_name_for_detection_identity() -> None:
     assert tool_match["details"]["raw_executable"] == "/bin/busybox"
 
 
+def test_coreutils_single_applet_resolves_against_baseline_process_names() -> None:
+    """A coreutils-single image baselines /usr/bin/coreutils itself, so comparing the
+
+    executable path alone marks every applet reachable through it as already seen. The
+    applet name has to be what POR-DET-004 compares."""
+    score = Score(total_score=0.29, score_band="elevated")
+    tool = ProcessEvent(
+        event_id="coreutils-unseen-applet",
+        occurred_at=score.window_start + timedelta(seconds=10),
+        container_id="c1",
+        process_name="chmod",
+        executable="/usr/bin/coreutils",
+        command_line="chmod --coreutils-prog-shebang=chmod /usr/bin/chmod +x /tmp/payload",
+        user_uid=0,
+    )
+
+    profile = Profile()
+    profile.features["observed_sets"]["executables"].append("/usr/bin/coreutils")
+    profile.features["observed_sets"]["process_names"].extend(["date", "dirname", "mkdir"])
+    result = evaluate_detection(
+        anomaly_score=score,
+        profile=profile,
+        process_events=[tool],
+        runtime_events=[],
+    )
+
+    tool_match = next(item for item in result["matches"] if item["rule_id"] == "POR-DET-004")
+    assert tool_match["details"]["executable"] == "chmod"
+    assert tool_match["details"]["raw_executable"] == "/usr/bin/coreutils"
+
+
+def test_coreutils_single_applet_in_baseline_does_not_match() -> None:
+    """The applet the learning phase did run must stay silent, or every normal window
+
+    on a coreutils-single image would raise POR-DET-004."""
+    score = Score(total_score=0.29, score_band="elevated")
+    tool = ProcessEvent(
+        event_id="coreutils-seen-applet",
+        occurred_at=score.window_start + timedelta(seconds=10),
+        container_id="c1",
+        process_name="mkdir",
+        executable="/usr/bin/coreutils",
+        command_line="mkdir --coreutils-prog-shebang=mkdir /usr/bin/mkdir -p /var/lib/mysql",
+        user_uid=0,
+    )
+
+    profile = Profile()
+    profile.features["observed_sets"]["executables"].append("/usr/bin/coreutils")
+    profile.features["observed_sets"]["process_names"].extend(["date", "dirname", "mkdir"])
+    result = evaluate_detection(
+        anomaly_score=score,
+        profile=profile,
+        process_events=[tool],
+        runtime_events=[],
+    )
+
+    assert not [item for item in result["matches"] if item["rule_id"] == "POR-DET-004"]
+
+
+def test_coreutils_dispatch_flag_is_used_when_argv0_is_the_binary() -> None:
+    """`coreutils --coreutils-prog=X` leaves no applet name in proc.name, so the
+
+    dispatch flag is the only source. It stays a fallback rather than taking
+    precedence: baseline.py records the baseline's process_names from the raw
+    proc.name, so resolving to a name the baseline cannot hold would report ordinary
+    processes as unseen."""
+    score = Score(total_score=0.29, score_band="elevated")
+    as_itself = ProcessEvent(
+        event_id="coreutils-invoked-as-itself",
+        occurred_at=score.window_start + timedelta(seconds=10),
+        container_id="c1",
+        process_name="coreutils",
+        executable="/usr/bin/coreutils",
+        command_line="coreutils --coreutils-prog=whoami",
+        user_uid=0,
+    )
+    shebang = ProcessEvent(
+        event_id="coreutils-shebang-keeps-comm",
+        occurred_at=score.window_start + timedelta(seconds=11),
+        container_id="c1",
+        process_name="entrypoint.sh",
+        executable="/usr/bin/coreutils",
+        command_line="entrypoint.sh --coreutils-prog-shebang=env /usr/bin/env bash /entrypoint.sh",
+        user_uid=0,
+    )
+
+    profile = Profile()
+    profile.features["observed_sets"]["executables"].append("/usr/bin/coreutils")
+    profile.features["observed_sets"]["process_names"].append("entrypoint.sh")
+    result = evaluate_detection(
+        anomaly_score=score,
+        profile=profile,
+        process_events=[as_itself, shebang],
+        runtime_events=[],
+    )
+
+    resolved = {
+        item["details"]["executable"]
+        for item in result["matches"]
+        if item["rule_id"] == "POR-DET-004"
+    }
+    # The flag supplies "whoami"; the shebang dispatch keeps the comm the baseline holds.
+    assert resolved == {"whoami"}
+
+
 def test_busybox_multicall_dispatch_resolves_identity_from_cmdline() -> None:
     """proc.name/proc.exepath never change on a real busybox dispatch (no exec()),
 
@@ -330,7 +435,7 @@ def test_insufficient_score_never_creates_an_incident() -> None:
 
 def test_ruleset_and_run_keys_are_deterministic_and_versioned() -> None:
     assert RULESET_VERSION == "porygon.detection.v1"
-    assert MATCHER_REVISION == "porygon.detection.matcher.v5"
+    assert MATCHER_REVISION == "porygon.detection.matcher.v6"
     assert len(ruleset_hash()) == 64
     empty_hash = allowlist_set_hash([])
     first = build_detection_run_key("00000000-0000-0000-0000-000000000001", empty_hash)

@@ -7,11 +7,14 @@ from pathlib import PurePosixPath
 from typing import Any, Iterable
 
 RULESET_VERSION = "porygon.detection.v1"
-MATCHER_REVISION = "porygon.detection.matcher.v5"
+MATCHER_REVISION = "porygon.detection.matcher.v6"
 CORRELATION_WINDOW_SECONDS = 120
 
 SHELL_NAMES = {"sh", "bash", "dash", "ash", "zsh", "ksh", "fish"}
-MULTICALL_BINARY_NAMES = {"busybox", "toybox"}
+MULTICALL_BINARY_NAMES = {"busybox", "toybox", "coreutils"}
+# GNU coreutils-single states the applet it dispatched in argv itself; the shebang
+# form is what appears when a symlink such as /usr/bin/ls is executed.
+COREUTILS_PROG_FLAGS = ("--coreutils-prog-shebang=", "--coreutils-prog=")
 
 DETECTION_RULES: tuple[dict[str, Any], ...] = (
     {
@@ -244,9 +247,9 @@ def _round(value: float) -> float:
 def _multicall_applet_from_cmdline(command_line: str | None) -> str | None:
     """Recover the dispatched applet name from a multicall invocation's argv.
 
-    Falco's proc.name/proc.exepath never change for busybox/toybox applets: the
-    binary dispatches internally on argv[0] without exec()-ing a new image, so
-    identity has to come from the captured command line's second token instead.
+    Falco's proc.name/proc.exepath never change for a multicall applet: the binary
+    dispatches internally on argv[0] without exec()-ing a new image, so identity has
+    to come from the captured command line's second token instead.
     """
     text = (command_line or "").strip()
     if not text:
@@ -262,9 +265,33 @@ def _multicall_applet_from_cmdline(command_line: str | None) -> str | None:
     return candidate
 
 
+def _coreutils_applet_from_cmdline(command_line: str | None) -> str | None:
+    """Recover the applet from GNU coreutils-single's own dispatch flag.
+
+    Unlike busybox, coreutils-single names the applet explicitly in argv, which is the
+    only way to identify it when the captured argv[0] is the binary itself
+    (`coreutils --coreutils-prog=ls`).
+    """
+    for token in (command_line or "").split():
+        for flag in COREUTILS_PROG_FLAGS:
+            if token.startswith(flag):
+                candidate = PurePosixPath(token[len(flag):]).name.lower()
+                if candidate and not candidate.startswith("-"):
+                    return candidate
+    return None
+
+
 def _resolve_multicall_name(name: str, command_line: str | None) -> str | None:
+    # proc.name comes first because baseline.py records the baseline's process_names
+    # from the raw proc.name without resolving applets. Resolving to anything the
+    # baseline cannot contain would report ordinary processes as unseen: a coreutils
+    # shebang dispatch, for instance, carries the script's comm, and that comm is what
+    # the learning phase stored for the very same process.
     if name and name.lower() not in MULTICALL_BINARY_NAMES:
         return name.lower()
+    explicit = _coreutils_applet_from_cmdline(command_line)
+    if explicit:
+        return explicit
     applet = _multicall_applet_from_cmdline(command_line)
     if applet:
         return applet
