@@ -51,15 +51,45 @@ Two consequences that are now wired into the tooling:
 - Batch 4 is therefore the last batch that can join this dataset before v6 goes live. Once
   the backend is rebuilt on v6, comparing against the 66 means re-collecting all of them.
 
-### Preconditions to verify before collecting
+### Preconditions: checked 9 Dec 2026, both pass
 
-Docker Desktop was not running while this was written, so two facts are unverified:
+**Host facts are identical** to the ones recorded for batches 1–3: Docker 29.1.3,
+kernel 6.12.54-linuxkit, 10 CPU, 8217448448 bytes, macOS 26.6.2 arm64. No confound.
 
-1. `docker images --no-trunc` still lists `sha256:83b4854da6ddaa0eb…`. If it has been
-   pruned, batch 4 **cannot** be made comparable to batches 1–3 — a rebuild gives a new
-   image ID and the guard rejects it.
-2. Host facts still match the recorded ones. A changed Docker or kernel version is a
-   confound visible in `summary.json` and must be recorded in `readme.md` either way.
+**The v5 backend image survived, but it was one `docker image prune` from deletion.**
+It was present only as a dangling, untagged image, kept alive by the backend container
+still running on it. It is now tagged, so a prune cannot take it:
+
+| Tag | Image | Matcher | Built |
+|---|---|---|---|
+| `porygon-backend:matcher-v5` | `sha256:83b4854da6dd…` | v5 | 18 Nov 2026 07:34 UTC |
+| `porygon-backend:matcher-v6` | `sha256:ae24b9f56b4b…` | **v6** | 21 Nov 2026 05:16 UTC |
+| `porygon-backend:latest` | `sha256:ae24b9f56b4b…` | **v6** | same image as matcher-v6 |
+
+Two things follow, and they matter more than anything else in this plan:
+
+1. **`porygon-backend:latest` is already v6**, and has been since 21 Nov 05:16 — built
+   from the then-uncommitted working tree, about 2 h before batch 3's first image started
+   at 07:11. Batch 3 was unaffected only because the backend *container* was never
+   recreated: it has run on the v5 image throughout, and `matcher_guard.py` recorded
+   `83b4854da6dd` at every one of its 24 checks. Batch 3 is sound.
+2. **The running backend container is still the v5 one** (started 9 Dec 04:52 UTC from
+   `sha256:83b4854da6dd…`). This is the thing batch 4 depends on, and it is fragile:
+   `docker compose up` resolves the backend service to `porygon-backend:latest`, which is
+   v6, so any `up` that recreates the backend swaps it to v6 and the guard then halts the
+   batch. `run_batch4.sh` only calls `compose up` when a service is unhealthy, so the
+   normal path is safe — but a mid-run hiccup is not.
+
+   Before starting the run, point `:latest` at the v5 image so that even a recreate
+   yields v5. Both images keep their own tags, so nothing is lost and it is reversible:
+
+   ```
+   docker tag porygon-backend:matcher-v5 porygon-backend:latest   # before the run
+   docker tag porygon-backend:matcher-v6 porygon-backend:latest   # after it
+   ```
+
+   Note that `make build` rebuilds `:latest` from the working tree, which is now v6, so
+   it must not be run until batch 4 is finished.
 
 ### What not to do
 
@@ -174,13 +204,44 @@ that already existed: `ubi9-ruby`, `phpmyadmin`, `matomo`.
 | `update_readme_batch4.py` | Generates batch 4's readme sections from the collected data. |
 | `Makefile` | `runtime-batch4`, `runtime-snapshot`, `runtime-verify-batches`. |
 
+## Prefetch and recipe checks: done 9 Dec 2026
+
+**Prefetch:** all 38 tags pulled, every one with a real arm64 build, no digest shared with
+the 66 and none repeated inside batch 4. `plan_batch4.py` selects **30/30 with nothing
+rejected and no substitutions**; the reserves are untouched.
+
+**Recipe checks: 30/30 primaries and 7/7 reserves pass** their driver, admin, logs, `sh`,
+root-exec and restart probes. Every image has a working shell, so the protocol is viable
+for all of them — including the Chainguard images, which was the main risk.
+
+Five recipes needed a fix, each recorded in its own `fixes` list:
+
+| Image | What failed | Fix |
+|---|---|---|
+| `bitnami-nginx` | Ships neither `curl` nor `wget`; the curl healthcheck never succeeded and the container sat unhealthy until the start timeout | bash `/dev/tcp` request, as batch 1's `httpd` and `tomcat` use |
+| `kong-dbless` | Same — no `curl`, no `wget` | Same |
+| `mailpit` | `mailpit version` checks api.github.com for a newer release and exits 1 on the isolated network | Its own `/api/v1/info` endpoint through the `wget` it ships, as batch 2's `nats` does |
+| `vaultwarden` | Exits 1 with "No persistent volume!"; the protocol's containers are deliberately disposable and mount none | `I_REALLY_WANT_VOLATILE_STORAGE=true`, the image's own documented switch for this case |
+| `pgadmin` | Rejected `porygon-rt@example.invalid` as not a valid address and never became healthy | `porygon-rt@example.com`. No mail is sent — the container has no route off its `--internal` network |
+
+**One image was dropped:** `clickhouse` (`clickhouse/clickhouse-server:24.8-alpine`) crashes
+on startup on this arm64 host — SIGTRAP, exit 133, inside `DB::BackgroundSchedulePool`'s
+constructor, with `OOMKilled: false`, so it is the image and not the 1 GB limit. It is
+removed from `BATCH4_RESERVES`; the recipe is kept with a comment so the exclusion stays on
+record and nobody re-adds it blindly. Seven working reserves remain, against batch 3's four.
+
+### A pre-existing condition, confirmed not new
+
+`nc` is absent from 26 of batch 4's 38 images, which looked alarming until checked against
+the collected data: only **24 of the 66** images in batches 1–3 ever recorded an `nc`
+process. `RT-AB-NC-CONNECT` simply produces a failed command on the rest, and that return
+code is already recorded as data. Batch 4's proportion is in line with the earlier batches,
+so this needs no change to the protocol or the datasheet.
+
 ## Remaining work
 
-1. Start Docker Desktop; confirm the v5 backend image and the host facts.
-2. `make runtime-check-recipe IMAGE=<key>` over all 38, fixing recipes until each passes
-   its driver, admin, logs, `sh` and restart probes. ~2 h, attended.
-3. `make runtime-batch4` — one unattended run of ~7.8 h.
-4. Export, validate, `verify_batches_unchanged.py --kept batch1 batch2 batch3`, readme,
+1. `make runtime-batch4` — one unattended run of ~7.8 h.
+2. Export, validate, `verify_batches_unchanged.py --kept batch1 batch2 batch3`, readme,
    `manifest.json`.
 
 ## Acceptance checks before the batch counts as collected

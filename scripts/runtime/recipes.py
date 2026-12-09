@@ -361,7 +361,11 @@ RECIPES: dict[str, dict[str, Any]] = {
                    "cmd": ["node", "-e", NODE_SERVER], "health": tcp_http_check(3000),
                    "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
     "bitnami-nginx": {"tag": "bitnami/nginx:latest", "port": 8080, "driver": "http",
-                      "health": curl_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs"},
+                      "health": tcp_http_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs",
+                      "fixes": ["healthcheck: the image ships neither curl nor wget, so the curl "
+                                "healthcheck never succeeded and the container stayed unhealthy until the "
+                                "start timeout; replaced with the bash /dev/tcp request used for batch 1's "
+                                "httpd and tomcat, which this image's bash supports"]},
     "s6-nginx": {"tag": "lscr.io/linuxserver/nginx:latest", "port": 80, "driver": "http",
                  "env": {"PUID": "1000", "PGID": "1000", "TZ": "Etc/UTC"},
                  "health": curl_check(80), "admin": ["nginx", "-t"], "log": "docker_logs",
@@ -384,19 +388,33 @@ RECIPES: dict[str, dict[str, Any]] = {
                    "health": wget_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs"},
     "pgadmin": {"tag": "dpage/pgadmin4:latest", "port": 80, "driver": "http",
                 "paths": ["/misc/ping", "/login"],
-                "env": {"PGADMIN_DEFAULT_EMAIL": "porygon-rt@example.invalid",
+                "env": {"PGADMIN_DEFAULT_EMAIL": "porygon-rt@example.com",
                         "PGADMIN_DEFAULT_PASSWORD": THROWAWAY_PASSWORD,
                         "PGADMIN_LISTEN_PORT": "80", "PGADMIN_CONFIG_SERVER_MODE": "False"},
                 "health": wget_check(80, "/misc/ping"), "admin": ["python3", "-m", "pip", "list"],
+                "fixes": ["start: pgAdmin rejected PGADMIN_DEFAULT_EMAIL porygon-rt@example.invalid "
+                          "(\"does not appear to be a valid email address\") and never became healthy; "
+                          "changed to porygon-rt@example.com. No mail is sent: the container has no "
+                          "route off its --internal network"],
                 "log": "docker_logs", "start_period": 120},
     "mailpit": {"tag": "axllent/mailpit:latest", "port": 8025, "driver": "http",
                 "paths": ["/readyz", "/api/v1/info"], "health": wget_check(8025, "/readyz"),
-                "admin": ["/mailpit", "version"], "log": "docker_logs"},
+                "admin": ["wget", "-q", "-O-", "http://127.0.0.1:8025/api/v1/info"],
+                "fixes": ["admin command: `mailpit version` checks api.github.com for a newer "
+                          "release and exits 1 on the isolated --internal network (DNS lookup of "
+                          "api.github.com fails); replaced with the image's own server-info "
+                          "endpoint through the wget it ships, as for batch 2's nats recipe"],
+                "log": "docker_logs"},
     "vaultwarden": {"tag": "vaultwarden/server:latest", "port": 80, "driver": "http",
                     "paths": ["/alive", "/api/config"],
                     "env": {"ADMIN_TOKEN": THROWAWAY_PASSWORD, "SIGNUPS_ALLOWED": "false",
-                            "ROCKET_ADDRESS": "0.0.0.0", "ROCKET_PORT": "80"},
+                            "ROCKET_ADDRESS": "0.0.0.0", "ROCKET_PORT": "80",
+                            "I_REALLY_WANT_VOLATILE_STORAGE": "true"},
                     "health": curl_check(80, "/alive"), "admin": ["/vaultwarden", "--version"],
+                    "fixes": ["start: the image exits 1 with \"No persistent volume!\" unless "
+                              "I_REALLY_WANT_VOLATILE_STORAGE is set, and the protocol's containers are "
+                              "deliberately disposable and mount no volume; the variable is its own "
+                              "documented switch for exactly this case"],
                     "log": "docker_logs", "start_period": 60},
     "nocodb": {"tag": "nocodb/nocodb:latest", "port": 8080, "driver": "http",
                "paths": ["/api/v1/health", "/dashboard"],
@@ -408,7 +426,9 @@ RECIPES: dict[str, dict[str, Any]] = {
                     "env": {"KONG_DATABASE": "off", "KONG_ADMIN_LISTEN": "0.0.0.0:8001",
                             "KONG_PROXY_LISTEN": "0.0.0.0:8000",
                             "KONG_DECLARATIVE_CONFIG_STRING": "_format_version: \'3.0\'"},
-                    "health": curl_check(8001, "/status"), "admin": ["kong", "version"],
+                    "health": tcp_http_check(8001, "/status"), "admin": ["kong", "version"],
+                    "fixes": ["healthcheck: the image ships neither curl nor wget; replaced with the bash "
+                              "/dev/tcp request, as for bitnami-nginx"],
                     "log": "docker_logs", "start_period": 90},
 
     # New versions of services already covered, for a within-service version axis.
@@ -469,6 +489,9 @@ RECIPES: dict[str, dict[str, Any]] = {
                             "MEILI_NO_ANALYTICS": "true"},
                     "health": curl_check(7700, "/health"), "admin": ["meilisearch", "--version"],
                     "log": "docker_logs"},
+    # NOT a batch 4 reserve: clickhouse-server 24.8.14.39 crashes on startup on this
+    # arm64 host (SIGTRAP, exit 133, inside DB::BackgroundSchedulePool's constructor;
+    # OOMKilled is false, so it is not the 1 GB limit). Kept so the exclusion is on record.
     "clickhouse": {"tag": "clickhouse/clickhouse-server:24.8-alpine", "port": 8123, "driver": "http",
                    "paths": ["/ping", "/?query=SELECT%201"],
                    "env": {"CLICKHOUSE_SKIP_USER_SETUP": "1"},
@@ -530,7 +553,7 @@ BATCH4_ORDER = [
     "tomcat-10", "valkey-8-alpine", "pgadmin", "golang-1.23", "nocodb", "traefik-3.2",
 ]
 BATCH4_RESERVES = [
-    "meilisearch", "clickhouse", "caddy-alpine", "httpd-bookworm", "ruby-3.2", "ubi9-ruby",
+    "meilisearch", "caddy-alpine", "httpd-bookworm", "ruby-3.2", "ubi9-ruby",
     "phpmyadmin", "matomo",
 ]
 # The images whose whole userland is one multicall binary; batch 1's finding, and
