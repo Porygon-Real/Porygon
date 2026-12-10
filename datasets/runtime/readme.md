@@ -313,6 +313,90 @@ Automatic fixes and events recorded in `run-log.jsonl` (batch 3 lines), by step:
 
 The sensor watchdog ran throughout and found no gap, so no batch 3 run was invalidated.
 
+## Batch 4 (third held-out set)
+
+Batch 4 is a third held-out set of 30 images, collected 2026-12-09 to 2026-12-10 under the
+**same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
+30 × 60 s test windows = 60 min per image. No batch 4 image has the same digest
+as any batch 1, batch 2 or batch 3 image. Batch 4 monitored 30.0 hours
+(900 test windows), measured from the recorded timestamps; the whole
+dataset now holds 96.0 monitored hours. Every table's `batch` column now
+takes `batch1`, `batch2`, `batch3` or `batch4`; the batch 1, 2 and 3 rows are unchanged.
+
+### Images
+
+bci-nodejs (`registry.suse.com/bci/nodejs:22`, complete), bci-python (`registry.suse.com/bci/python:3.12`, complete), bitnami-nginx (`bitnami/nginx:latest`, complete), busybox-httpd (`busybox:latest`, complete), emqx (`emqx/emqx:5.8`, complete), golang-1.23 (`golang:1.23`, complete), jetty (`jetty:12-jre21`, complete), kong-dbless (`kong:3.8`, complete), mailpit (`axllent/mailpit:latest`, complete), mariadb-10.11 (`mariadb:10.11`, complete), mongo-6 (`mongo:6`, complete), mysql-8.0 (`mysql:8.0`, complete), nocodb (`nocodb/nocodb:latest`, complete), node-24-alpine (`node:24-alpine`, complete), openresty (`openresty/openresty:alpine`, complete), pgadmin (`dpage/pgadmin4:latest`, complete), php84 (`php:8.4-apache`, complete), postgres-17-alpine (`postgres:17-alpine`, complete), python-3.13 (`python:3.13`, complete), redis-8 (`redis:8`, complete), s6-nginx (`lscr.io/linuxserver/nginx:latest`, complete), solr (`solr:9`, complete), swagger-ui (`swaggerapi/swagger-ui:latest`, complete), tomcat-10 (`tomcat:10-jdk21`, complete), traefik-3.2 (`traefik:v3.2`, complete), valkey-8-alpine (`valkey/valkey:8-alpine`, complete), vaultwarden (`vaultwarden/server:latest`, complete), verdaccio (`verdaccio/verdaccio:6`, complete), wolfi-nginx (`cgr.dev/chainguard/nginx:latest-dev`, complete), wolfi-python (`cgr.dev/chainguard/python:latest-dev`, complete).
+
+The exact start commands, digests and recipes are in `images.csv`.
+
+### Same Porygon as batches 1, 2 and 3
+
+32 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 32 of 32 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-09T04:52:49.360638834Z), so it was never restarted or recreated during the batch. Every check is in `batch4-matcher-checks.jsonl`. That file also holds 14 checks from the abandoned first attempt (14 of 14 passed); they cover no data in any table.
+
+### Substitutions
+
+None: every one of the 30 primary images ran.
+
+### Discarded first attempt
+
+Batch 4 was started once before, at 2026-12-09T17:18:33Z, and abandoned after 12 images.
+Falco was emitting events normally but stamping every one **10h 21m behind the wall clock**: the
+Docker VM had suspended, and `CLOCK_MONOTONIC` does not count suspended time, so Falco's cached
+offset to real time was wrong by the suspend duration. Every 30 min learning window therefore saw
+zero process events and each image failed its baseline check, while the Docker-event features,
+which reach the backend from the collector on the host clock, populated normally. That asymmetry is
+the signature of the fault. Restarting Falco and then telemetry cleared the skew, and the run
+reported above was started again at 2026-12-09T19:19:33Z.
+
+The 12 runs from the first attempt are kept unchanged in
+`raw-invalid/<image>-sensor-gap-20261209/` and none of their data appears in any table:
+`bci-python`, `busybox-httpd`, `emqx`, `jetty`, `mysql-8.0`, `node-24-alpine`, `openresty`, `postgres-17-alpine`, `redis-8`, `s6-nginx`, `verdaccio`, `wolfi-nginx`. The backend image was never rebuilt or recreated at any point.
+
+`preflight_batch4.py` and `watchdog_batch4.py` now require a stored event to be within 180 s of the
+wall clock (`MAX_EVENT_SKEW_SECONDS`). Before that both asked only whether rows existed, which is
+why neither caught the skew: the rows were there, with timestamps ten hours old.
+
+### Files added by batch 4
+
+| File | Contents |
+|---|---|
+| `batch4-preflight.json` | Free disk, Docker usage, service health and Falco liveness before batch 4 |
+| `batch4-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `batch4-plan.json` | Which images batch 4 selected or rejected, and why |
+| `prefetch-batch4.json`, `prefetch-batch4.log` | The arm64 download for batch 4, with digests |
+| `archive/batch1-2-3-2026-12-09/` | Batches 1, 2 and 3's tables and checksums before batch 4, used to prove they did not change |
+
+## Results: all four batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | **combined** | 96 | 2880 | 963 | 247 | 1481 | 189 | 0.836 | 0.796 | 0.143 | 0.427 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | **combined** | 96 | 2880 | 351 | 56 | 1672 | 801 | 0.305 | 0.862 | 0.032 | n/a |
+
+## Coreutils images (batch 4)
+
+| Image | Tag | Abnormal recall | `coreutils` events | `coreutils` in the baseline |
+|---|---|---:|---:|---|
+| busybox-httpd | `busybox:latest` | 0.833 | 0 | no |
+
+- `busybox-httpd`: 2 of 12 abnormal windows not flagged (RT-AB-EGRESS, RT-AB-PKG-INSTALL)
+
+These are observed results under matcher v5, the same matcher as batches 1, 2 and 3. They are not a test of any later matcher.
+
+## Incidents during collection (batch 4)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch 4 lines), by step: `baseline` 12, `batch` 8, `watchdog` 2.
+
+The sensor watchdog ran throughout and found no gap, so no batch 4 run was invalidated.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -346,5 +430,6 @@ The sensor watchdog ran throughout and found no gap, so no batch 3 run was inval
   documented `_node/_local/_system` admin call made with the image's own `curl`
   rather than a service CLI (recorded in its recipe's `fixes`).
 - Batch 3 adds 22 more held-out images under the identical protocol and the same
+- Batch 4 adds 30 more held-out images under the identical protocol and the same
   detection matcher (v5), checked before every image. Like batch 2, its images were
   chosen to widen coverage, not sampled at random.

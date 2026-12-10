@@ -22,7 +22,10 @@ from update_readme_batch2 import baseline_has_multicall, fmt, read_csv, substitu
 START = "## Batch 4 (third held-out set)"
 LIMITS = "## Limits"
 LIMITS_MARK = "- Batch 4 adds"
-BATCHES = ("batch1", "batch2", "batch4")
+# Every batch present in summary.json, in order. Derived, not listed: a hard-coded tuple is how
+# batch 3 was dropped from the results table and from the monitored-hours total.
+def batches(summary: dict) -> list[str]:
+    return sorted(summary.get("per_batch") or {})
 
 
 def results_table(summary: dict) -> str:
@@ -32,7 +35,7 @@ def results_table(summary: dict) -> str:
     combined_images = sum((per_batch.get(b) or {}).get("image_count", 0) for b in per_batch)
     for verdict, key, hn_key in (("Incident", "incident_verdict", "hard_negative_false_positive_rate"),
                                  ("Score band", "score_verdict", "hard_negative_score_false_positive_rate")):
-        for name in BATCHES:
+        for name in batches(summary):
             block = per_batch.get(name)
             if block:
                 c = block[key]
@@ -78,13 +81,54 @@ def matcher_section() -> str:
     rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()] if path.is_file() else []
     if not rows:
         return "No matcher checks were recorded."
-    ok = sum(1 for r in rows if r.get("ok"))
-    revisions = sorted({r.get("revision") for r in rows})
-    images = sorted({r.get("backend_image_id", "")[:19] for r in rows})
-    return (f"{len(rows)} checks (pre-flight, before every image, and at the end) read the matcher revision from "
-            f"the running backend container: {ok} of {len(rows)} passed. Revisions seen: "
+    # The file keeps every check ever written for batch 4, the abandoned first attempt included
+    # (see "Discarded first attempt"). The run reported here starts at the LAST pre-flight check.
+    last_pre = max((i for i, r in enumerate(rows) if r.get("when") == "preflight"), default=0)
+    earlier, run = rows[:last_pre], rows[last_pre:]
+    ok = sum(1 for r in run if r.get("ok"))
+    revisions = sorted({r.get("revision") for r in run})
+    images = sorted({r.get("backend_image_id", "")[:19] for r in run})
+    started = sorted({r.get("backend_started_at") for r in run})
+    text = (f"{len(run)} checks (pre-flight, before every image, and at the end) read the matcher revision from "
+            f"the running backend container: {ok} of {len(run)} passed. Revisions seen: "
             f"{', '.join(f'`{r}`' for r in revisions)}; backend image IDs seen: "
-            f"{', '.join(f'`{i}`' for i in images)}. Every check is in `batch4-matcher-checks.jsonl`.")
+            f"{', '.join(f'`{i}`' for i in images)}. The backend container reported the same start time at every "
+            f"check ({', '.join(started)}), so it was never restarted or recreated during the batch. "
+            f"Every check is in `batch4-matcher-checks.jsonl`.")
+    if earlier:
+        text += (f" That file also holds {len(earlier)} checks from the abandoned first attempt "
+                 f"({sum(1 for r in earlier if r.get('ok'))} of {len(earlier)} passed); they cover no data "
+                 f"in any table.")
+    return text
+
+
+def discarded_attempt_section() -> str:
+    """Provenance for the first batch 4 attempt, read from the quarantine folders it left behind."""
+    invalid = RUNTIME_ROOT / "raw-invalid"
+    names = sorted(d.name for d in invalid.glob("*-sensor-gap-20261209")) if invalid.is_dir() else []
+    if not names:
+        return ""
+    keys = sorted(n.rsplit("-sensor-gap-", 1)[0] for n in names)
+    return f"""### Discarded first attempt
+
+Batch 4 was started once before, at 2026-12-09T17:18:33Z, and abandoned after {len(keys)} images.
+Falco was emitting events normally but stamping every one **10h 21m behind the wall clock**: the
+Docker VM had suspended, and `CLOCK_MONOTONIC` does not count suspended time, so Falco's cached
+offset to real time was wrong by the suspend duration. Every 30 min learning window therefore saw
+zero process events and each image failed its baseline check, while the Docker-event features,
+which reach the backend from the collector on the host clock, populated normally. That asymmetry is
+the signature of the fault. Restarting Falco and then telemetry cleared the skew, and the run
+reported above was started again at 2026-12-09T19:19:33Z.
+
+The {len(keys)} runs from the first attempt are kept unchanged in
+`raw-invalid/<image>-sensor-gap-20261209/` and none of their data appears in any table:
+{', '.join(f'`{k}`' for k in keys)}. The backend image was never rebuilt or recreated at any point.
+
+`preflight_batch4.py` and `watchdog_batch4.py` now require a stored event to be within 180 s of the
+wall clock (`MAX_EVENT_SKEW_SECONDS`). Before that both asked only whether rows existed, which is
+why neither caught the skew: the rows were there, with timestamps ten hours old.
+
+"""
 
 
 def incidents_section(fixes: list[dict]) -> str:
@@ -129,7 +173,8 @@ def main() -> int:
     listing = ", ".join(f"{r['image_key']} (`{r['tag']}`, {r['status']})" for r in batch4_images)
     dates = sorted({r["window_start"][:10] for r in windows if r.get("batch") == "batch4" and r.get("window_start")})
     span = dates[0] if len(dates) < 2 else f"{dates[0]} to {dates[-1]}"
-    total_hours = sum((summary["per_batch"].get(b) or {}).get("monitored_minutes", 0) for b in BATCHES) / 60
+    total_hours = sum((summary["per_batch"].get(b) or {}).get("monitored_minutes", 0)
+                      for b in batches(summary)) / 60
     failed_note = ""
     if block.get("images_failed"):
         failed_note = (f"\n\n{len(block['images_failed'])} batch 4 run(s) did not complete "
@@ -140,10 +185,10 @@ def main() -> int:
 Batch 4 is a third held-out set of {block['image_count']} images, collected {span} under the
 **same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
 30 × 60 s test windows = 60 min per image. No batch 4 image has the same digest
-as any batch 1 or batch 2 image. Batch 4 monitored {block['monitored_minutes'] / 60:.1f} hours
+as any batch 1, batch 2 or batch 3 image. Batch 4 monitored {block['monitored_minutes'] / 60:.1f} hours
 ({block['windows']} test windows), measured from the recorded timestamps; the whole
 dataset now holds {total_hours:.1f} monitored hours. Every table's `batch` column now
-takes `batch1`, `batch2` or `batch4`; the batch 1 and batch 2 rows are unchanged.{failed_note}
+takes `batch1`, `batch2`, `batch3` or `batch4`; the batch 1, 2 and 3 rows are unchanged.{failed_note}
 
 ### Images
 
@@ -157,9 +202,9 @@ The exact start commands, digests and recipes are in `images.csv`.
 
 ### Substitutions
 
-{substitutions_section(subs) if subs else "None: every one of the 22 primary images ran."}
+{substitutions_section(subs) if subs else f"None: every one of the {block['image_count']} primary images ran."}
 
-### Files added by batch 4
+{discarded_attempt_section()}### Files added by batch 4
 
 | File | Contents |
 |---|---|
@@ -167,9 +212,9 @@ The exact start commands, digests and recipes are in `images.csv`.
 | `batch4-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
 | `batch4-plan.json` | Which images batch 4 selected or rejected, and why |
 | `prefetch-batch4.json`, `prefetch-batch4.log` | The arm64 download for batch 4, with digests |
-| `archive/batch1-2-2026-11-21/` | Batches 1 and 2's tables and checksums before batch 4, used to prove they did not change |
+| `archive/batch1-2-3-2026-12-09/` | Batches 1, 2 and 3's tables and checksums before batch 4, used to prove they did not change |
 
-## Results: all three batches
+## Results: all four batches
 
 {results_table(summary)}
 

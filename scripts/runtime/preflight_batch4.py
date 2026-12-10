@@ -34,6 +34,12 @@ def compose_health() -> dict[str, str]:
     return rows
 
 
+# Rows alone do not prove the sensor is working: in batch 4 Falco went on storing events whose
+# timestamps were 10h21m behind the wall clock after the Docker VM suspended, so every learning
+# window saw zero process events while a row-count check still passed. Stored events must be recent.
+MAX_EVENT_SKEW_SECONDS = 180
+
+
 def falco_flow() -> dict[str, object]:
     """Run a real exec in a throwaway labelled container and wait for Porygon to store it."""
     run_id = f"batch4-preflight-{int(time.time())}"
@@ -47,19 +53,25 @@ def falco_flow() -> dict[str, object]:
     marker = f"porygon-preflight-{run_id}"
     exec_result = docker("exec", name, "/bin/sh", "-c", f"id; echo {marker}")
     deadline = time.monotonic() + 120
-    rows, waited = 0, 0.0
+    rows, waited, skew = 0, 0.0, None
     while time.monotonic() < deadline:
         rows = db_json("select count(*) from process_exec_events where container_id like "
                        f"'{container_id[:12]}%'") or 0
         if rows:
+            skew = db_json("select min(abs(extract(epoch from (now() - occurred_at)))) "
+                           "from process_exec_events where container_id like "
+                           f"'{container_id[:12]}%'")
             break
         time.sleep(5)
         waited = round(time.monotonic() - (deadline - 120), 1)
+    skew = round(float(skew), 1) if skew is not None else None
+    fresh = skew is not None and skew <= MAX_EVENT_SKEW_SECONDS
     sample = db_json("select coalesce(json_agg(t), '[]'::json) from (select occurred_at, process_name, executable, "
                      f"command_line from process_exec_events where container_id like '{container_id[:12]}%' "
                      "order by time_nano limit 3) t") or []
-    out = {"ok": bool(rows), "container_id": container_id, "exec_returncode": exec_result.returncode,
-           "events_stored": rows, "waited_seconds": waited, "sample": sample}
+    out = {"ok": bool(rows) and fresh, "container_id": container_id, "exec_returncode": exec_result.returncode,
+           "events_stored": rows, "event_skew_seconds": skew, "clock_fresh": fresh,
+           "max_event_skew_seconds": MAX_EVENT_SKEW_SECONDS, "waited_seconds": waited, "sample": sample}
     try:
         out["cleanup"] = remove_container(name, run_id)
     except RuntimeError as exc:
@@ -108,8 +120,14 @@ def main() -> int:
         problems.append("porygon-responder-1 is running; the protocol keeps it off")
     if record["leftover_runtime_containers"]:
         problems.append(f"leftover runtime containers: {record['leftover_runtime_containers']}")
-    if not record["falco_events_flowing"]["ok"]:
+    flow = record["falco_events_flowing"]
+    if flow.get("error"):
+        problems.append(f"falco flow probe failed: {flow['error']}")
+    elif not flow.get("events_stored"):
         problems.append("no process_exec_events row appeared for the probe container within 2 min")
+    elif not flow.get("clock_fresh"):
+        problems.append(f"falco event timestamps are {flow.get('event_skew_seconds')}s from the wall clock "
+                        f"(limit {flow.get('max_event_skew_seconds')}s): restart falco then telemetry")
     if record["falco_output_file"]["writable_by_falco"] != "writable":
         problems.append(f"falco output file not writable: {record['falco_output_file']}")
     record["problems"] = problems

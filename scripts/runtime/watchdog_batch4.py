@@ -42,6 +42,11 @@ STOP_FILE = RUNTIME_ROOT / "batch4-stop"
 INVALID_ROOT = RUNTIME_ROOT / "raw-invalid"
 FALCO_EVENTS = "/var/log/porygon/falco-events.jsonl"
 CYCLE_SECONDS = 120
+# A stored row does not prove the sensor is working: in batch 4 Falco went on storing events whose
+# timestamps were 10h21m behind the wall clock after the Docker VM suspended, so every learning window
+# saw zero process events while this check passed. The stored event must also be recent. The existing
+# repair (restart falco, then telemetry) is what clears this fault.
+MAX_EVENT_SKEW_SECONDS = 180
 EVENT_WAIT_SECONDS = 75
 MAX_REPAIRS = 3
 
@@ -85,7 +90,14 @@ def sensor_alive() -> tuple[bool, str]:
         after = db_json("select count(*) from process_exec_events where container_id like "
                         f"'{container_id[:12]}%'") or 0
         if after > before:
-            return True, f"{after - before} new event(s)"
+            skew = db_json("select min(abs(extract(epoch from (now() - occurred_at)))) "
+                           "from process_exec_events where container_id like "
+                           f"'{container_id[:12]}%'")
+            skew = float(skew) if skew is not None else None
+            if skew is None or skew > MAX_EVENT_SKEW_SECONDS:
+                return False, (f"event stored but stamped {skew}s from the wall clock "
+                               f"(limit {MAX_EVENT_SKEW_SECONDS}s): falco event clock is skewed")
+            return True, f"{after - before} new event(s), skew {skew:.1f}s"
         time.sleep(5)
     return False, f"no new process_exec_events row within {EVENT_WAIT_SECONDS}s of a real exec"
 
