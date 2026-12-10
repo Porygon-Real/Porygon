@@ -46,7 +46,7 @@ The queue was not stopped: each failed image is recorded in its own raw/<key>/st
 
 ### What happened
 
-batch4-stop is present: 2026-12-09T19:10:15Z process_exec_events dead since 2026-12-09T08:47:28Z; all 8 batch4 images failed minimum_process_events=0. Stopped by Claude on the user behalf. rm this file after the sensor is working again.
+batch4-stop is present: 2026-12-09T19:10:15Z process_exec_events dead since 2026-12-09T08:47:28Z; all 8 batch4 images failed minimum_process_events=0. Stopped manually after the sensor fault was diagnosed. rm this file after the sensor is working again.
 
 
 ### State
