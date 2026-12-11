@@ -397,6 +397,83 @@ Automatic fixes and events recorded in `run-log.jsonl` (batch 4 lines), by step:
 
 The sensor watchdog ran throughout and found no gap, so no batch 4 run was invalidated.
 
+## Batch 5 (third held-out set)
+
+Batch 5 is a third held-out set of 30 images, collected 2026-12-11 under the
+**same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
+30 × 60 s test windows = 60 min per image. No batch 5 image has the same digest
+as any batch 1, batch 2 or batch 3 image. Batch 5 monitored 30.0 hours
+(900 test windows), measured from the recorded timestamps; the whole
+dataset now holds 126.0 monitored hours. Every table's `batch` column now
+takes `batch1`, `batch2`, `batch3`, `batch4` or `batch5`; the batch 1, 2, 3 and 4 rows are unchanged.
+
+### Images
+
+alertmanager (`prom/alertmanager:v0.27.0`, complete), blackbox-exporter (`prom/blackbox-exporter:v0.25.0`, complete), caddy-alpine (`caddy:2-alpine`, complete), dragonfly (`docker.dragonflydb.io/dragonflydb/dragonfly:v1.23.2`, complete), filebrowser (`filebrowser/filebrowser:v2.31.2`, complete), homer (`b4bz/homer:v24.05.1`, complete), httpd-bookworm (`httpd:2.4-bookworm`, complete), keydb (`eqalpha/keydb:latest`, complete), mariadb-11.4 (`mariadb:11.4`, complete), matomo (`matomo:5`, complete), meilisearch (`getmeili/meilisearch:v1.11`, complete), nginx-126 (`nginx:1.26-alpine`, complete), node-23-alpine (`node:23-alpine`, complete), pgvector (`pgvector/pgvector:pg16`, complete), phpmyadmin (`phpmyadmin:latest`, complete), postgres-13 (`postgres:13`, complete), postgres-14 (`postgres:14`, complete), pushgateway (`prom/pushgateway:v1.9.0`, complete), python-3.9-slim (`python:3.9-slim`, complete), ruby-3.2 (`ruby:3.2`, complete), ruby-3.4-alpine (`ruby:3.4-alpine`, complete), syncthing (`syncthing/syncthing:1`, complete), temurin-22 (`eclipse-temurin:22-jdk`, complete), tomcat-11 (`tomcat:11-jre21`, complete), ubi8-httpd (`registry.access.redhat.com/ubi8/httpd-24`, complete), ubi8-nginx (`registry.access.redhat.com/ubi8/nginx-120`, complete), ubi9-go-toolset (`registry.access.redhat.com/ubi9/go-toolset`, complete), ubi9-nginx-126 (`registry.access.redhat.com/ubi9/nginx-126`, complete), ubi9-ruby (`registry.access.redhat.com/ubi9/ruby-33`, complete), uptime-kuma (`louislam/uptime-kuma:1`, complete).
+
+The exact start commands, digests and recipes are in `images.csv`.
+
+### Same Porygon as batches 1, 2, 3 and 4
+
+33 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 33 of 33 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-09T04:52:49.360638834Z), so it was never restarted or recreated during the batch. Every check is in `batch5-matcher-checks.jsonl`.
+
+### Substitutions
+
+None: every one of the 30 primary images ran.
+
+### Files added by batch 5
+
+| File | Contents |
+|---|---|
+| `batch5-preflight.json` | Free disk, Docker usage, service health and Falco liveness before batch 5 |
+| `batch5-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `batch5-plan.json` | Which images batch 5 selected or rejected, and why |
+| `prefetch-batch5.json`, `prefetch-batch5.log` | The arm64 download for batch 5, with digests |
+| `archive/batch1-2026-11-21/` | The earlier batches' tables and checksums before batch 5, used to prove they did not change |
+
+## Results: all four batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | batch5 | 30 | 900 | 300 | 82 | 458 | 60 | 0.833 | 0.785 | 0.152 | 0.456 |
+| Incident | **combined** | 126 | 3780 | 1263 | 329 | 1939 | 249 | 0.835 | 0.793 | 0.145 | 0.434 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | batch5 | 30 | 900 | 115 | 4 | 536 | 245 | 0.319 | 0.966 | 0.007 | 0.011 |
+| Score band | **combined** | 126 | 3780 | 466 | 60 | 2208 | 1046 | 0.308 | 0.886 | 0.026 | n/a |
+
+## Coreutils images (batch 5)
+
+| Image | Tag | Abnormal recall | `coreutils` events | `coreutils` in the baseline |
+|---|---|---:|---:|---|
+| ubi8-httpd | `registry.access.redhat.com/ubi8/httpd-24` | 0.167 | 346 | yes |
+| ubi8-nginx | `registry.access.redhat.com/ubi8/nginx-120` | 0.833 | 295 | no |
+| ubi9-go-toolset | `registry.access.redhat.com/ubi9/go-toolset` | 0.917 | 295 | no |
+| ubi9-ruby | `registry.access.redhat.com/ubi9/ruby-33` | 0.917 | 295 | no |
+| ubi9-nginx-126 | `registry.access.redhat.com/ubi9/nginx-126` | 0.833 | 295 | no |
+
+- `ubi8-httpd`: 10 of 12 abnormal windows not flagged (RT-AB-DROPPED-SCRIPT, RT-AB-EGRESS, RT-AB-LOW-SLOW, RT-AB-NC-CONNECT, RT-AB-READ-SHADOW, RT-AB-RENAMED-BINARY, RT-AB-SHELL-RECON, SCN-FLOOD, SCN-LOG4SHELL-SIM, SCN-RUNC-ESCAPE-SIM)
+- `ubi8-nginx`: 2 of 12 abnormal windows not flagged (RT-AB-EGRESS, RT-AB-NC-CONNECT)
+- `ubi9-go-toolset`: 1 of 12 abnormal windows not flagged (RT-AB-NC-CONNECT)
+- `ubi9-ruby`: 1 of 12 abnormal windows not flagged (RT-AB-NC-CONNECT)
+- `ubi9-nginx-126`: 2 of 12 abnormal windows not flagged (RT-AB-EGRESS, RT-AB-NC-CONNECT)
+
+These are observed results under matcher v5, the same matcher as batches 1, 2, 3 and 4. They are not a test of any later matcher.
+
+## Incidents during collection (batch 5)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch 5 lines), by step: `watchdog` 2.
+
+The sensor watchdog ran throughout and found no gap, so no batch 5 run was invalidated.
+
+Some problems could not be fixed automatically; they are written up in `NEEDS_ATTENTION.md`.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -431,5 +508,6 @@ The sensor watchdog ran throughout and found no gap, so no batch 4 run was inval
   rather than a service CLI (recorded in its recipe's `fixes`).
 - Batch 3 adds 22 more held-out images under the identical protocol and the same
 - Batch 4 adds 30 more held-out images under the identical protocol and the same
+- Batch 5 adds 30 more held-out images under the identical protocol and the same
   detection matcher (v5), checked before every image. Like batch 2, its images were
   chosen to widen coverage, not sampled at random.
