@@ -107,14 +107,21 @@ def pull(tag: str, attempts_allowed: int) -> dict:
     return {"status": "pull_failed", "error": last_error, "attempts": attempts_allowed, "finished_at": utc_now()}
 
 
-def batch4_tags() -> list[str]:
-    """Batch 4's tags, read from recipes.py so this list cannot drift from the queue."""
+def batch_tags(number: int) -> list[str]:
+    """One batch's tags, read from recipes.py so this list cannot drift from the queue."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from recipes import BATCH4_ORDER, BATCH4_RESERVES, RECIPES  # noqa: PLC0415
+    import recipes  # noqa: PLC0415
+    order = getattr(recipes, f"BATCH{number}_ORDER")
+    reserves = getattr(recipes, f"BATCH{number}_RESERVES", [])
     seen: dict[str, None] = {}
-    for key in list(BATCH4_ORDER) + list(BATCH4_RESERVES):
-        seen.setdefault(RECIPES[key]["tag"], None)
+    for key in list(order) + list(reserves):
+        seen.setdefault(recipes.RECIPES[key]["tag"], None)
     return list(seen)
+
+
+def batch4_tags() -> list[str]:
+    """Kept so an existing batch 4 command line still works."""
+    return batch_tags(4)
 
 
 def main() -> int:
@@ -123,11 +130,13 @@ def main() -> int:
     parser.add_argument("--batch2", action="store_true", help="the batch 2 tags and their reserves")
     parser.add_argument("--batch3", action="store_true", help="the batch 3 tags and their reserves")
     parser.add_argument("--batch4", action="store_true", help="the batch 4 tags and their reserves")
+    parser.add_argument("--batch5", action="store_true", help="the batch 5 tags and their reserves")
     parser.add_argument("--out", help="record file (default: prefetch.json, or prefetch-batchN.json with --batchN)")
     args = parser.parse_args()
     tags = args.only or (BATCH2_TAGS + BATCH2_RESERVE_TAGS if args.batch2
                          else BATCH3_TAGS + BATCH3_RESERVE_TAGS if args.batch3
-                         else batch4_tags() if args.batch4 else TAGS)
+                         else batch_tags(4) if args.batch4
+                         else batch_tags(5) if args.batch5 else TAGS)
     global BATCH, OUT
     if args.batch2:
         BATCH, OUT = "batch2", OUT_BATCH2
@@ -135,6 +144,8 @@ def main() -> int:
         BATCH, OUT = "batch3", RUNTIME_ROOT / "prefetch-batch3.json"
     if args.batch4:
         BATCH, OUT = "batch4", RUNTIME_ROOT / "prefetch-batch4.json"
+    if args.batch5:
+        BATCH, OUT = "batch5", RUNTIME_ROOT / "prefetch-batch5.json"
     if args.out:
         OUT = Path(args.out)
 

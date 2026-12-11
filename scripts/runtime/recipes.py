@@ -506,6 +506,159 @@ RECIPES: dict[str, dict[str, Any]] = {
                  "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
                  "admin": ["gem", "list", "--local"], "log": "docker_logs"},
 
+    # ---- batch 5 additions ------------------------------------------------
+    # Prometheus-ecosystem servers: small Go binaries on the same busybox base as
+    # batch 2's prometheus, but different binaries, ports and digests.
+    "alertmanager": {"tag": "prom/alertmanager:v0.27.0", "port": 9093, "driver": "http",
+                     "paths": ["/-/healthy", "/-/ready", "/api/v2/status"],
+                     "health": wget_check(9093, "/-/healthy"),
+                     "admin": ["amtool", "--version"], "log": "docker_logs"},
+    "pushgateway": {"tag": "prom/pushgateway:v1.9.0", "port": 9091, "driver": "http",
+                    "paths": ["/-/healthy", "/-/ready", "/metrics"],
+                    "health": wget_check(9091, "/-/healthy"),
+                    "admin": ["pushgateway", "--version"], "log": "docker_logs"},
+    "blackbox-exporter": {"tag": "prom/blackbox-exporter:v0.25.0", "port": 9115, "driver": "http",
+                          "paths": ["/-/healthy", "/metrics", "/config"],
+                          "health": wget_check(9115, "/-/healthy"),
+                          "admin": ["blackbox_exporter", "--version"], "log": "docker_logs"},
+
+    # Redis-protocol servers that are not redis or valkey: two independent
+    # reimplementations, so the driver is shared but the userland is not.
+    "dragonfly": {"tag": "docker.dragonflydb.io/dragonflydb/dragonfly:v1.23.2", "port": 6379,
+                  "driver": "redis",
+                  "cmd": ["--proactor_threads=2", "--maxmemory=512mb"],
+                  "fixes": ["dragonfly sizes its io threads to the host CPU count (10 on this host) and "
+                            "then requires 2.5 GiB, over the 1 GiB every runtime container is capped at, "
+                            "so it exited before becoming healthy; --proactor_threads=2 fits the cap"],
+                  "health": ("bash -c 'exec 3<>/dev/tcp/127.0.0.1/6379 && printf \"PING\\r\\n\" >&3 "
+                             "&& head -c 7 <&3 | grep -q PONG'"),
+                  "admin": ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6379; "
+                                          "printf 'INFO server\\r\\nQUIT\\r\\n' >&3; cat <&3"],
+                  "log": "docker_logs", "start_period": 60},
+    "keydb": {"tag": "eqalpha/keydb:latest", "port": 6379, "driver": "redis",
+              "health": "keydb-cli ping", "admin": ["keydb-cli", "INFO", "server"],
+              "log": "docker_logs", "start_period": 60},
+
+    # Key-value / object stores with an HTTP API.
+    "ubi9-nginx-126": {"tag": "registry.access.redhat.com/ubi9/nginx-126", "port": 8080,
+                       "driver": "http",
+                       "cmd": ["bash", "-c", "printf 'ok\\n' > /opt/app-root/src/index.html && "
+                                             "exec nginx -g 'daemon off;'"],
+                       "health": curl_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs",
+                       "start_period": 60,
+                       "fixes": ["replaces a minio recipe: MinIO's images are no longer anonymously "
+                                 "pullable from either docker.io or quay.io. This keeps the slot in the "
+                                 "coreutils family the minio image would have contributed"]},
+
+    # SQL servers from families batches 1-4 do not contain: a MySQL fork and two
+    # PostgreSQL images with extensions, each on its own base.
+    "mariadb-11.4": {"tag": "mariadb:11.4", "port": 3306, "driver": "mysql",
+                     "env": {"MARIADB_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MARIADB_DATABASE": "porygon_rt"},
+                     "health": "healthcheck.sh --connect --innodb_initialized",
+                     "admin": ["mariadb-admin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                     "log": "docker_logs", "start_period": 90,
+                     "fixes": ["replaces a percona recipe: percona:8.0 publishes no linux/arm64 manifest, "
+                               "so it cannot run natively on this host"]},
+    "postgres-13": {"tag": "postgres:13", "port": 5432, "driver": "postgres",
+                    "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                            "POSTGRES_DB": "porygon_rt"},
+                    "health": "pg_isready -U postgres -d porygon_rt",
+                    "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                    "log": "docker_logs", "start_period": 60,
+                    "fixes": ["replaces a postgis recipe: postgis/postgis:16-3.4 pulls an amd64 image on "
+                              "this arm64 host, which docker runs only under emulation"]},
+    "pgvector": {"tag": "pgvector/pgvector:pg16", "port": 5432, "driver": "postgres",
+                 "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                         "POSTGRES_DB": "porygon_rt"},
+                 "health": "pg_isready -U postgres -d porygon_rt",
+                 "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                 "log": "docker_logs", "start_period": 60},
+
+    # Self-hosted applications: longer startups and a richer process tree than
+    # the single-binary servers above.
+    "uptime-kuma": {"tag": "louislam/uptime-kuma:1", "port": 3001, "driver": "http",
+                    "paths": ["/", "/metrics"], "health": curl_check(3001, "/"),
+                    "admin": ["node", "--version"], "log": "docker_logs", "start_period": 120},
+    "syncthing": {"tag": "syncthing/syncthing:1", "port": 8384, "driver": "http",
+                  "paths": ["/rest/noauth/health"],
+                  "env": {"STGUIADDRESS": "0.0.0.0:8384"},
+                  "health": wget_check(8384, "/rest/noauth/health"),
+                  "admin": ["syncthing", "--version"], "log": "docker_logs", "start_period": 60},
+    "filebrowser": {"tag": "filebrowser/filebrowser:v2.31.2", "port": 80, "driver": "http",
+                    "paths": ["/", "/health"], "health": wget_check(80, "/health"),
+                    "admin": ["/filebrowser", "version"], "log": "docker_logs"},
+    "homer": {"tag": "b4bz/homer:v24.05.1", "port": 8080, "driver": "http",
+              "paths": ["/", "/assets/config.yml"], "health": wget_check(8080, "/"),
+              "admin": ["lighttpd", "-v"], "log": "docker_logs"},
+
+    # Red Hat UBI 8 and the UBI 9 Go toolset: more images whose whole userland is
+    # the GNU coreutils multicall binary, which is the family batch 4 found weakest.
+    "ubi8-httpd": {"tag": "registry.access.redhat.com/ubi8/httpd-24", "port": 8080, "driver": "http",
+                   "cmd": ["bash", "-c", "printf 'ok\\n' > /var/www/html/index.html && exec /usr/bin/run-httpd"],
+                   "health": curl_check(8080), "admin": ["httpd", "-t"], "log": "docker_logs",
+                   "start_period": 60},
+    "ubi8-nginx": {"tag": "registry.access.redhat.com/ubi8/nginx-120", "port": 8080, "driver": "http",
+                   "cmd": ["bash", "-c", "printf 'ok\\n' > /opt/app-root/src/index.html && "
+                                         "exec nginx -g 'daemon off;'"],
+                   "health": curl_check(8080), "admin": ["nginx", "-t"], "log": "docker_logs",
+                   "start_period": 60},
+    "ubi9-go-toolset": {"tag": "registry.access.redhat.com/ubi9/go-toolset", "port": 8080,
+                        "driver": "http", "cmd": ["go", "run", "/src/main.go"],
+                        "env": {"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=mod", "GOCACHE": "/tmp/gocache"},
+                        "mount_go_source": True, "health": curl_check(8080),
+                        "admin": ["go", "version"], "log": "docker_logs", "start_period": 90},
+
+    # Web servers and runtimes at versions batches 1-4 do not cover.
+    "tomcat-11": {"tag": "tomcat:11-jre21", "port": 8080, "driver": "http",
+                  "health": tcp_http_check(8080), "admin": ["catalina.sh", "version"],
+                  "log": "docker_logs", "start_period": 60},
+    "nginx-126": {"tag": "nginx:1.26-alpine", "port": 80, "driver": "http", "health": wget_check(80),
+                  "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "python-3.9-slim": {"tag": "python:3.9-slim", "port": 8000, "driver": "http",
+                        "cmd": ["python", "-m", "http.server", "8000"], "health": tcp_http_check(8000),
+                        "admin": ["python", "-m", "pip", "list"], "log": "docker_logs"},
+    "node-23-alpine": {"tag": "node:23-alpine", "port": 3000, "driver": "http",
+                       "cmd": ["node", "-e", NODE_SERVER], "health": wget_check(3000),
+                       "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "temurin-22": {"tag": "eclipse-temurin:22-jdk", "port": 8000, "driver": "http",
+                   "cmd": ["jwebserver", "-b", "0.0.0.0", "-p", "8000", "-d", "/opt"],
+                   "health": tcp_http_check(8000), "admin": ["java", "-version"], "log": "docker_logs",
+                   "fixes": ["replaces a temurin-17 recipe: jwebserver ships only with JDK 18+, and the "
+                             "17 image carries no python3 to serve the directory instead"]},
+    "ruby-3.4-alpine": {"tag": "ruby:3.4-alpine", "port": 4567, "driver": "http",
+                        "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": wget_check(4567),
+                        "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+    # Batch 5 reserves. Every one mirrors a recipe that already ran in batches 1-4 at a
+    # tag no batch has used, so a substitution cannot introduce an untried recipe shape.
+    "redis-7-alpine": {"tag": "redis:7-alpine", "port": 6379, "health": "redis-cli ping", "driver": "redis",
+                       "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs"},
+    "postgres-14": {"tag": "postgres:14", "port": 5432, "driver": "postgres",
+                    "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                            "POSTGRES_DB": "porygon_rt"},
+                    "health": "pg_isready -U postgres -d porygon_rt",
+                    "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                    "log": "docker_logs", "start_period": 60},
+    "node-21": {"tag": "node:21", "port": 3000, "driver": "http",
+                "cmd": ["node", "-e", NODE_SERVER], "health": curl_check(3000),
+                "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "python-3.10-slim": {"tag": "python:3.10-slim", "port": 8000, "driver": "http",
+                         "cmd": ["python", "-m", "http.server", "8000"], "health": tcp_http_check(8000),
+                         "admin": ["python", "-m", "pip", "list"], "log": "docker_logs"},
+    "traefik-3.1": {"tag": "traefik:v3.1", "port": 8080, "driver": "http",
+                    "paths": ["/ping", "/api/overview", "/api/rawdata"],
+                    "cmd": ["--api.insecure=true", "--ping=true", "--entrypoints.web.address=:80"],
+                    "health": "traefik healthcheck --ping", "admin": ["traefik", "version"],
+                    "log": "docker_logs"},
+    # Alpine memcached is busybox only: no bash and no /dev/tcp, so both commands
+    # go through busybox nc rather than the shell redirection batch 1's Debian
+    # memcached recipe uses.
+    "memcached-1.6-alpine": {"tag": "memcached:1.6-alpine", "port": 11211, "driver": "memcached",
+                             "health": ("sh -c 'printf \"version\\r\\nquit\\r\\n\" "
+                                        "| nc -w 2 127.0.0.1 11211 | grep -q VERSION'"),
+                             "admin": ["sh", "-c", "printf 'stats\\r\\nquit\\r\\n' "
+                                                   "| nc -w 2 127.0.0.1 11211"],
+                             "log": "docker_logs"},
+
 }
 
 PILOT = "redis"
@@ -562,3 +715,30 @@ BATCH4_COREUTILS = ["busybox-httpd"]
 # Base-image families that batches 1-3 do not contain at all.
 BATCH4_NEW_BASES = ["busybox-httpd", "wolfi-nginx", "wolfi-python", "bci-python", "bci-nodejs",
                     "bitnami-nginx", "s6-nginx"]
+
+
+# Batch 5 queue order (fourth held-out set, 30 images). Judged by the same
+# matcher v5 as batches 1-4, so the five pool into one measurement. New service
+# families, the coreutils family batch 4 found weakest, and version variants are
+# interleaved, so a problem with one family cannot cluster at one end.
+BATCH5_ORDER = [
+    "alertmanager", "dragonfly", "ubi8-httpd", "nginx-126", "mariadb-11.4", "uptime-kuma",
+    "postgres-14", "python-3.9-slim", "postgres-13", "homer", "ubi9-go-toolset", "tomcat-11",
+    "keydb", "caddy-alpine", "ubi9-nginx-126", "node-23-alpine", "ubi8-nginx", "syncthing",
+    "pgvector", "httpd-bookworm", "pushgateway", "ruby-3.4-alpine", "filebrowser",
+    "ubi9-ruby", "blackbox-exporter", "temurin-22", "phpmyadmin", "ruby-3.2",
+    "meilisearch", "matomo",
+]
+# Reserves, tried in this order when a primary cannot be run. Batches 2-4 drew on a
+# shared pool that batch 5's queue empties, so these are new recipes: each mirrors one
+# that already ran, at a tag no earlier batch used.
+BATCH5_RESERVES = [
+    "node-21", "python-3.10-slim", "traefik-3.1", "memcached-1.6-alpine",
+]
+# Images built on the GNU coreutils multicall binary. Batch 4 measured mean recall
+# 0.554 for this family against 0.921 for busybox/toybox; batch 5 adds three more
+# so the comparison rests on more than fourteen images.
+BATCH5_COREUTILS = ["ubi8-httpd", "ubi8-nginx", "ubi9-go-toolset", "ubi9-ruby", "ubi9-nginx-126"]
+# Base-image families that batches 1-4 do not contain at all.
+BATCH5_NEW_BASES = ["dragonfly", "keydb", "pgvector",
+                    "filebrowser", "homer", "syncthing", "uptime-kuma", "ubi8-httpd", "ubi8-nginx"]
