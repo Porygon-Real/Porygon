@@ -15,7 +15,7 @@ in or edited.
 |---|---|
 | `windows.csv` | One row per test window (660): scenario, commands, return code, ground truth, Porygon score and band, rules fired, incident, verdicts and outcomes |
 | `rule_matches.csv` | Every detection-rule match per window |
-| `process_events.csv` | Every Falco process event Porygon stored, learning and test phases |
+| `process_events-<batch>.csv` | Every Falco process event Porygon stored, learning and test phases, one file per batch (a single file passed 90 MB at 126 images, and GitHub refuses a file over 100 MB; no row or row order changed) |
 | `images.csv` | One row per image: tag, digest, recipe, start command, seed, training period, baseline quality |
 | `summary.json` | Confusion matrices overall, per image, per scenario and per kind; per-rule counts; hard-negative FPR; host facts |
 | `manifest.json` | SHA-256 of every file in this folder |
@@ -121,7 +121,7 @@ Full breakdowns are in `summary.json`.
   coreutils as a single multicall binary, so Falco reports `/usr/bin/coreutils`
   as the executable for `cat`, `chmod`, `cp`, `date`, `id`, `uname`, `whoami`
   and others. It does so even for the renamed `/tmp/kdevtmpfsi` (see
-  `process_events.csv`; mysql is the only image with these events).
+  `process_events-batch1.csv`; mysql is the only image with these events).
   - The entrypoint ran coreutils applets (`date`, `id`, `dirname`, `mkdir`)
     during learning, so `/usr/bin/coreutils` is in mysql's baseline.
   - Porygon's detection (`backend/src/porygon_api/detection.py`) resolves
@@ -474,6 +474,84 @@ The sensor watchdog ran throughout and found no gap, so no batch 5 run was inval
 
 Some problems could not be fixed automatically; they are written up in `NEEDS_ATTENTION.md`.
 
+## Batch 6 (fourth held-out set)
+
+Batch 6 is a fourth held-out set of 30 images, collected 2026-12-11 under the
+**same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
+30 × 60 s test windows = 60 min per image. No batch 6 image has the same digest, or
+the same image key, as an image any earlier batch monitored.
+
+Its panel is chosen the opposite way to batches 1-5: **every image is a deliberately
+old tag**, years past end of life, on an end-of-life base. Each family already appears
+in the dataset at a current tag, so a batch 6 row and its counterpart in an earlier
+batch differ in userland age and little else. That is what batch 6 measures: matcher v5
+resolves applet names and keys path-aware rules against modern coreutils, busybox and
+shells, and these images carry the versions from before that. Detection here is
+behaviour-based, so the CVEs these images hold are a property of the panel, not an
+input to the detector.
+
+Batch 6 monitored 30.0 hours (900 test windows), measured from
+the recorded timestamps; the whole dataset now holds 156.0 monitored hours. Every
+table's `batch` column now takes `batch1`, `batch2`, `batch3`, `batch4`, `batch5` or `batch6`; the earlier batches' rows are
+unchanged.
+
+### Images
+
+drupal-8 (`drupal:8`, complete), ghost-3 (`ghost:3`, complete), golang-1.14 (`golang:1.14`, complete), golang-1.15 (`golang:1.15`, complete), httpd-2.4.46 (`httpd:2.4.46`, complete), influxdb-1.7 (`influxdb:1.7`, complete), mariadb-10.3 (`mariadb:10.3`, complete), mariadb-10.4 (`mariadb:10.4`, complete), memcached-1.5 (`memcached:1.5`, complete), mongo-4.4 (`mongo:4.4`, complete), nginx-1.14 (`nginx:1.14`, complete), nginx-1.18 (`nginx:1.18`, complete), node-10 (`node:10`, complete), node-12 (`node:12`, complete), node-8 (`node:8`, complete), php56 (`php:5.6-apache`, complete), php70 (`php:7.0-apache`, complete), php72 (`php:7.2-apache`, complete), postgres-11 (`postgres:11`, complete), postgres-9.6 (`postgres:9.6`, complete), python-2.7 (`python:2.7`, complete), python-3.5 (`python:3.5`, complete), python-3.7 (`python:3.7`, complete), rabbitmq-3.8 (`rabbitmq:3.8`, complete), redis-5 (`redis:5`, complete), redis-6 (`redis:6`, complete), ruby-2.5 (`ruby:2.5`, complete), ruby-2.6 (`ruby:2.6`, complete), tomcat-8.5 (`tomcat:8.5`, complete), wordpress-5.0 (`wordpress:5.0`, complete).
+
+The exact start commands, digests and recipes are in `images.csv`.
+
+### Same Porygon as batches 1 to 5
+
+32 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 32 of 32 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-09T04:52:49.360638834Z), so it was never restarted or recreated during the batch. Every check is in `batch6-matcher-checks.jsonl`. That file also holds 1 checks from the abandoned first attempt (1 of 1 passed); they cover no data in any table.
+
+### Substitutions
+
+None: every one of the 30 primary images ran.
+
+### Files added by batch 6
+
+| File | Contents |
+|---|---|
+| `batch6-preflight.json` | Free disk, Docker usage, service health and Falco liveness before batch 6 |
+| `batch6-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `batch6-plan.json` | Which images batch 6 selected or rejected, and why |
+| `prefetch-batch6.json`, `prefetch-batch6.log` | The arm64 download for batch 6, with digests |
+| `archive/batch1-2026-11-21/` | The earlier batches' tables and checksums before batch 6, used to prove they did not change |
+
+## Results: all six batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | batch5 | 30 | 900 | 300 | 82 | 458 | 60 | 0.833 | 0.785 | 0.152 | 0.456 |
+| Incident | batch6 | 30 | 900 | 317 | 88 | 452 | 43 | 0.881 | 0.783 | 0.163 | 0.489 |
+| Incident | **combined** | 156 | 4680 | 1580 | 417 | 2391 | 292 | 0.844 | 0.791 | 0.148 | 0.444 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | batch5 | 30 | 900 | 115 | 4 | 536 | 245 | 0.319 | 0.966 | 0.007 | 0.011 |
+| Score band | batch6 | 30 | 900 | 155 | 15 | 525 | 205 | 0.431 | 0.912 | 0.028 | 0.033 |
+| Score band | **combined** | 156 | 4680 | 621 | 75 | 2733 | 1251 | 0.332 | 0.892 | 0.027 | n/a |
+
+## Coreutils images (batch 6)
+
+None by design: this panel carries no image built on a GNU coreutils multicall
+binary. Red Hat withdraws its old UBI tags from the registry, so the old-tag rule
+and the coreutils family cannot both be satisfied. Batches 1-4 cover that family.
+
+## Incidents during collection (batch 6)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch 6 lines), by step: `plan` 1, `prefetch` 1, `watchdog` 1.
+
+The sensor watchdog ran throughout and found no gap, so no batch 6 run was invalidated.
+
+Some problems could not be fixed automatically; they are written up in `NEEDS_ATTENTION.md`.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -509,5 +587,8 @@ Some problems could not be fixed automatically; they are written up in `NEEDS_AT
 - Batch 3 adds 22 more held-out images under the identical protocol and the same
 - Batch 4 adds 30 more held-out images under the identical protocol and the same
 - Batch 5 adds 30 more held-out images under the identical protocol and the same
-  detection matcher (v5), checked before every image. Like batch 2, its images were
-  chosen to widen coverage, not sampled at random.
+- Batch 6 adds 30 more held-out images under the identical protocol and the same
+  detection matcher (v5), checked before every image. Every one is a deliberately old,
+  end-of-life tag of a family already in the dataset, so batch 6 varies userland age
+  within a family rather than widening coverage. It adds no new base family, and its
+  images were chosen for that contrast, not sampled at random.
