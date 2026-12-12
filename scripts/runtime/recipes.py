@@ -660,7 +660,7 @@ RECIPES: dict[str, dict[str, Any]] = {
                              "log": "docker_logs"},
 
     # ---------------------------------------------------------------- batch 6
-    # A fourth held-out set, chosen the opposite way to batches 1-5: every image is
+    # A fifth held-out set, chosen the opposite way to batches 1-5: every image is
     # a deliberately OLD tag, years past end of life, on an end-of-life base. Each
     # family already appears in the dataset at a current tag, so a batch 6 row and
     # its batch 1-5 counterpart differ in userland age and little else. That is the
@@ -903,7 +903,7 @@ BATCH5_COREUTILS = ["ubi8-httpd", "ubi8-nginx", "ubi9-go-toolset", "ubi9-ruby", 
 BATCH5_NEW_BASES = ["dragonfly", "keydb", "pgvector",
                     "filebrowser", "homer", "syncthing", "uptime-kuma", "ubi8-httpd", "ubi8-nginx"]
 
-# Batch 6 queue order (fourth held-out set, 30 images, every tag years past end of
+# Batch 6 queue order (fifth held-out set, 30 images, every tag years past end of
 # life). Families are spread across the order so a problem with one of them -- the
 # PHP 5.6/7.0/7.1/7.2 ladder, the Python 2.7/3.5/3.7 split -- cannot cluster at one
 # end of the queue, and each image's modern counterpart already sits in batches 1-5.

@@ -110,15 +110,23 @@ def main() -> int:
             substitutions[-1]["reason"] = (f"{rejected[key]}; no reserve left"
                                            + (f" (last reserve: {replacement_reason})" if replacement_reason else ""))
 
-    # substitutions.csv keeps the whole decision history: earlier rows are preserved.
+    # substitutions.csv keeps the other batches' decision history, but this run is
+    # authoritative for its own batch: its rows replace whatever a previous run of this
+    # planner wrote for batch3. Keeping them all with setdefault() is what let a stale row
+    # survive a clean re-plan -- batch 6 was first planned before golang-1.14 had been
+    # prefetched, so the planner substituted node-14 for it and recorded the pair; the tag
+    # was then prefetched and the re-plan selected all 30 primaries with no substitution at
+    # all, yet the golang-1.14 -> node-14 row remained and would have been committed as a
+    # record of something that never happened.
     subs_path = RUNTIME_ROOT / "substitutions.csv"
     existing: list[dict[str, str]] = []
     if subs_path.is_file():
         with subs_path.open(encoding="utf-8", newline="") as handle:
             existing = [r for r in csv.DictReader(handle)]
-    by_pair = {(r["replaced_image_key"], r["replacement_image_key"]): r for r in existing}
+    by_pair = {(r["replaced_image_key"], r["replacement_image_key"]): r for r in existing
+               if (r.get("batch") or "batch1") != "batch3"}
     for row in substitutions:
-        by_pair.setdefault((row["replaced_image_key"], row["replacement_image_key"]), row)
+        by_pair[(row["replaced_image_key"], row["replacement_image_key"])] = row
     with subs_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, SUBS_FIELDS)
         writer.writeheader()

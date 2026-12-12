@@ -23,6 +23,35 @@ BATCH2_LIMITS_MARK = "- Batch 2 adds 22 held-out images"
 csv.field_size_limit(10**9)
 
 
+NUMBER_WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+ORDINAL_WORDS = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth",
+                 "ninth", "tenth")
+
+
+def held_out_ordinal(batch: int) -> str:
+    """Which held-out set batch N is, in words.
+
+    Batch 1 is the panel the behaviour profiles were built on, so batch 2 is the
+    first held-out set and batch N is the (N-1)th. Each generator was copied from
+    the previous batch's and its ordinal hand-edited, which is how batch 5 came to
+    be headed "third held-out set" -- batch 4's own label, left unchanged -- and
+    how batch 6 then inherited the off-by-one as "fourth". Deriving it from the
+    batch number removes the only step where the count could be mistyped.
+    """
+    if batch < 2:
+        raise ValueError(f"batch {batch} is not a held-out set")
+    return ORDINAL_WORDS[batch - 2]
+
+
+def count_word(n: int) -> str:
+    """The number of batches in words, for a "Results: all N batches" heading.
+
+    Spelling this by hand is how "Results: all four batches" came to stand above
+    five batches' figures.
+    """
+    return NUMBER_WORDS[n - 1]
+
+
 def read_csv(name: str) -> list[dict[str, str]]:
     path = RUNTIME_ROOT / name
     if not path.is_file():

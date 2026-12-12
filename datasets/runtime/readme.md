@@ -397,9 +397,9 @@ Automatic fixes and events recorded in `run-log.jsonl` (batch 4 lines), by step:
 
 The sensor watchdog ran throughout and found no gap, so no batch 4 run was invalidated.
 
-## Batch 5 (third held-out set)
+## Batch 5 (fourth held-out set)
 
-Batch 5 is a third held-out set of 30 images, collected 2026-12-11 under the
+Batch 5 is a fourth held-out set of 30 images, collected 2026-12-11 under the
 **same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
 30 × 60 s test windows = 60 min per image. No batch 5 image has the same digest
 as any batch 1, batch 2 or batch 3 image. Batch 5 monitored 30.0 hours
@@ -431,7 +431,7 @@ None: every one of the 30 primary images ran.
 | `prefetch-batch5.json`, `prefetch-batch5.log` | The arm64 download for batch 5, with digests |
 | `archive/batch1-2026-11-21/` | The earlier batches' tables and checksums before batch 5, used to prove they did not change |
 
-## Results: all four batches
+## Results: all five batches
 
 | Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -472,11 +472,11 @@ Automatic fixes and events recorded in `run-log.jsonl` (batch 5 lines), by step:
 
 The sensor watchdog ran throughout and found no gap, so no batch 5 run was invalidated.
 
-Some problems could not be fixed automatically; they are written up in `NEEDS_ATTENTION.md`.
+Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
 
-## Batch 6 (fourth held-out set)
+## Batch 6 (fifth held-out set)
 
-Batch 6 is a fourth held-out set of 30 images, collected 2026-12-11 under the
+Batch 6 is a fifth held-out set of 30 images, collected 2026-12-11 under the
 **same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
 30 × 60 s test windows = 60 min per image. No batch 6 image has the same digest, or
 the same image key, as an image any earlier batch monitored.
@@ -550,7 +550,7 @@ Automatic fixes and events recorded in `run-log.jsonl` (batch 6 lines), by step:
 
 The sensor watchdog ran throughout and found no gap, so no batch 6 run was invalidated.
 
-Some problems could not be fixed automatically; they are written up in `NEEDS_ATTENTION.md`.
+Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
 
 ## Limits
 

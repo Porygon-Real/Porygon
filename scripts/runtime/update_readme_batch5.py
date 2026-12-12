@@ -17,9 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from recipes import BATCH5_COREUTILS, RECIPES  # noqa: E402
 from rt_common import RUNTIME_ROOT, read_json  # noqa: E402
-from update_readme_batch2 import baseline_has_multicall, fmt, read_csv, read_events, substitutions_section  # noqa: E402
+from update_readme_batch2 import baseline_has_multicall, count_word, fmt, held_out_ordinal, read_csv, read_events, substitutions_section  # noqa: E402
 
-START = "## Batch 5 (third held-out set)"
+START = f"## Batch 5 ({held_out_ordinal(5)} held-out set)"
 LIMITS = "## Limits"
 LIMITS_MARK = "- Batch 5 adds"
 # Every batch present in summary.json, in order. Derived, not listed: a hard-coded tuple is how
@@ -124,8 +124,13 @@ def incidents_section(fixes: list[dict]) -> str:
                   for g in gaps]
     else:
         lines.append("The sensor watchdog ran throughout and found no gap, so no batch 5 run was invalidated.")
-    if (RUNTIME_ROOT / "NEEDS_ATTENTION.md").is_file():
-        lines += ["", "Some problems could not be fixed automatically; they are written up in `NEEDS_ATTENTION.md`."]
+    # Point at the archived write-ups, which are tracked, not at NEEDS_ATTENTION.md.
+    # That file is the watchdog's live scratch note: it is never committed, so a readme
+    # that named it sent every reader of the published dataset to a file that was not
+    # there. An incident worth keeping is moved into raw-invalid/ under a dated name.
+    if sorted((RUNTIME_ROOT / "raw-invalid").glob("NEEDS_ATTENTION-*.md")):
+        lines += ["", "Problems that could not be fixed automatically are written up under "
+                      "`raw-invalid/`, one file per incident."]
     return "\n".join(lines)
 
 
@@ -160,7 +165,7 @@ def main() -> int:
 
     section = f"""{START}
 
-Batch 5 is a third held-out set of {block['image_count']} images, collected {span} under the
+Batch 5 is a {held_out_ordinal(5)} held-out set of {block['image_count']} images, collected {span} under the
 **same protocol, with the same Porygon (detection matcher v5)**: 30 min learning +
 30 × 60 s test windows = 60 min per image. No batch 5 image has the same digest
 as any batch 1, batch 2 or batch 3 image. Batch 5 monitored {block['monitored_minutes'] / 60:.1f} hours
@@ -192,7 +197,7 @@ The exact start commands, digests and recipes are in `images.csv`.
 | `prefetch-batch5.json`, `prefetch-batch5.log` | The arm64 download for batch 5, with digests |
 | `{snapshot_dir()}` | The earlier batches' tables and checksums before batch 5, used to prove they did not change |
 
-## Results: all four batches
+## Results: all {count_word(len(batches(summary)))} batches
 
 {results_table(summary)}
 
