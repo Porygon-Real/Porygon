@@ -3,7 +3,7 @@
 
 Reads datasets/runtime/raw/<image>/ (status.json plus Porygon's own score,
 detection and event JSON) and writes windows.csv, rule_matches.csv,
-process_events.csv, images.csv, summary.json and manifest.json. Every value is
+process_events-<batch>.csv, images.csv, summary.json and manifest.json. Every value is
 copied or counted from those records; nothing is estimated or filled in. A
 window without a score or detection keeps empty Porygon columns and outcome
 "failed".
@@ -15,6 +15,7 @@ apart from that column.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import json
 import platform
@@ -142,9 +143,27 @@ def main() -> int:
     # Which images Falco reports through a multicall binary, counted from the stored events.
     multicall: dict[str, Counter] = defaultdict(Counter)
     multicall_names = {"coreutils", "busybox", "toybox"}
-    with (out / "process_events.csv").open("w", newline="", encoding="utf-8") as ev_handle:
-        ev = csv.DictWriter(ev_handle, EVENT_FIELDS, extrasaction="ignore")
-        ev.writeheader()
+    with contextlib.ExitStack() as stack:
+        events_writers: dict[str, csv.DictWriter] = {}
+
+        def events_for(batch: str) -> csv.DictWriter:
+            """The events writer for one batch, opened on first use.
+
+            The events were a single process_events.csv until it reached 90 MB at 126
+            images. GitHub refuses any file over 100 MB, so a sixth batch could not
+            have been pushed. One file per batch changes no row and no row order: the
+            body of process_events-<batch>.csv is exactly what the single file held
+            for that batch, in the same order, because images are still traversed in
+            one sorted pass.
+            """
+            if batch not in events_writers:
+                handle = stack.enter_context(
+                    (out / f"process_events-{batch}.csv").open("w", newline="", encoding="utf-8"))
+                writer = csv.DictWriter(handle, EVENT_FIELDS, extrasaction="ignore")
+                writer.writeheader()
+                events_writers[batch] = writer
+            return events_writers[batch]
+
         for status_path in sorted(RAW_ROOT.glob("*/status.json")):
             st = read_json(status_path)
             base = status_path.parent
@@ -164,8 +183,9 @@ def main() -> int:
             })
             for e in read_json(base / "learning-events.json", []) or []:
                 count_multicall(multicall[st["image_key"]], e, multicall_names)
-                ev.writerow(e | {"image_key": st["image_key"], "phase": "learning", "window_index": "",
-                                 "batch": batch_of(st)})
+                events_for(batch_of(st)).writerow(
+                    e | {"image_key": st["image_key"], "phase": "learning", "window_index": "",
+                         "batch": batch_of(st)})
             for idx in sorted(int(i) for i in st.get("windows", {})):
                 if st["windows"][str(idx)].get("action") is None:
                     continue
@@ -174,8 +194,9 @@ def main() -> int:
                 matches.extend(mrows)
                 for e in events:
                     count_multicall(multicall[st["image_key"]], e, multicall_names)
-                    ev.writerow(e | {"image_key": st["image_key"], "phase": "test", "window_index": idx,
-                                     "batch": batch_of(st)})
+                    events_for(batch_of(st)).writerow(
+                        e | {"image_key": st["image_key"], "phase": "test", "window_index": idx,
+                             "batch": batch_of(st)})
     for name, fields, rows in (("windows.csv", WINDOW_FIELDS, windows),
                                ("rule_matches.csv", list(matches[0]) if matches else ["image_key"], matches),
                                ("images.csv", list(images[0]) if images else ["image_key"], images)):

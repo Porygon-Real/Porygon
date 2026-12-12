@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from recipes import BATCH4_COREUTILS, RECIPES  # noqa: E402
 from rt_common import RUNTIME_ROOT, read_json  # noqa: E402
-from update_readme_batch2 import baseline_has_multicall, fmt, read_csv, substitutions_section  # noqa: E402
+from update_readme_batch2 import baseline_has_multicall, fmt, read_csv, read_events, substitutions_section  # noqa: E402
 
 START = "## Batch 4 (third held-out set)"
 LIMITS = "## Limits"
@@ -157,7 +157,7 @@ def main() -> int:
     if not block:
         print("summary.json has no batch 4 block yet; run export.py first")
         return 2
-    windows, images, events = read_csv("windows.csv"), read_csv("images.csv"), read_csv("process_events.csv")
+    windows, images, events = read_csv("windows.csv"), read_csv("images.csv"), read_events()
     subs = [r for r in read_csv("substitutions.csv") if r.get("batch") == "batch4"]
     fixes = []
     log_path = RUNTIME_ROOT / "run-log.jsonl"

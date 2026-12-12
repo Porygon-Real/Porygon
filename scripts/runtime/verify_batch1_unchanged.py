@@ -5,8 +5,9 @@ Compares the current dataset with the snapshot taken before batch 2 started
 (datasets/runtime/archive/batch1-<date>/):
 
   - with the "batch" column dropped, the batch1 rows of windows.csv,
-    rule_matches.csv, process_events.csv and images.csv are identical in content
-    to the snapshot, and re-serialise to the same bytes;
+    rule_matches.csv, images.csv and process_events-batch1.csv are identical in
+    content to the snapshot, and re-serialise to the same bytes (the snapshot
+    predates the per-batch split, so its events are in process_events.csv);
   - the batch 1 figures in summary.json equal the snapshot's;
   - batch 1's raw files still have the checksums in the snapshot's manifest.
 
@@ -24,7 +25,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rt_common import RUNTIME_ROOT, read_json, sha256_file  # noqa: E402
 
-TABLES = ("windows.csv", "rule_matches.csv", "process_events.csv", "images.csv")
+# The events live in process_events-batch1.csv since the events were split per batch;
+# the batch 1 archive predates the split and holds them in process_events.csv.
+TABLES = ("windows.csv", "rule_matches.csv", "images.csv")
+EVENTS_NOW, EVENTS_ARCHIVED = "process_events-batch1.csv", "process_events.csv"
 csv.field_size_limit(10**9)
 
 
@@ -97,14 +101,14 @@ def main() -> int:
         print(f"FAIL snapshot {snap} is missing")
         return 1
 
-    for name in TABLES:
+    for name, archived in [(table, table) for table in TABLES] + [(EVENTS_NOW, EVENTS_ARCHIVED)]:
         current_rows, found = batch1_rows_without_batch_column(cur / name)
         problems += found
         if found:
             continue
-        snapshot_rows = rows_of(snap / name)
+        snapshot_rows = rows_of(snap / archived)
         if current_rows == snapshot_rows:
-            if serialise(current_rows) != (snap / name).read_bytes():
+            if serialise(current_rows) != (snap / archived).read_bytes():
                 problems.append(f"{name}: batch1 rows match but re-serialise to different bytes")
             else:
                 print(f"OK   {name}: {len(current_rows) - 1} batch1 rows identical to the snapshot")

@@ -131,12 +131,18 @@ def main() -> int:
     parser.add_argument("--batch3", action="store_true", help="the batch 3 tags and their reserves")
     parser.add_argument("--batch4", action="store_true", help="the batch 4 tags and their reserves")
     parser.add_argument("--batch5", action="store_true", help="the batch 5 tags and their reserves")
+    # From batch 6 on, the batch number is an argument rather than another boolean flag:
+    # batch_tags() already reads the queue out of recipes.py, so nothing here needs to
+    # know which batches exist. The older --batchN flags stay for the scripts that use them.
+    parser.add_argument("--batch", type=int, metavar="N",
+                        help="the batch N tags and their reserves, read from recipes.py")
     parser.add_argument("--out", help="record file (default: prefetch.json, or prefetch-batchN.json with --batchN)")
     args = parser.parse_args()
     tags = args.only or (BATCH2_TAGS + BATCH2_RESERVE_TAGS if args.batch2
                          else BATCH3_TAGS + BATCH3_RESERVE_TAGS if args.batch3
                          else batch_tags(4) if args.batch4
-                         else batch_tags(5) if args.batch5 else TAGS)
+                         else batch_tags(5) if args.batch5
+                         else batch_tags(args.batch) if args.batch else TAGS)
     global BATCH, OUT
     if args.batch2:
         BATCH, OUT = "batch2", OUT_BATCH2
@@ -146,6 +152,8 @@ def main() -> int:
         BATCH, OUT = "batch4", RUNTIME_ROOT / "prefetch-batch4.json"
     if args.batch5:
         BATCH, OUT = "batch5", RUNTIME_ROOT / "prefetch-batch5.json"
+    if args.batch:
+        BATCH, OUT = f"batch{args.batch}", RUNTIME_ROOT / f"prefetch-batch{args.batch}.json"
     if args.out:
         OUT = Path(args.out)
 

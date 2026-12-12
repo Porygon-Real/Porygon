@@ -659,6 +659,163 @@ RECIPES: dict[str, dict[str, Any]] = {
                                                    "| nc -w 2 127.0.0.1 11211"],
                              "log": "docker_logs"},
 
+    # ---------------------------------------------------------------- batch 6
+    # A fourth held-out set, chosen the opposite way to batches 1-5: every image is
+    # a deliberately OLD tag, years past end of life, on an end-of-life base. Each
+    # family already appears in the dataset at a current tag, so a batch 6 row and
+    # its batch 1-5 counterpart differ in userland age and little else. That is the
+    # comparison: matcher v5 resolves applet names and keys path-aware rules against
+    # modern coreutils, busybox and shells, and these images carry the versions from
+    # before that. Detection is behaviour-based, so the CVEs these images hold are a
+    # property of the panel, not an input to the detector.
+    #
+    # Old images need older tooling than their modern counterparts: mongo 4.4 ships
+    # the legacy "mongo" shell and not mongosh, MariaDB 10.3 reads MYSQL_ROOT_PASSWORD
+    # and ships mysqladmin rather than mariadb-admin, and Python 2.7 serves over
+    # SimpleHTTPServer, which Python 3 renamed to http.server.
+    "nginx-1.14": {"tag": "nginx:1.14", "port": 80, "driver": "http", "health": tcp_http_check(80),
+                   "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "nginx-1.18": {"tag": "nginx:1.18", "port": 80, "driver": "http", "health": tcp_http_check(80),
+                   "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "httpd-2.4.46": {"tag": "httpd:2.4.46", "port": 80, "driver": "http", "health": tcp_http_check(80),
+                     "admin": ["httpd", "-t"], "log": "docker_logs"},
+    "tomcat-8.5": {"tag": "tomcat:8.5", "port": 8080, "driver": "http", "health": tcp_http_check(8080),
+                   "admin": ["catalina.sh", "version"], "log": "docker_logs", "start_period": 60},
+    "node-8": {"tag": "node:8", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+               "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "node-10": {"tag": "node:10", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+                "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "node-12": {"tag": "node:12", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+                "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    # Python 2.7's standard library names the server module SimpleHTTPServer; http.server
+    # does not exist before Python 3, so this is the one runtime that cannot share the
+    # other Python recipes' command.
+    "python-2.7": {"tag": "python:2.7", "port": 8000, "driver": "http",
+                   "cmd": ["python", "-m", "SimpleHTTPServer", "8000"],
+                   "health": curl_check(8000), "admin": ["python", "-m", "pip", "list"],
+                   "log": "docker_logs"},
+    "python-3.5": {"tag": "python:3.5", "port": 8000, "driver": "http",
+                   "cmd": ["python", "-m", "http.server", "8000"],
+                   "health": curl_check(8000), "admin": ["python", "-m", "pip", "list"],
+                   "log": "docker_logs"},
+    "python-3.7": {"tag": "python:3.7", "port": 8000, "driver": "http",
+                   "cmd": ["python", "-m", "http.server", "8000"],
+                   "health": curl_check(8000), "admin": ["python", "-m", "pip", "list"],
+                   "log": "docker_logs"},
+    "php56": {"tag": "php:5.6-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
+              "cmd": ["bash", "-c", "echo '<?php echo date(\"c\"), \"\\n\";' > /var/www/html/index.php "
+                                    "&& exec apache2-foreground"],
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"],
+              "log": "docker_logs"},
+    "php70": {"tag": "php:7.0-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
+              "cmd": ["bash", "-c", "echo '<?php echo date(\"c\"), \"\\n\";' > /var/www/html/index.php "
+                                    "&& exec apache2-foreground"],
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"],
+              "log": "docker_logs"},
+    "php72": {"tag": "php:7.2-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
+              "cmd": ["bash", "-c", "echo '<?php echo date(\"c\"), \"\\n\";' > /var/www/html/index.php "
+                                    "&& exec apache2-foreground"],
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"],
+              "log": "docker_logs"},
+    "ruby-2.5": {"tag": "ruby:2.5", "port": 4567, "driver": "http",
+                 "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
+                 "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+    "ruby-2.6": {"tag": "ruby:2.6", "port": 4567, "driver": "http",
+                 "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
+                 "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+    "golang-1.15": {"tag": "golang:1.15", "port": 8080, "driver": "http", "cmd": ["go", "run", "/src/main.go"],
+                    "env": {"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=mod"}, "mount_go_source": True,
+                    "health": curl_check(8080), "admin": ["go", "version"], "log": "docker_logs",
+                    "start_period": 120},
+    "postgres-9.6": {"tag": "postgres:9.6", "port": 5432, "driver": "postgres",
+                     "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                             "POSTGRES_DB": "porygon_rt"},
+                     "health": "pg_isready -U postgres -d porygon_rt",
+                     "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                     "log": "docker_logs", "start_period": 60},
+    "postgres-11": {"tag": "postgres:11", "port": 5432, "driver": "postgres",
+                    "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                            "POSTGRES_DB": "porygon_rt"},
+                    "health": "pg_isready -U postgres -d porygon_rt",
+                    "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                    "log": "docker_logs", "start_period": 60},
+    # MariaDB 10.3 predates both the MARIADB_* environment variables and the
+    # mariadb-admin alias, so it uses the MySQL spellings the image shipped with.
+    "mariadb-10.3": {"tag": "mariadb:10.3", "port": 3306, "driver": "mysql",
+                     "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                     "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                     "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    # mongosh ships from MongoDB 5; 4.4 has only the legacy mongo shell.
+    "mongo-4.4": {"tag": "mongo:4.4", "port": 27017, "driver": "mongo",
+                  "health": "mongo --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1",
+                  "admin": ["mongo", "--quiet", "--eval", "JSON.stringify(db.serverStatus().connections)"],
+                  "log": "docker_logs", "start_period": 60},
+    "redis-5": {"tag": "redis:5", "port": 6379, "driver": "redis", "health": "redis-cli ping",
+                "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs"},
+    "redis-6": {"tag": "redis:6", "port": 6379, "driver": "redis", "health": "redis-cli ping",
+                "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs"},
+    "memcached-1.5": {"tag": "memcached:1.5", "port": 11211, "driver": "memcached",
+                      "health": "bash -c 'exec 3<>/dev/tcp/127.0.0.1/11211 && printf \"version\\r\\n\" >&3 "
+                                "&& head -c 7 <&3 | grep -q VERSION'",
+                      "admin": ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/11211; "
+                                              "printf 'stats\\r\\nquit\\r\\n' >&3; cat <&3"],
+                      "log": "docker_logs"},
+    "rabbitmq-3.8": {"tag": "rabbitmq:3.8", "port": 5672, "driver": "amqp",
+                     "health": "rabbitmq-diagnostics -q ping", "admin": ["rabbitmqctl", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    "influxdb-1.7": {"tag": "influxdb:1.7", "port": 8086, "driver": "http", "paths": ["/ping", "/health"],
+                     "health": tcp_http_check(8086, "/ping"),
+                     "admin": ["influx", "-execute", "SHOW DATABASES"], "log": "docker_logs",
+                     "start_period": 60},
+    "drupal-8": {"tag": "drupal:8", "port": 80, "driver": "http", "paths": ["/", "/core/install.php"],
+                 "health": tcp_http_check(80, "/core/install.php"), "admin": ["apachectl", "-t"],
+                 "log": "docker_logs", "start_period": 60},
+    "ghost-3": {"tag": "ghost:3", "port": 2368, "driver": "http", "paths": ["/", "/ghost/api/v3/admin/site/"],
+                "env": {"NODE_ENV": "development", "url": "http://127.0.0.1:2368"},
+                "health": "node -e \"require('http').get('http://127.0.0.1:2368/',"
+                          "r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))\"",
+                "admin": ["node", "--version"], "log": "docker_logs", "start_period": 120},
+    "wordpress-5.0": {"tag": "wordpress:5.0", "port": 80, "driver": "http", "paths": ["/", "/wp-login.php"],
+                      "env": {"WORDPRESS_DB_HOST": "db", "WORDPRESS_DB_USER": "root",
+                              "WORDPRESS_DB_PASSWORD": THROWAWAY_PASSWORD, "WORDPRESS_DB_NAME": "wordpress"},
+                      "sidecar": {"tag": "mariadb:10.3", "alias": "db",
+                                  "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD,
+                                          "MYSQL_DATABASE": "wordpress"},
+                                  "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}"},
+                      "health": tcp_http_check(80, "/wp-login.php"), "admin": ["apachectl", "-t"],
+                      "log": "docker_logs", "start_period": 90},
+    # Batch 6 reserves, and the two primaries that complete the panel of 30.
+    "mariadb-10.4": {"tag": "mariadb:10.4", "port": 3306, "driver": "mysql",
+                     "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                     "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                     "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    "golang-1.14": {"tag": "golang:1.14", "port": 8080, "driver": "http", "cmd": ["go", "run", "/src/main.go"],
+                    "env": {"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=mod"}, "mount_go_source": True,
+                    "health": curl_check(8080), "admin": ["go", "version"], "log": "docker_logs",
+                    "start_period": 120,
+                    "fixes": ["replaces a mongo:4.2 recipe: the image runs and answers its own health "
+                              "and admin commands, but the load driver cannot reach it. MongoDB 4.2 "
+                              "speaks wire version 8 and the pinned pymongo 4.20.1 requires 9 (MongoDB "
+                              "4.4+), so it refuses the connection. Downgrading pymongo would change "
+                              "how every other batch's Mongo images are driven, so the image was "
+                              "dropped instead; mongo-4.4 keeps the family in this panel"]},
+    "httpd-2.4.39": {"tag": "httpd:2.4.39", "port": 80, "driver": "http", "health": tcp_http_check(80),
+                     "admin": ["httpd", "-t"], "log": "docker_logs"},
+    "node-14": {"tag": "node:14", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+                "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "php71": {"tag": "php:7.1-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
+              "cmd": ["bash", "-c", "echo '<?php echo date(\"c\"), \"\\n\";' > /var/www/html/index.php "
+                                    "&& exec apache2-foreground"],
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"],
+              "log": "docker_logs"},
+    "nginx-1.16": {"tag": "nginx:1.16", "port": 80, "driver": "http", "health": tcp_http_check(80),
+                   "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "ruby-2.4": {"tag": "ruby:2.4", "port": 4567, "driver": "http",
+                 "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
+                 "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+
 }
 
 PILOT = "redis"
@@ -669,7 +826,10 @@ BATCH_ORDER = [
     "mongo", "golang", "nextcloud", "mariadb", "wordpress",
 ]
 # Images whose sidecar shares a monitored digest must never overlap with that image's run.
-CONFLICTS = {"wordpress": {"mariadb"}, "mariadb": {"wordpress"}}
+# wordpress-5.0's sidecar runs the monitored mariadb-10.3 digest, exactly as batch 1's
+# wordpress does with mariadb, so the same exclusion applies.
+CONFLICTS = {"wordpress": {"mariadb"}, "mariadb": {"wordpress"},
+             "wordpress-5.0": {"mariadb-10.3"}, "mariadb-10.3": {"wordpress-5.0"}}
 
 # Batch 2 queue order (held-out set): coreutils images and runtimes interleaved
 # with the services, so a problem with one family cannot cluster at one end.
@@ -742,3 +902,23 @@ BATCH5_COREUTILS = ["ubi8-httpd", "ubi8-nginx", "ubi9-go-toolset", "ubi9-ruby", 
 # Base-image families that batches 1-4 do not contain at all.
 BATCH5_NEW_BASES = ["dragonfly", "keydb", "pgvector",
                     "filebrowser", "homer", "syncthing", "uptime-kuma", "ubi8-httpd", "ubi8-nginx"]
+
+# Batch 6 queue order (fourth held-out set, 30 images, every tag years past end of
+# life). Families are spread across the order so a problem with one of them -- the
+# PHP 5.6/7.0/7.1/7.2 ladder, the Python 2.7/3.5/3.7 split -- cannot cluster at one
+# end of the queue, and each image's modern counterpart already sits in batches 1-5.
+BATCH6_ORDER = [
+    "nginx-1.14", "python-2.7", "redis-5", "php56", "postgres-9.6", "node-8", "mongo-4.4",
+    "httpd-2.4.46", "ruby-2.5", "mariadb-10.3", "python-3.5", "memcached-1.5", "php70",
+    "golang-1.15", "node-10", "tomcat-8.5", "redis-6", "influxdb-1.7", "nginx-1.18",
+    "python-3.7", "php72", "rabbitmq-3.8", "node-12", "postgres-11", "ruby-2.6", "drupal-8",
+    "ghost-3", "wordpress-5.0", "mariadb-10.4", "golang-1.14",
+]
+# Reserves, tried in this order when a primary cannot be run.
+BATCH6_RESERVES = ["node-14", "php71", "nginx-1.16", "ruby-2.4", "httpd-2.4.39"]
+# No UBI or other GNU-coreutils-multicall image is in this panel: Red Hat's old UBI
+# tags are withdrawn from the registry, so batch 6 carries no coreutils entry.
+BATCH6_COREUTILS: list[str] = []
+# Every batch 6 family already appears in the dataset at a current tag; the panel adds
+# no new base family by design, because the comparison is userland age within a family.
+BATCH6_NEW_BASES: list[str] = []

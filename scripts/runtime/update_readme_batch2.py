@@ -31,6 +31,26 @@ def read_csv(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def read_events() -> list[dict[str, str]]:
+    """Every process event, read from the per-batch files.
+
+    The events were a single process_events.csv until it passed 90 MB at 126 images
+    and GitHub's 100 MB file limit came into view; they are now one file per batch.
+    Sorted by name so batch order is stable, and the legacy single file is still read
+    when it is the only one present.
+    """
+    rows: list[dict[str, str]] = []
+    paths = sorted(RUNTIME_ROOT.glob("process_events-batch*.csv"))
+    if not paths:
+        paths = [RUNTIME_ROOT / "process_events.csv"]
+    for path in paths:
+        if not path.is_file():
+            continue
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows.extend(csv.DictReader(handle))
+    return rows
+
+
 def fmt(value: object) -> str:
     if value is None:
         return "n/a"
@@ -195,7 +215,7 @@ def main() -> int:
     if not (summary.get("per_batch") or {}).get("batch2"):
         print("summary.json has no batch 2 block yet; run export.py first")
         return 2
-    windows, images, events = read_csv("windows.csv"), read_csv("images.csv"), read_csv("process_events.csv")
+    windows, images, events = read_csv("windows.csv"), read_csv("images.csv"), read_events()
     subs = read_csv("substitutions.csv")
     gaps = read_json(RUNTIME_ROOT / "batch2-sensor-gaps.json", {}) or {}
     fixes = []

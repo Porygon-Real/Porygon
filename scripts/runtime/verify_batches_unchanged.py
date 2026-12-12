@@ -8,8 +8,12 @@ Compares the current dataset with the snapshot taken before batch 3 started
 (datasets/runtime/archive/batch1-2-<date>/), whose tables already carry the
 batch column:
 
-  - the batch1 and batch2 rows of windows.csv, rule_matches.csv,
-    process_events.csv and images.csv are identical, in order, to the snapshot;
+  - the batch1 and batch2 rows of windows.csv, rule_matches.csv and images.csv
+    are identical, in order, to the snapshot;
+  - each kept batch's process_events-<batch>.csv is identical, in order, to the
+    snapshot's events for that batch (a snapshot taken before the events were
+    split per batch holds them in one process_events.csv, which is read here
+    filtered to the batch, giving the same rows in the same order);
   - per_batch.batch1, per_batch.batch2 and every batch 1/2 per_image figure in
     summary.json equal the snapshot's;
   - every raw/ file listed in the snapshot's manifest still has its checksum.
@@ -26,7 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rt_common import RUNTIME_ROOT, read_json, sha256_file  # noqa: E402
 
-TABLES = ("windows.csv", "rule_matches.csv", "process_events.csv", "images.csv")
+TABLES = ("windows.csv", "rule_matches.csv", "images.csv")
 KEPT = {"batch1", "batch2"}  # default; --kept overrides it
 csv.field_size_limit(10**9)
 
@@ -62,6 +66,35 @@ def main() -> int:
         else:
             problems.append(f"{name}: {len(kept_now)} batch {label} rows vs "
                             f"{len(snapshot) - 1} in the snapshot")
+    for batch in sorted(kept):
+        current_path = RUNTIME_ROOT / f"process_events-{batch}.csv"
+        if not current_path.is_file():
+            problems.append(f"process_events-{batch}.csv is missing")
+            continue
+        current = rows_of(current_path)
+        snap_split = snap / f"process_events-{batch}.csv"
+        if snap_split.is_file():
+            snapshot = rows_of(snap_split)
+            expected = snapshot[1:]
+        else:
+            # A snapshot from before the split: one process_events.csv, which this
+            # filters to the batch. Filtering keeps the original relative order, and
+            # export.py writes each batch's file in that same order, so the two lists
+            # match row for row when nothing has changed.
+            legacy = snap / "process_events.csv"
+            if not legacy.is_file():
+                problems.append(f"snapshot has no events for {batch}")
+                continue
+            snapshot = rows_of(legacy)
+            index = snapshot[0].index("batch")
+            expected = [r for r in snapshot[1:] if r[index] == batch]
+        if current[0] != snapshot[0]:
+            problems.append(f"process_events-{batch}.csv: header changed")
+        elif current[1:] == expected:
+            print(f"OK   process_events-{batch}.csv: {len(expected)} rows identical to the snapshot")
+        else:
+            problems.append(f"process_events-{batch}.csv: {len(current) - 1} rows vs "
+                            f"{len(expected)} in the snapshot")
     now, then = read_json(RUNTIME_ROOT / "summary.json", {}) or {}, read_json(snap / "summary.json", {}) or {}
     for batch in sorted(kept):
         if (now.get("per_batch") or {}).get(batch) != (then.get("per_batch") or {}).get(batch):
