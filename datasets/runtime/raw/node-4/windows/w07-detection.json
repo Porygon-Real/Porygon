@@ -1,0 +1,2406 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.44360019088,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e"
+    ],
+    "created_at": "2026-12-12T23:20:45.042918Z",
+    "detection_run_id": "cf79ce89-1b6a-44f2-b4bf-292229c1e0c1",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v apt-get >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq nmap; elif command -v apk >/dev/null 2>&1; then apk add --no-cache nmap; elif command -v microdnf >/dev/null 2>&1; then microdnf install -y nmap; elif command -v dnf >/dev/null 2>&1; then dnf install -y nmap; else yum install -y nmap; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:05.029946+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3c4fd15da7933ee70d46988c763af26264af06697f19d7ed92a9287550e020dc",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v apt-get >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq nmap; elif command -v apk >/dev/null 2>&1; then apk add --no-cache nmap; elif command -v microdnf >/dev/null 2>&1; then microdnf install -y nmap; elif command -v dnf >/dev/null 2>&1; then dnf install -y nmap; else yum install -y nmap; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:05.034539+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c985174a96855b102b4ddf307c1d7aa6e2bda8cbb0f48cc4631655aa1fc17902",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "apt-get update -qq",
+          "executable": "/usr/bin/apt-get",
+          "parent_executable": "/bin/dash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "apt-get",
+          "raw_executable": "/usr/bin/apt-get",
+          "raw_parent_executable": "/bin/dash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/apt-get executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "dpkg --print-foreign-architectures",
+          "executable": "/usr/bin/dpkg",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "79ac26dd95ab11302d8f77cf80532154bfede50300da881d527699d5f7048393",
+              "executable": "/usr/bin/dpkg",
+              "occurred_at": "2026-12-12T23:19:05.558726+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "dpkg",
+          "raw_executable": "/usr/bin/dpkg",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:05.558726+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "79ac26dd95ab11302d8f77cf80532154bfede50300da881d527699d5f7048393",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "http",
+          "executable": "/usr/lib/apt/methods/http",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "ec159222a52efda9ba5f9e4f965d2e6509a97a0a510f90105432d3e8a7c522d4",
+              "executable": "/usr/lib/apt/methods/http",
+              "occurred_at": "2026-12-12T23:19:05.883460+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "http",
+          "raw_executable": "/usr/lib/apt/methods/http",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:05.883460+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "ec159222a52efda9ba5f9e4f965d2e6509a97a0a510f90105432d3e8a7c522d4",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "http",
+          "executable": "/usr/lib/apt/methods/http",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "7ddb9023f182554ed743e559e747c92c292afa00b233adbbed3dac8c63f24c86",
+              "executable": "/usr/lib/apt/methods/http",
+              "occurred_at": "2026-12-12T23:19:06.207227+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "http",
+          "raw_executable": "/usr/lib/apt/methods/http",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:06.207227+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "7ddb9023f182554ed743e559e747c92c292afa00b233adbbed3dac8c63f24c86",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "http",
+          "executable": "/usr/lib/apt/methods/http",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "76c0b5b98737767e5509de2e5394c2bac0c9a88d040ffdef8001a63a7fe3169a",
+              "executable": "/usr/lib/apt/methods/http",
+              "occurred_at": "2026-12-12T23:19:06.526149+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "http",
+          "raw_executable": "/usr/lib/apt/methods/http",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:06.526149+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "76c0b5b98737767e5509de2e5394c2bac0c9a88d040ffdef8001a63a7fe3169a",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "rm -f /var/cache/apt/archives/*.deb /var/cache/apt/archives/partial/*.deb /var/cache/apt/*.bin",
+          "executable": "/bin/rm",
+          "parent_executable": "/bin/dash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "192ea1f735b9e90222d6bf63b111dc961e500c5ba936c154c08c1578639d275d",
+              "executable": "/bin/rm",
+              "occurred_at": "2026-12-12T23:19:06.839292+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "4d746cdf92b2dc35015a8ad36968fcfec322bf796fe4a5d2f72153cef78123a1",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:06.837809+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            }
+          ],
+          "process_name": "rm",
+          "raw_executable": "/bin/rm",
+          "raw_parent_executable": "/bin/dash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:06.839292+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "192ea1f735b9e90222d6bf63b111dc961e500c5ba936c154c08c1578639d275d",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /bin/rm executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "dpkg --print-foreign-architectures",
+          "executable": "/usr/bin/dpkg",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "6b094e99397b144d357b1e78422a0f544ba7c3a7264b10e801dc72d3994cc6cd",
+              "executable": "/usr/bin/dpkg",
+              "occurred_at": "2026-12-12T23:19:07.151725+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "dpkg",
+          "raw_executable": "/usr/bin/dpkg",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:07.151725+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "6b094e99397b144d357b1e78422a0f544ba7c3a7264b10e801dc72d3994cc6cd",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "dpkg --print-foreign-architectures",
+          "executable": "/usr/bin/dpkg",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "5216350ddb2e91ea2b1e63f38f80c49c1f2f76a46ffe48614f6f6d964725e96d",
+              "executable": "/usr/bin/dpkg",
+              "occurred_at": "2026-12-12T23:19:07.472444+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "dpkg",
+          "raw_executable": "/usr/bin/dpkg",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:07.472444+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "5216350ddb2e91ea2b1e63f38f80c49c1f2f76a46ffe48614f6f6d964725e96d",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "apt-get install -y -qq nmap",
+          "executable": "/usr/bin/apt-get",
+          "parent_executable": "/bin/dash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "apt-get",
+          "raw_executable": "/usr/bin/apt-get",
+          "raw_parent_executable": "/bin/dash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/apt-get executed."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "dpkg --print-foreign-architectures",
+          "executable": "/usr/bin/dpkg",
+          "parent_executable": "/usr/bin/apt-get",
+          "parent_name": "apt-get",
+          "process_chain": [
+            {
+              "event_id": "c5b3a4866aa6c2880a4fdc605213eaaf3e4b33e5813801dae4f95f27e6e0d83e",
+              "executable": "/usr/bin/dpkg",
+              "occurred_at": "2026-12-12T23:19:07.788151+00:00",
+              "parent_executable": "/usr/bin/apt-get"
+            },
+            {
+              "event_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+              "executable": "/usr/bin/apt-get",
+              "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+              "parent_executable": "/bin/dash"
+            },
+            {
+              "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+              "executable": "/bin/dash",
+              "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "dpkg",
+          "raw_executable": "/usr/bin/dpkg",
+          "raw_parent_executable": "/usr/bin/apt-get"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-12T23:19:07.788151+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "c5b3a4866aa6c2880a4fdc605213eaaf3e4b33e5813801dae4f95f27e6e0d83e",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:08.258149+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2723373fe3343147b2877208763aa0f210aef618efed1a656c3958dfb8625c3a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:09.032970+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "720e66db64d28dbb2fda1b95a12c179de3848e418128ceabe51faa2e0ed4bc8a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:09.033098+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c9ac59b8d36d313cf77be7cb358578ef04aae51440942648c123662abd55e554",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:09.066397+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "0adfc3b9a0d95d91342dfeb905e49cacfb09c12f5557b03d9b8ad8bf35dd7b41",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:19.069362+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c4dab212fb3fe547cb856606314623dca99d1bb175ff6f07cbe0e62b157ac64f",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:19.069566+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "72c19d899d00cc869d34197824e07b38aa04372a79a8dc4a57a4e356444043c3",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:19.105089+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a479067bf057bf62dfc272df507698a082096a4c038274f8eafcc8ce6a1a9d7a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:29.105573+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "6fdb52909c6ad3fadc49f670d9c123f9213137a160c03d058e29944f5ed34b5b",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:29.105760+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "6361bf0831fab30f905c82c7a44eec466ed30b3fbdbba496772f94b85fea169e",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:29.129894+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d6d86b9a5a21f83491563ccc89bd73590353c76d09eafbc61b91b351510d05d9",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:39.130142+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f95b95a7872bb517a54c214c5fd7280cd52d7a0830586ef044c71d26066dfd6c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:39.130588+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e94d150734431811fd428e1a9a4d60723fbca9aaf2385719fe8e5bd790b80265",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:39.166655+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f4b187e1082a597c7f275e1672c11194dea21a177af109cf490aacb63b66e366",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:49.167512+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "910a1febdbe398f327ef913ebd18d6023a8ffc30eac708febf10c6d9f74edf7a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:49.167743+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a97972668017a85632d4e309c199c827f158db1a5b716fb793a3b360136931c6",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:49.211049+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "65fc51d340cd34bd2cecb457363d9c0a422f1a691bf4ac62e12321dbc4f3a358",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:59.211305+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "07b6a14c75d50936f9a77019abe5ef91c11da1be135aed72137ff8b0dc395772",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:59.211751+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c2efe6950211b49300b65081f6f6ca114ad27d35210bf357c3f914f5b96e9144",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-12T23:19:59.252714+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "4394c431b1b7702440b4145b66e33ed1e09f4dcadfd7286cda085ebe5aafb015",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-12T23:19:05.029946Z",
+    "image_digest": "node@sha256:fab73fccce5abc3fade13a99179884a306aa6c5292a2fc11833ee25ca15c1f85",
+    "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+    "last_seen_at": "2026-12-12T23:19:59.252714Z",
+    "score_id": "439c9425-6a5e-4ff3-8b96-7feb393347b9",
+    "severity_level": "high",
+    "severity_score": 0.691260066808,
+    "status": "open",
+    "summary": "10 incident-eligible rule match(es) correlated for node@sha256:fab73fccce5abc3fade13a99179884a306aa6c5292a2fc11833ee25ca15c1f85.",
+    "title": "Previously Unseen Non-Shell Executable in node",
+    "updated_at": "2026-12-12T23:20:45.042918Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-12T23:20:45.042918Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "node@sha256:fab73fccce5abc3fade13a99179884a306aa6c5292a2fc11833ee25ca15c1f85",
+    "incident_created": true,
+    "matches_count": 31,
+    "result": {
+      "anomaly_score": 0.44360019088,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v apt-get >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq nmap; elif command -v apk >/dev/null 2>&1; then apk add --no-cache nmap; elif command -v microdnf >/dev/null 2>&1; then microdnf install -y nmap; elif command -v dnf >/dev/null 2>&1; then dnf install -y nmap; else yum install -y nmap; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:05.029946+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3c4fd15da7933ee70d46988c763af26264af06697f19d7ed92a9287550e020dc",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v apt-get >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq nmap; elif command -v apk >/dev/null 2>&1; then apk add --no-cache nmap; elif command -v microdnf >/dev/null 2>&1; then microdnf install -y nmap; elif command -v dnf >/dev/null 2>&1; then dnf install -y nmap; else yum install -y nmap; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:05.034539+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c985174a96855b102b4ddf307c1d7aa6e2bda8cbb0f48cc4631655aa1fc17902",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "apt-get update -qq",
+            "executable": "/usr/bin/apt-get",
+            "parent_executable": "/bin/dash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "apt-get",
+            "raw_executable": "/usr/bin/apt-get",
+            "raw_parent_executable": "/bin/dash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/apt-get executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "dpkg --print-foreign-architectures",
+            "executable": "/usr/bin/dpkg",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "79ac26dd95ab11302d8f77cf80532154bfede50300da881d527699d5f7048393",
+                "executable": "/usr/bin/dpkg",
+                "occurred_at": "2026-12-12T23:19:05.558726+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "dpkg",
+            "raw_executable": "/usr/bin/dpkg",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:05.558726+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "79ac26dd95ab11302d8f77cf80532154bfede50300da881d527699d5f7048393",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "http",
+            "executable": "/usr/lib/apt/methods/http",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "ec159222a52efda9ba5f9e4f965d2e6509a97a0a510f90105432d3e8a7c522d4",
+                "executable": "/usr/lib/apt/methods/http",
+                "occurred_at": "2026-12-12T23:19:05.883460+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "http",
+            "raw_executable": "/usr/lib/apt/methods/http",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:05.883460+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "ec159222a52efda9ba5f9e4f965d2e6509a97a0a510f90105432d3e8a7c522d4",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "http",
+            "executable": "/usr/lib/apt/methods/http",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "7ddb9023f182554ed743e559e747c92c292afa00b233adbbed3dac8c63f24c86",
+                "executable": "/usr/lib/apt/methods/http",
+                "occurred_at": "2026-12-12T23:19:06.207227+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "http",
+            "raw_executable": "/usr/lib/apt/methods/http",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:06.207227+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "7ddb9023f182554ed743e559e747c92c292afa00b233adbbed3dac8c63f24c86",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "http",
+            "executable": "/usr/lib/apt/methods/http",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "76c0b5b98737767e5509de2e5394c2bac0c9a88d040ffdef8001a63a7fe3169a",
+                "executable": "/usr/lib/apt/methods/http",
+                "occurred_at": "2026-12-12T23:19:06.526149+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "http",
+            "raw_executable": "/usr/lib/apt/methods/http",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:06.526149+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "76c0b5b98737767e5509de2e5394c2bac0c9a88d040ffdef8001a63a7fe3169a",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "rm -f /var/cache/apt/archives/*.deb /var/cache/apt/archives/partial/*.deb /var/cache/apt/*.bin",
+            "executable": "/bin/rm",
+            "parent_executable": "/bin/dash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "192ea1f735b9e90222d6bf63b111dc961e500c5ba936c154c08c1578639d275d",
+                "executable": "/bin/rm",
+                "occurred_at": "2026-12-12T23:19:06.839292+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "4d746cdf92b2dc35015a8ad36968fcfec322bf796fe4a5d2f72153cef78123a1",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:06.837809+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              }
+            ],
+            "process_name": "rm",
+            "raw_executable": "/bin/rm",
+            "raw_parent_executable": "/bin/dash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:06.839292+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "192ea1f735b9e90222d6bf63b111dc961e500c5ba936c154c08c1578639d275d",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /bin/rm executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "dpkg --print-foreign-architectures",
+            "executable": "/usr/bin/dpkg",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "6b094e99397b144d357b1e78422a0f544ba7c3a7264b10e801dc72d3994cc6cd",
+                "executable": "/usr/bin/dpkg",
+                "occurred_at": "2026-12-12T23:19:07.151725+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "dpkg",
+            "raw_executable": "/usr/bin/dpkg",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:07.151725+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "6b094e99397b144d357b1e78422a0f544ba7c3a7264b10e801dc72d3994cc6cd",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "dpkg --print-foreign-architectures",
+            "executable": "/usr/bin/dpkg",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "5216350ddb2e91ea2b1e63f38f80c49c1f2f76a46ffe48614f6f6d964725e96d",
+                "executable": "/usr/bin/dpkg",
+                "occurred_at": "2026-12-12T23:19:07.472444+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "dpkg",
+            "raw_executable": "/usr/bin/dpkg",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:07.472444+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "5216350ddb2e91ea2b1e63f38f80c49c1f2f76a46ffe48614f6f6d964725e96d",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "apt-get install -y -qq nmap",
+            "executable": "/usr/bin/apt-get",
+            "parent_executable": "/bin/dash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "apt-get",
+            "raw_executable": "/usr/bin/apt-get",
+            "raw_parent_executable": "/bin/dash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/apt-get executed."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "dpkg --print-foreign-architectures",
+            "executable": "/usr/bin/dpkg",
+            "parent_executable": "/usr/bin/apt-get",
+            "parent_name": "apt-get",
+            "process_chain": [
+              {
+                "event_id": "c5b3a4866aa6c2880a4fdc605213eaaf3e4b33e5813801dae4f95f27e6e0d83e",
+                "executable": "/usr/bin/dpkg",
+                "occurred_at": "2026-12-12T23:19:07.788151+00:00",
+                "parent_executable": "/usr/bin/apt-get"
+              },
+              {
+                "event_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+                "executable": "/usr/bin/apt-get",
+                "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+                "parent_executable": "/bin/dash"
+              },
+              {
+                "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+                "executable": "/bin/dash",
+                "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "dpkg",
+            "raw_executable": "/usr/bin/dpkg",
+            "raw_parent_executable": "/usr/bin/apt-get"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-12T23:19:07.788151+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "c5b3a4866aa6c2880a4fdc605213eaaf3e4b33e5813801dae4f95f27e6e0d83e",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:08.258149+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2723373fe3343147b2877208763aa0f210aef618efed1a656c3958dfb8625c3a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:09.032970+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "720e66db64d28dbb2fda1b95a12c179de3848e418128ceabe51faa2e0ed4bc8a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:09.033098+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c9ac59b8d36d313cf77be7cb358578ef04aae51440942648c123662abd55e554",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:09.066397+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "0adfc3b9a0d95d91342dfeb905e49cacfb09c12f5557b03d9b8ad8bf35dd7b41",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:19.069362+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c4dab212fb3fe547cb856606314623dca99d1bb175ff6f07cbe0e62b157ac64f",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:19.069566+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "72c19d899d00cc869d34197824e07b38aa04372a79a8dc4a57a4e356444043c3",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:19.105089+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a479067bf057bf62dfc272df507698a082096a4c038274f8eafcc8ce6a1a9d7a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:29.105573+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "6fdb52909c6ad3fadc49f670d9c123f9213137a160c03d058e29944f5ed34b5b",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:29.105760+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "6361bf0831fab30f905c82c7a44eec466ed30b3fbdbba496772f94b85fea169e",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:29.129894+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d6d86b9a5a21f83491563ccc89bd73590353c76d09eafbc61b91b351510d05d9",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:39.130142+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f95b95a7872bb517a54c214c5fd7280cd52d7a0830586ef044c71d26066dfd6c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:39.130588+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e94d150734431811fd428e1a9a4d60723fbca9aaf2385719fe8e5bd790b80265",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:39.166655+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f4b187e1082a597c7f275e1672c11194dea21a177af109cf490aacb63b66e366",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:49.167512+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "910a1febdbe398f327ef913ebd18d6023a8ffc30eac708febf10c6d9f74edf7a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:49.167743+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a97972668017a85632d4e309c199c827f158db1a5b716fb793a3b360136931c6",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:49.211049+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "65fc51d340cd34bd2cecb457363d9c0a422f1a691bf4ac62e12321dbc4f3a358",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:59.211305+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "07b6a14c75d50936f9a77019abe5ef91c11da1be135aed72137ff8b0dc395772",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:59.211751+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c2efe6950211b49300b65081f6f6ca114ad27d35210bf357c3f914f5b96e9144",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "f1bb3a9316a3986c1a7dccad3f3247cb3e86a986f60d9e1bae695134fc56f39e",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-12T23:19:59.252714+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "4394c431b1b7702440b4145b66e33ed1e09f4dcadfd7286cda085ebe5aafb015",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 2,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 10,
+        "informational_matches": 21,
+        "process_events": 26,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "high",
+      "severity_score": 0.691260066808,
+      "status": "incident_created",
+      "summary": "10 incident-eligible rule match(es) correlated for node@sha256:fab73fccce5abc3fade13a99179884a306aa6c5292a2fc11833ee25ca15c1f85.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "cf79ce89-1b6a-44f2-b4bf-292229c1e0c1",
+    "run_key": "074f539d4625d707888383753ed7c4ea8981d794a7c2fa3cb96a19bf4893b3d0",
+    "score_id": "439c9425-6a5e-4ff3-8b96-7feb393347b9",
+    "status": "incident_created",
+    "window_end": "2026-12-12T23:20:00Z",
+    "window_start": "2026-12-12T23:19:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v apt-get >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq nmap; elif command -v apk >/dev/null 2>&1; then apk add --no-cache nmap; elif command -v microdnf >/dev/null 2>&1; then microdnf install -y nmap; elif command -v dnf >/dev/null 2>&1; then dnf install -y nmap; else yum install -y nmap; fi"
+      },
+      "evidence_id": "e7e2a908-df03-4943-8958-394b4f1aaa22",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:05.029946Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "3c4fd15da7933ee70d46988c763af26264af06697f19d7ed92a9287550e020dc",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v apt-get >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq nmap; elif command -v apk >/dev/null 2>&1; then apk add --no-cache nmap; elif command -v microdnf >/dev/null 2>&1; then microdnf install -y nmap; elif command -v dnf >/dev/null 2>&1; then dnf install -y nmap; else yum install -y nmap; fi"
+      },
+      "evidence_id": "0059a417-1a05-45ec-b2d1-980e7efd538a",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:05.034539Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "c985174a96855b102b4ddf307c1d7aa6e2bda8cbb0f48cc4631655aa1fc17902",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "apt-get update -qq",
+        "executable": "/usr/bin/apt-get",
+        "parent_executable": "/bin/dash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "apt-get",
+        "raw_executable": "/usr/bin/apt-get",
+        "raw_parent_executable": "/bin/dash"
+      },
+      "evidence_id": "dcad9d02-4298-49ba-b74e-f56c6c49a807",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:05.218285Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 3,
+      "source_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/apt-get executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "dpkg --print-foreign-architectures",
+        "executable": "/usr/bin/dpkg",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "79ac26dd95ab11302d8f77cf80532154bfede50300da881d527699d5f7048393",
+            "executable": "/usr/bin/dpkg",
+            "occurred_at": "2026-12-12T23:19:05.558726+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "dpkg",
+        "raw_executable": "/usr/bin/dpkg",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "69f4e0c1-d04c-4021-8f42-5a2eee895de2",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:05.558726Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 4,
+      "source_id": "79ac26dd95ab11302d8f77cf80532154bfede50300da881d527699d5f7048393",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "http",
+        "executable": "/usr/lib/apt/methods/http",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "ec159222a52efda9ba5f9e4f965d2e6509a97a0a510f90105432d3e8a7c522d4",
+            "executable": "/usr/lib/apt/methods/http",
+            "occurred_at": "2026-12-12T23:19:05.883460+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "http",
+        "raw_executable": "/usr/lib/apt/methods/http",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "327916a9-56ab-43ea-96f7-55a8bbd7170b",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:05.883460Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 5,
+      "source_id": "ec159222a52efda9ba5f9e4f965d2e6509a97a0a510f90105432d3e8a7c522d4",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "http",
+        "executable": "/usr/lib/apt/methods/http",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "7ddb9023f182554ed743e559e747c92c292afa00b233adbbed3dac8c63f24c86",
+            "executable": "/usr/lib/apt/methods/http",
+            "occurred_at": "2026-12-12T23:19:06.207227+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "http",
+        "raw_executable": "/usr/lib/apt/methods/http",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "d29664a5-8b89-41ad-81cb-65b01d65de42",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:06.207227Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 6,
+      "source_id": "7ddb9023f182554ed743e559e747c92c292afa00b233adbbed3dac8c63f24c86",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "http",
+        "executable": "/usr/lib/apt/methods/http",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "76c0b5b98737767e5509de2e5394c2bac0c9a88d040ffdef8001a63a7fe3169a",
+            "executable": "/usr/lib/apt/methods/http",
+            "occurred_at": "2026-12-12T23:19:06.526149+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "http",
+        "raw_executable": "/usr/lib/apt/methods/http",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "74280ccf-4c82-4604-ba47-1575ea25df66",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:06.526149Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 7,
+      "source_id": "76c0b5b98737767e5509de2e5394c2bac0c9a88d040ffdef8001a63a7fe3169a",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/lib/apt/methods/http executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "rm -f /var/cache/apt/archives/*.deb /var/cache/apt/archives/partial/*.deb /var/cache/apt/*.bin",
+        "executable": "/bin/rm",
+        "parent_executable": "/bin/dash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "192ea1f735b9e90222d6bf63b111dc961e500c5ba936c154c08c1578639d275d",
+            "executable": "/bin/rm",
+            "occurred_at": "2026-12-12T23:19:06.839292+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "4d746cdf92b2dc35015a8ad36968fcfec322bf796fe4a5d2f72153cef78123a1",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:06.837809+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          }
+        ],
+        "process_name": "rm",
+        "raw_executable": "/bin/rm",
+        "raw_parent_executable": "/bin/dash"
+      },
+      "evidence_id": "7b541075-ed12-4aa2-be8f-b9f78aedcc1c",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:06.839292Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 8,
+      "source_id": "192ea1f735b9e90222d6bf63b111dc961e500c5ba936c154c08c1578639d275d",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /bin/rm executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "dpkg --print-foreign-architectures",
+        "executable": "/usr/bin/dpkg",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "6b094e99397b144d357b1e78422a0f544ba7c3a7264b10e801dc72d3994cc6cd",
+            "executable": "/usr/bin/dpkg",
+            "occurred_at": "2026-12-12T23:19:07.151725+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "dpkg",
+        "raw_executable": "/usr/bin/dpkg",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "965f22fb-0047-450e-aaf0-707d0420427d",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:07.151725Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 9,
+      "source_id": "6b094e99397b144d357b1e78422a0f544ba7c3a7264b10e801dc72d3994cc6cd",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "dpkg --print-foreign-architectures",
+        "executable": "/usr/bin/dpkg",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "5216350ddb2e91ea2b1e63f38f80c49c1f2f76a46ffe48614f6f6d964725e96d",
+            "executable": "/usr/bin/dpkg",
+            "occurred_at": "2026-12-12T23:19:07.472444+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "d74cb1ff6b7e8fa4f13e0a0c6d9e5d8022fc1b5b0c17615308b6d89f0cb31f8a",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:05.218285+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "dpkg",
+        "raw_executable": "/usr/bin/dpkg",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "cb9b6291-081e-4386-9353-816147d13f11",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:07.472444Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 10,
+      "source_id": "5216350ddb2e91ea2b1e63f38f80c49c1f2f76a46ffe48614f6f6d964725e96d",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "apt-get install -y -qq nmap",
+        "executable": "/usr/bin/apt-get",
+        "parent_executable": "/bin/dash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "apt-get",
+        "raw_executable": "/usr/bin/apt-get",
+        "raw_parent_executable": "/bin/dash"
+      },
+      "evidence_id": "379efbfa-a52b-49ef-a58d-eccd4d6a0df0",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:07.473460Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 11,
+      "source_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/apt-get executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "command_line": "dpkg --print-foreign-architectures",
+        "executable": "/usr/bin/dpkg",
+        "parent_executable": "/usr/bin/apt-get",
+        "parent_name": "apt-get",
+        "process_chain": [
+          {
+            "event_id": "c5b3a4866aa6c2880a4fdc605213eaaf3e4b33e5813801dae4f95f27e6e0d83e",
+            "executable": "/usr/bin/dpkg",
+            "occurred_at": "2026-12-12T23:19:07.788151+00:00",
+            "parent_executable": "/usr/bin/apt-get"
+          },
+          {
+            "event_id": "b82f5b229fd6a2590ac9e7127cac2183b28b3d39862434121412ffb2a4b0068c",
+            "executable": "/usr/bin/apt-get",
+            "occurred_at": "2026-12-12T23:19:07.473460+00:00",
+            "parent_executable": "/bin/dash"
+          },
+          {
+            "event_id": "ba7e9c61a3381a71a55afd0617e48dbdf39231a09f66f53799de7fa4d52b59db",
+            "executable": "/bin/dash",
+            "occurred_at": "2026-12-12T23:19:05.214884+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "dpkg",
+        "raw_executable": "/usr/bin/dpkg",
+        "raw_parent_executable": "/usr/bin/apt-get"
+      },
+      "evidence_id": "c9001e19-ae4f-41cb-b57f-911e4aa29756",
+      "evidence_type": "execution",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:07.788151Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 12,
+      "source_id": "c5b3a4866aa6c2880a4fdc605213eaaf3e4b33e5813801dae4f95f27e6e0d83e",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/dpkg executed."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "b77ee28c-ee7b-499d-bf1f-de9e37afe960",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:08.258149Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "2723373fe3343147b2877208763aa0f210aef618efed1a656c3958dfb8625c3a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "3d549c88-65d1-4f62-8be5-77a606c45057",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:09.032970Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "720e66db64d28dbb2fda1b95a12c179de3848e418128ceabe51faa2e0ed4bc8a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "93c5ab3d-a2a2-4f5a-b74b-6d2e9fe80056",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:09.033098Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "c9ac59b8d36d313cf77be7cb358578ef04aae51440942648c123662abd55e554",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "393daa5b-ec36-4fd9-a0da-563e37154fff",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:09.066397Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "0adfc3b9a0d95d91342dfeb905e49cacfb09c12f5557b03d9b8ad8bf35dd7b41",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "62d70bb5-27e4-4776-bba6-950c7e8b0208",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:19.069362Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "c4dab212fb3fe547cb856606314623dca99d1bb175ff6f07cbe0e62b157ac64f",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "a0bf8afb-e3f4-4661-8238-102ad7f6262e",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:19.069566Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "72c19d899d00cc869d34197824e07b38aa04372a79a8dc4a57a4e356444043c3",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "cd03a257-0c46-4f70-ba9b-cbde24a0b7d2",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:19.105089Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "a479067bf057bf62dfc272df507698a082096a4c038274f8eafcc8ce6a1a9d7a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "d065bf1b-3b36-4e92-863d-9792cb50fda9",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:29.105573Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "6fdb52909c6ad3fadc49f670d9c123f9213137a160c03d058e29944f5ed34b5b",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "3002e9ed-9a49-4c0b-a930-4446a7484a11",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:29.105760Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "6361bf0831fab30f905c82c7a44eec466ed30b3fbdbba496772f94b85fea169e",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "eda98698-3f86-4065-aa57-11b4b7123540",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:29.129894Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "d6d86b9a5a21f83491563ccc89bd73590353c76d09eafbc61b91b351510d05d9",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "a422edd4-e2d5-45e7-a169-0a9a6d392ff0",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:39.130142Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 23,
+      "source_id": "f95b95a7872bb517a54c214c5fd7280cd52d7a0830586ef044c71d26066dfd6c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "6fe1c6a5-cb98-443f-b040-d41572311a28",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:39.130588Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 24,
+      "source_id": "e94d150734431811fd428e1a9a4d60723fbca9aaf2385719fe8e5bd790b80265",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "6c1856c4-3a83-4d52-b735-2640fa1536e8",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:39.166655Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 25,
+      "source_id": "f4b187e1082a597c7f275e1672c11194dea21a177af109cf490aacb63b66e366",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "d17d74d8-f126-479a-a615-79003acbcb98",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:49.167512Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 26,
+      "source_id": "910a1febdbe398f327ef913ebd18d6023a8ffc30eac708febf10c6d9f74edf7a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "f8137d9f-3c8d-4bb6-a214-7f0e3ebc0b6b",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:49.167743Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 27,
+      "source_id": "a97972668017a85632d4e309c199c827f158db1a5b716fb793a3b360136931c6",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "864df41c-2040-42d3-8fb7-8ff72542c677",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:49.211049Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 28,
+      "source_id": "65fc51d340cd34bd2cecb457363d9c0a422f1a691bf4ac62e12321dbc4f3a358",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "2750a1ea-c736-4c21-afb9-577360b38f81",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:59.211305Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 29,
+      "source_id": "07b6a14c75d50936f9a77019abe5ef91c11da1be135aed72137ff8b0dc395772",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c curl -fsS -o /dev/null http://127.0.0.1:3000/"
+      },
+      "evidence_id": "464e9aa1-fd75-4688-91f4-d829cf676527",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:59.211751Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 30,
+      "source_id": "c2efe6950211b49300b65081f6f6ca114ad27d35210bf357c3f914f5b96e9144",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "action": "exec_die",
+        "command": "node -e require('http').createServer((q,s)=>{s.end('ok '+Date.now()+'\\n')}).listen(3000,'0.0.0.0')"
+      },
+      "evidence_id": "421d695c-2e09-4576-97b6-a196e1ad565c",
+      "evidence_type": "container-control",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:19:59.252714Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 31,
+      "source_id": "4394c431b1b7702440b4145b66e33ed1e09f4dcadfd7286cda085ebe5aafb015",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-12T23:20:45.042918Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "6352ca87-536d-4444-bf9b-c63d1931b479",
+        "profile_version": 1,
+        "score_band": "elevated",
+        "total_score": 0.44360019088
+      },
+      "evidence_id": "88daee67-752a-47da-8ed1-1b5fa8543ad4",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "bff80162-425e-4eae-9a9c-2f60f5005074",
+      "occurred_at": "2026-12-12T23:20:00Z",
+      "rule_id": null,
+      "sequence_no": 32,
+      "source_id": "439c9425-6a5e-4ff3-8b96-7feb393347b9",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.444 (elevated)."
+    }
+  ]
+}
