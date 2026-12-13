@@ -5,9 +5,10 @@ Compares the current dataset with the snapshot taken before batch 2 started
 (datasets/runtime/archive/batch1-<date>/):
 
   - with the "batch" column dropped, the batch1 rows of windows.csv,
-    rule_matches.csv, images.csv and process_events-batch1.csv are identical in
-    content to the snapshot, and re-serialise to the same bytes (the snapshot
-    predates the per-batch split, so its events are in process_events.csv);
+    images.csv, process_events-batch1.csv and rule_matches-batch1.csv are
+    identical in content to the snapshot, and re-serialise to the same bytes
+    (the snapshot predates the per-batch split, so its events and rule matches
+    are in process_events.csv and rule_matches.csv);
   - the batch 1 figures in summary.json equal the snapshot's;
   - batch 1's raw files still have the checksums in the snapshot's manifest.
 
@@ -25,10 +26,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rt_common import RUNTIME_ROOT, read_json, sha256_file  # noqa: E402
 
-# The events live in process_events-batch1.csv since the events were split per batch;
-# the batch 1 archive predates the split and holds them in process_events.csv.
-TABLES = ("windows.csv", "rule_matches.csv", "images.csv")
-EVENTS_NOW, EVENTS_ARCHIVED = "process_events-batch1.csv", "process_events.csv"
+# process_events and rule_matches live in <prefix>-batch1.csv since those tables were
+# split per batch; the batch 1 archive predates both splits and holds each in one file.
+TABLES = ("windows.csv", "images.csv")
+SPLIT_PAIRS = (("process_events-batch1.csv", "process_events.csv"),
+               ("rule_matches-batch1.csv", "rule_matches.csv"))
 csv.field_size_limit(10**9)
 
 
@@ -101,7 +103,7 @@ def main() -> int:
         print(f"FAIL snapshot {snap} is missing")
         return 1
 
-    for name, archived in [(table, table) for table in TABLES] + [(EVENTS_NOW, EVENTS_ARCHIVED)]:
+    for name, archived in [(table, table) for table in TABLES] + list(SPLIT_PAIRS):
         current_rows, found = batch1_rows_without_batch_column(cur / name)
         problems += found
         if found:

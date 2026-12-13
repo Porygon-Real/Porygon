@@ -2,7 +2,7 @@
 """Export the runtime dataset tables from the untouched raw records.
 
 Reads datasets/runtime/raw/<image>/ (status.json plus Porygon's own score,
-detection and event JSON) and writes windows.csv, rule_matches.csv,
+detection and event JSON) and writes windows.csv, rule_matches-<batch>.csv,
 process_events-<batch>.csv, images.csv, summary.json and manifest.json. Every value is
 copied or counted from those records; nothing is estimated or filled in. A
 window without a score or detection keeps empty Porygon columns and outcome
@@ -38,6 +38,41 @@ WINDOW_FIELDS = [
 EVENT_FIELDS = ["image_key", "image_digest", "phase", "window_index", "event_id", "occurred_at", "container_name",
                 "process_pid", "process_ppid", "process_name", "executable", "command_line", "parent_name",
                 "parent_executable", "user_uid", "user_name", "rule_name", "batch"]
+# From batch 7 the event table caps command_line and records whether a row was capped.
+# Batches 1-6 keep the un-capped EVENT_FIELDS schema exactly, so their files and the
+# snapshots they were verified against stay byte-identical; the cap is a format change
+# from batch 7 on, which is also why the flag column lives only in the batch 7+ files.
+COMMAND_LINE_CAP = 512
+EVENT_FIELDS_CAPPED = (EVENT_FIELDS[:EVENT_FIELDS.index("command_line") + 1]
+                       + ["command_line_truncated"]
+                       + EVENT_FIELDS[EVENT_FIELDS.index("command_line") + 1:])
+FIRST_CAPPED_BATCH = 7
+RULE_MATCH_FIELDS = ["image_key", "image_digest", "window_index", "scenario_id", "ground_truth", "rule_id",
+                     "rule_name", "incident_eligible", "occurred_at", "source_type", "summary", "batch"]
+
+
+def batch_ordinal(batch: str) -> int:
+    """7 for 'batch7'; 1 for a pre-batch-column folder that batch_of maps to 'batch1'."""
+    digits = "".join(ch for ch in batch if ch.isdigit())
+    return int(digits) if digits else 1
+
+
+def capped_event(event: dict[str, Any], batch: str) -> dict[str, Any]:
+    """From batch 7 on, cap command_line at COMMAND_LINE_CAP and flag whether it was cut.
+
+    The raw learning/detection JSON keeps the full command line, and export reads from
+    it, so the cap is only ever a property of this derived CSV and the full value is
+    always recoverable. The injected scenario commands (perl programs, the egress
+    if/elif scripts) are well under the cap, so what it trims is the repeated multi-
+    hundred-character JVM and toolchain boot lines that make one image's events dwarf a
+    whole batch.
+    """
+    if batch_ordinal(batch) < FIRST_CAPPED_BATCH:
+        return event
+    command_line = event.get("command_line") or ""
+    truncated = len(command_line) > COMMAND_LINE_CAP
+    return event | {"command_line": command_line[:COMMAND_LINE_CAP] if truncated else command_line,
+                    "command_line_truncated": "true" if truncated else "false"}
 
 
 def count_multicall(counter: Counter, event: dict[str, Any], names: set[str]) -> None:
@@ -159,7 +194,8 @@ def main() -> int:
             if batch not in events_writers:
                 handle = stack.enter_context(
                     (out / f"process_events-{batch}.csv").open("w", newline="", encoding="utf-8"))
-                writer = csv.DictWriter(handle, EVENT_FIELDS, extrasaction="ignore")
+                fields = EVENT_FIELDS_CAPPED if batch_ordinal(batch) >= FIRST_CAPPED_BATCH else EVENT_FIELDS
+                writer = csv.DictWriter(handle, fields, extrasaction="ignore")
                 writer.writeheader()
                 events_writers[batch] = writer
             return events_writers[batch]
@@ -183,9 +219,9 @@ def main() -> int:
             })
             for e in read_json(base / "learning-events.json", []) or []:
                 count_multicall(multicall[st["image_key"]], e, multicall_names)
-                events_for(batch_of(st)).writerow(
+                events_for(batch_of(st)).writerow(capped_event(
                     e | {"image_key": st["image_key"], "phase": "learning", "window_index": "",
-                         "batch": batch_of(st)})
+                         "batch": batch_of(st)}, batch_of(st)))
             for idx in sorted(int(i) for i in st.get("windows", {})):
                 if st["windows"][str(idx)].get("action") is None:
                     continue
@@ -194,14 +230,28 @@ def main() -> int:
                 matches.extend(mrows)
                 for e in events:
                     count_multicall(multicall[st["image_key"]], e, multicall_names)
-                    events_for(batch_of(st)).writerow(
+                    events_for(batch_of(st)).writerow(capped_event(
                         e | {"image_key": st["image_key"], "phase": "test", "window_index": idx,
-                             "batch": batch_of(st)})
+                             "batch": batch_of(st)}, batch_of(st)))
     for name, fields, rows in (("windows.csv", WINDOW_FIELDS, windows),
-                               ("rule_matches.csv", list(matches[0]) if matches else ["image_key"], matches),
                                ("images.csv", list(images[0]) if images else ["image_key"], images)):
         with (out / name).open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fields)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    # rule_matches, one file per batch, exactly as process_events is split: a single
+    # rule_matches.csv grows ~7 MB a batch and would pass GitHub's 100 MB limit around
+    # batch 14. matches are accumulated in the one sorted image/window traversal, so
+    # grouping them by batch keeps each batch's rows in the same order a single file
+    # held them, and a snapshot taken before the split (one rule_matches.csv) is read
+    # by the verify scripts filtered to the batch, giving the identical rows.
+    matches_by_batch: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for m in matches:
+        matches_by_batch[m["batch"]].append(m)
+    for batch, rows in matches_by_batch.items():
+        with (out / f"rule_matches-{batch}.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, RULE_MATCH_FIELDS, extrasaction="ignore")
             writer.writeheader()
             writer.writerows(rows)
 

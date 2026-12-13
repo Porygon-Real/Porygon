@@ -2,10 +2,11 @@
 """Snapshot the batches collected so far, before a new batch is added.
 
 The snapshot is what verify_batches_unchanged.py later compares against, so it
-must be taken BEFORE the new batch's first run writes anything. windows.csv,
-rule_matches.csv and images.csv are filtered to the kept batches (as the batch1-2
-snapshot was); the events are already one file per batch, so each kept batch's
-process_events-<batch>.csv is copied whole; summary.json, manifest.json,
+must be taken BEFORE the new batch's first run writes anything. windows.csv and
+images.csv are filtered to the kept batches (as the batch1-2 snapshot was);
+process_events and rule_matches are already one file per batch, so each kept
+batch's process_events-<batch>.csv and rule_matches-<batch>.csv is copied whole;
+summary.json, manifest.json,
 readme.md and substitutions.csv are copied whole, and SHA256SUMS records a
 checksum of every file written.
 
@@ -27,7 +28,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rt_common import RUNTIME_ROOT, utc_now  # noqa: E402
 
-TABLES = ("windows.csv", "rule_matches.csv", "images.csv")
+TABLES = ("windows.csv", "images.csv")
+SPLIT_PREFIXES = ("process_events", "rule_matches")  # one file per batch, copied whole
 WHOLE = ("summary.json", "manifest.json", "readme.md", "substitutions.csv")
 
 csv.field_size_limit(10**9)
@@ -69,19 +71,20 @@ def main() -> int:
             csv.writer(handle).writerows(rows)
         written.append(target)
         print(f"{name}: {len(rows) - 1} rows for {', '.join(kept)}")
-    # The events are one file per batch (a single process_events.csv passed 90 MB at
-    # 126 images, and GitHub refuses a file over 100 MB), so a kept batch's events
+    # process_events and rule_matches are one file per batch (a single file passed
+    # 90 MB / neared 100 MB and GitHub refuses a file over 100 MB), so a kept batch's
     # file needs no filtering: it already holds exactly that batch's rows, in order.
-    for batch in kept:
-        source = RUNTIME_ROOT / f"process_events-{batch}.csv"
-        if not source.is_file():
-            print(f"FAIL {source.name} is missing; cannot snapshot {batch}'s events")
-            return 1
-        shutil.copy2(source, out / source.name)
-        written.append(out / source.name)
-        with source.open(newline="", encoding="utf-8") as handle:
-            count = sum(1 for _ in csv.reader(handle)) - 1
-        print(f"{source.name}: copied whole, {count} rows")
+    for prefix in SPLIT_PREFIXES:
+        for batch in kept:
+            source = RUNTIME_ROOT / f"{prefix}-{batch}.csv"
+            if not source.is_file():
+                print(f"FAIL {source.name} is missing; cannot snapshot {batch}'s {prefix}")
+                return 1
+            shutil.copy2(source, out / source.name)
+            written.append(out / source.name)
+            with source.open(newline="", encoding="utf-8") as handle:
+                count = sum(1 for _ in csv.reader(handle)) - 1
+            print(f"{source.name}: copied whole, {count} rows")
     for name in WHOLE:
         source = RUNTIME_ROOT / name
         if not source.is_file():
