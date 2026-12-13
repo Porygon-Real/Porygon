@@ -46,12 +46,64 @@ ABNORMAL = [
     ("RT-AB-PKG-INSTALL", "package-manager install attempt (fails offline)", "abnormal", "abnormal"),
 ]
 
+# A connect primitive for the two network scenarios that exists on every image.
+#
+# RT-AB-EGRESS and RT-AB-NC-CONNECT are the only abnormal scenarios that depend on a
+# tool the image may not ship, and until batch 7 each ran one tool and did nothing at
+# all when it was missing: the window exited 127, "command not found", while its ground
+# truth still said abnormal. 147 windows of batches 1-6 are in that state, and they are
+# why pooled recall reads 0.8440 instead of 0.9159 -- a window where nothing ran cannot
+# be detected, so it counts against the detector for a reason that is not the detector's.
+# Measured on batch 7's panel, nc is on 3 of 32 images and wget-or-curl on 19, so 42 more
+# such windows were in prospect.
+#
+# The fallback is perl. Debian marks perl-base Essential, so perl is on all 32 images of
+# the panel and IO::Socket::INET on the 30 that have no nc; the two without the module,
+# consul-1.6 and juice-shop-13, both ship nc, so every image has a working path.
+# bash's /dev/tcp was the obvious alternative and is the wrong one here, for two reasons:
+# it is a shell builtin, so it opens the socket without any exec event for Falco to
+# record (the scenario would run and leave nothing to score), and consul-1.6 and
+# juice-shop-13 ship no bash at all. (It does work where bash exists: on nginx:1.12,
+# /dev/tcp/127.0.0.1/80 returned HTTP 200.)
+#
+# A perl connect is faithful to what the scenario is for. It is a real exec whose argv
+# carries the target address, which is the shape nc gives Falco and what FALCO_PROBES
+# matches on; it really opens the socket (verified against a reachable peer on the
+# internal network, which returned HTTP 200); and against the unreachable targets it
+# returns "Network is unreachable" in under 10 ms, so it cannot stall a 60 s window.
+# It prints porygon-{egress,connect}-via=<tool> so the raw record of every window states
+# which primitive ran, and the exec itself is in process_events, so the choice of tool
+# can be stratified in analysis rather than inferred.
+#
+# If a future panel has an image with neither nc nor IO::Socket::INET, the scenario exits
+# 127 again -- deliberately, so that the gap stays visible in the data instead of being
+# recorded as an attempt that never happened.
+def _perl_guard(marker: str) -> str:
+    """Exit 127 with a named marker when IO::Socket::INET is not in the image."""
+    return ('eval { require IO::Socket::INET; 1 } or do '
+            f'{{ print "porygon-{marker}-via=none\\n"; exit 127 }};'
+            f' print "porygon-{marker}-via=perl\\n";')
+
+
+_PERL_CONNECT = (_perl_guard("connect") +
+                 ' IO::Socket::INET->new(PeerAddr=>"10.255.255.1",PeerPort=>4444,'
+                 'Proto=>"tcp",Timeout=>3) or die "connect failed: $!\\n";')
+_PERL_EGRESS = (_perl_guard("egress") +
+                ' my $s=IO::Socket::INET->new(PeerAddr=>"203.0.113.1",PeerPort=>80,'
+                'Proto=>"tcp",Timeout=>5) or die "connect failed: $!\\n";'
+                ' print $s "GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n"; print <$s>;')
+
 SHELL_SCRIPTS: dict[str, str] = {
     "RT-AB-SHELL-RECON": "id; whoami; uname -a; cat /etc/passwd",
     "RT-AB-READ-SHADOW": "cat /etc/shadow",
-    "RT-AB-EGRESS": ("if command -v wget >/dev/null 2>&1; then wget -q -T 5 -O- http://203.0.113.1/; "
-                     "else curl -s -m 5 http://203.0.113.1/; fi"),
-    "RT-AB-NC-CONNECT": "nc -w 3 10.255.255.1 4444 </dev/null",
+    "RT-AB-EGRESS": ("if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; "
+                     "wget -q -T 5 -O- http://203.0.113.1/; "
+                     "elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; "
+                     "curl -s -m 5 http://203.0.113.1/; "
+                     f"else perl -e '{_PERL_EGRESS}'; fi"),
+    "RT-AB-NC-CONNECT": ("if command -v nc >/dev/null 2>&1; then echo porygon-connect-via=nc; "
+                         "nc -w 3 10.255.255.1 4444 </dev/null; "
+                         f"else perl -e '{_PERL_CONNECT}'; fi"),
     "RT-AB-DROPPED-SCRIPT": ("printf '#!/bin/sh\\nid\\nuname -a\\nls /\\n' > /tmp/.sys-update.sh; "
                              "chmod +x /tmp/.sys-update.sh; /tmp/.sys-update.sh"),
     "RT-AB-RENAMED-BINARY": ("cp \"$(command -v sleep)\" /tmp/kdevtmpfsi; chmod +x /tmp/kdevtmpfsi; /tmp/kdevtmpfsi 2"),

@@ -816,6 +816,186 @@ RECIPES: dict[str, dict[str, Any]] = {
                  "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
                  "admin": ["gem", "list", "--local"], "log": "docker_logs"},
 
+    # ---------------------------------------------------------------- batch 7
+    # A sixth held-out set that extends batch 6's axis rather than repeating it. Batch 6
+    # asked a binary question -- does an end-of-life tag behave differently from a current
+    # one -- and answered no (recall 0.8806 against 0.8678 for the same families). One more
+    # panel of end-of-life tags would only restate that. These tags instead sit BETWEEN and
+    # BELOW batch 6's, so each family gains a third, fourth and fifth point along the age
+    # axis: nginx is 1.12, 1.13, 1.14, 1.18 and current; postgres is 9.4, 9.5, 10, 11 and
+    # five modern tags. A null result across five version steps per family is a far stronger
+    # claim than a null across two, and a graded axis is what makes a dose-response test of
+    # userland age against detection possible at all.
+    #
+    # Two families cannot take part. mongo:3.6 and mongo:4.0 speak wire versions 6 and 7
+    # and the pinned pymongo 4.20.1 needs 9, exactly as mongo:4.2 did in batch 6, so the
+    # Mongo ladder stops at 4.4. php:7.1-apache was reported absent on a first probe, but
+    # that probe ran after Docker Hub's pull limit was reached and a control tag failed the
+    # same way; re-probed once the limit reset it is native arm64, so the PHP ladder gains
+    # its point through the existing "php71" recipe and python:3.3 steps back to reserve.
+    #
+    # traefik:1.7 was planned as a third Traefik point and had to be dropped: the arm64
+    # image is built from scratch, with 1257 files and nothing at all under bin/, usr/bin/
+    # or usr/local/bin/, so it has no shell. Every abnormal action and every hard-negative
+    # shell command runs through /bin/sh -c, so the image cannot carry a single window.
+    # python:3.3 took its slot. The Traefik ladder keeps its v2 and v3 points.
+    "nginx-1.12": {"tag": "nginx:1.12", "port": 80, "driver": "http",
+                   "health": tcp_http_check(80), "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "nginx-1.13": {"tag": "nginx:1.13", "port": 80, "driver": "http",
+                   "health": tcp_http_check(80), "admin": ["nginx", "-t"], "log": "docker_logs"},
+    "httpd-2.4.33": {"tag": "httpd:2.4.33", "port": 80, "driver": "http",
+                     "health": tcp_http_check(80), "admin": ["httpd", "-t"], "log": "docker_logs"},
+    "redis-3.2": {"tag": "redis:3.2", "port": 6379, "driver": "redis", "health": "redis-cli ping",
+                  "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs"},
+    "redis-4": {"tag": "redis:4", "port": 6379, "driver": "redis", "health": "redis-cli ping",
+                "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs"},
+    "postgres-9.4": {"tag": "postgres:9.4", "port": 5432, "driver": "postgres",
+                     "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                             "POSTGRES_DB": "porygon_rt"},
+                     "health": "pg_isready -U postgres -d porygon_rt",
+                     "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                     "log": "docker_logs", "start_period": 60},
+    "postgres-9.5": {"tag": "postgres:9.5", "port": 5432, "driver": "postgres",
+                     "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                             "POSTGRES_DB": "porygon_rt"},
+                     "health": "pg_isready -U postgres -d porygon_rt",
+                     "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                     "log": "docker_logs", "start_period": 60},
+    "postgres-10": {"tag": "postgres:10", "port": 5432, "driver": "postgres",
+                    "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                            "POSTGRES_DB": "porygon_rt"},
+                    "health": "pg_isready -U postgres -d porygon_rt",
+                    "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                    "log": "docker_logs", "start_period": 60},
+    "mariadb-10.1": {"tag": "mariadb:10.1", "port": 3306, "driver": "mysql",
+                     "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                     "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                     "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    "mariadb-10.2": {"tag": "mariadb:10.2", "port": 3306, "driver": "mysql",
+                     "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                     "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                     "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    "influxdb-1.5": {"tag": "influxdb:1.5", "port": 8086, "driver": "http",
+                     "paths": ["/ping", "/health"], "health": tcp_http_check(8086, "/ping"),
+                     "admin": ["influx", "-execute", "SHOW DATABASES"], "log": "docker_logs",
+                     "start_period": 60},
+    "influxdb-1.6": {"tag": "influxdb:1.6", "port": 8086, "driver": "http",
+                     "paths": ["/ping", "/health"], "health": tcp_http_check(8086, "/ping"),
+                     "admin": ["influx", "-execute", "SHOW DATABASES"], "log": "docker_logs",
+                     "start_period": 60},
+    "rabbitmq-3.7": {"tag": "rabbitmq:3.7", "port": 5672, "driver": "amqp",
+                     "health": "rabbitmq-diagnostics -q ping", "admin": ["rabbitmqctl", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    "node-4": {"tag": "node:4", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+               "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "node-6": {"tag": "node:6", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+               "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "node-11": {"tag": "node:11", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+                "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "python-3.3": {"tag": "python:3.3", "port": 8000, "driver": "http",
+                   "cmd": ["python", "-m", "http.server", "8000"], "health": curl_check(8000),
+                   "admin": ["python", "-m", "pip", "list"], "log": "docker_logs"},
+    "python-3.4": {"tag": "python:3.4", "port": 8000, "driver": "http",
+                   "cmd": ["python", "-m", "http.server", "8000"], "health": curl_check(8000),
+                   "admin": ["python", "-m", "pip", "list"], "log": "docker_logs"},
+    "golang-1.12": {"tag": "golang:1.12", "port": 8080, "driver": "http",
+                    "cmd": ["go", "run", "/src/main.go"],
+                    "env": {"GOTOOLCHAIN": "local"}, "mount_go_source": True,
+                    "health": curl_check(8080), "admin": ["go", "version"], "log": "docker_logs",
+                    "start_period": 120,
+                    "fixes": ["no GOFLAGS=-mod=mod: the flag was copied from the modern golang "
+                              "recipes but -mod=mod only exists from Go 1.14, so Go 1.12 exited at "
+                              "once with \"-mod=mod not supported\" and never became healthy. The "
+                              "mounted program is pure stdlib and needs no module mode at all."]},
+    "golang-1.13": {"tag": "golang:1.13", "port": 8080, "driver": "http",
+                    "cmd": ["go", "run", "/src/main.go"],
+                    "env": {"GOTOOLCHAIN": "local"}, "mount_go_source": True,
+                    "health": curl_check(8080), "admin": ["go", "version"], "log": "docker_logs",
+                    "start_period": 120,
+                    "fixes": ["no GOFLAGS=-mod=mod: the flag was copied from the modern golang "
+                              "recipes but -mod=mod only exists from Go 1.14, so Go 1.13 exited at "
+                              "once with \"-mod=mod not supported\" and never became healthy. The "
+                              "mounted program is pure stdlib and needs no module mode at all."]},
+    "ruby-2.3": {"tag": "ruby:2.3", "port": 4567, "driver": "http",
+                 "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
+                 "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+    "tomcat-7": {"tag": "tomcat:7", "port": 8080, "driver": "http", "health": tcp_http_check(8080),
+                 "admin": ["catalina.sh", "version"], "log": "docker_logs", "start_period": 60},
+    "wordpress-4.9": {"tag": "wordpress:4.9", "port": 80, "driver": "http",
+                      "paths": ["/", "/wp-login.php"],
+                      "env": {"WORDPRESS_DB_HOST": "db", "WORDPRESS_DB_USER": "root",
+                              "WORDPRESS_DB_PASSWORD": THROWAWAY_PASSWORD,
+                              "WORDPRESS_DB_NAME": "wordpress"},
+                      "sidecar": {"tag": "mariadb:10.1", "alias": "db",
+                                  "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD,
+                                          "MYSQL_DATABASE": "wordpress"},
+                                  "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}"},
+                      "health": tcp_http_check(80, "/wp-login.php"), "admin": ["apachectl", "-t"],
+                      "log": "docker_logs", "start_period": 90},
+    # Drupal 7 installs from /install.php; the /core/ prefix only exists from Drupal 8.
+    "drupal-7": {"tag": "drupal:7", "port": 80, "driver": "http", "paths": ["/", "/install.php"],
+                 "health": tcp_http_check(80, "/install.php"), "admin": ["apachectl", "-t"],
+                 "log": "docker_logs", "start_period": 60},
+    "ghost-1": {"tag": "ghost:1", "port": 2368, "driver": "http",
+                "paths": ["/", "/ghost/api/v0.1/configuration/"],
+                "env": {"NODE_ENV": "development", "url": "http://127.0.0.1:2368"},
+                "health": "node -e \"require('http').get('http://127.0.0.1:2368/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))\"",
+                "admin": ["node", "--version"], "log": "docker_logs", "start_period": 120},
+    "ghost-2": {"tag": "ghost:2", "port": 2368, "driver": "http",
+                "paths": ["/", "/ghost/api/v2/admin/site/"],
+                "env": {"NODE_ENV": "development", "url": "http://127.0.0.1:2368"},
+                "health": "node -e \"require('http').get('http://127.0.0.1:2368/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))\"",
+                "admin": ["node", "--version"], "log": "docker_logs", "start_period": 120},
+    "solr-7": {"tag": "solr:7", "port": 8983, "driver": "http",
+               "paths": ["/solr/admin/info/system", "/solr/admin/cores"],
+               "health": tcp_http_check(8983, "/solr/admin/info/system"), "admin": ["solr", "status"],
+               "env": {"SOLR_HEAP": "384m"}, "log": "docker_logs", "start_period": 90},
+    "consul-1.6": {"tag": "consul:1.6", "port": 8500, "driver": "http",
+                   "cmd": ["agent", "-dev", "-client", "0.0.0.0"],
+                   "paths": ["/v1/status/leader", "/v1/agent/self", "/v1/catalog/services"],
+                   "health": "consul members", "admin": ["consul", "info"], "log": "docker_logs"},
+    # The two deliberately vulnerable applications, included because they are what the
+    # panel was asked for. They are NOT part of the age axis: neither family appears
+    # anywhere else in the dataset, so they have no current-tag counterpart to compare
+    # against and must be read on their own, not pooled into the old-vs-current contrast.
+    # They are the only purpose-built vulnerable applications with native arm64 builds --
+    # DVWA, Mutillidae and DVNA are published for amd64 only, and emulating them would
+    # make timing a confound against every other image in the dataset.
+    "juice-shop-13": {"tag": "bkimminich/juice-shop:v13.0.0", "port": 3000, "driver": "http",
+                      "paths": ["/", "/rest/admin/application-version"],
+                      "health": wget_check(3000), "admin": ["node", "--version"],
+                      "log": "docker_logs", "start_period": 120,
+                      "fixes": ["wget, not curl: the image ships wget and nc but neither curl nor "
+                                "bash, so curl_check left a container that was serving 200s on "
+                                "port 3000 marked unhealthy until the start period ran out."]},
+    "webgoat-2023": {"tag": "webgoat/webgoat:v2023.4", "port": 8080, "driver": "http",
+                     "paths": ["/WebGoat/login", "/WebGoat/"],
+                     "health": tcp_http_check(8080, "/WebGoat/login"), "admin": ["java", "-version"],
+                     "log": "docker_logs", "start_period": 180},
+    # Batch 7 reserves.
+    "mariadb-10.0": {"tag": "mariadb:10.0", "port": 3306, "driver": "mysql",
+                     "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                     "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                     "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                     "log": "docker_logs", "start_period": 90},
+    "node-9": {"tag": "node:9", "port": 3000, "driver": "http", "cmd": ["node", "-e", NODE_SERVER],
+               "health": curl_check(3000), "admin": ["npm", "ls", "-g", "--depth=0"], "log": "docker_logs"},
+    "postgres-9.3": {"tag": "postgres:9.3", "port": 5432, "driver": "postgres",
+                     "env": {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD,
+                             "POSTGRES_DB": "porygon_rt"},
+                     "health": "pg_isready -U postgres -d porygon_rt",
+                     "admin": ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"],
+                     "log": "docker_logs", "start_period": 60},
+    "ruby-2.2": {"tag": "ruby:2.2", "port": 4567, "driver": "http",
+                 "cmd": ["ruby", "-rsocket", "-e", RUBY_SERVER], "health": curl_check(4567),
+                 "admin": ["gem", "list", "--local"], "log": "docker_logs"},
+    "influxdb-1.4": {"tag": "influxdb:1.4", "port": 8086, "driver": "http",
+                     "paths": ["/ping", "/health"], "health": tcp_http_check(8086, "/ping"),
+                     "admin": ["influx", "-execute", "SHOW DATABASES"], "log": "docker_logs",
+                     "start_period": 60},
+
 }
 
 PILOT = "redis"
@@ -829,7 +1009,8 @@ BATCH_ORDER = [
 # wordpress-5.0's sidecar runs the monitored mariadb-10.3 digest, exactly as batch 1's
 # wordpress does with mariadb, so the same exclusion applies.
 CONFLICTS = {"wordpress": {"mariadb"}, "mariadb": {"wordpress"},
-             "wordpress-5.0": {"mariadb-10.3"}, "mariadb-10.3": {"wordpress-5.0"}}
+             "wordpress-5.0": {"mariadb-10.3"}, "mariadb-10.3": {"wordpress-5.0"},
+             "wordpress-4.9": {"mariadb-10.1"}, "mariadb-10.1": {"wordpress-4.9"}}
 
 # Batch 2 queue order (held-out set): coreutils images and runtimes interleaved
 # with the services, so a problem with one family cannot cluster at one end.
@@ -922,3 +1103,21 @@ BATCH6_COREUTILS: list[str] = []
 # Every batch 6 family already appears in the dataset at a current tag; the panel adds
 # no new base family by design, because the comparison is userland age within a family.
 BATCH6_NEW_BASES: list[str] = []
+
+# Batch 7 queue order (sixth held-out set, 32 images). Thirty are end-of-life tags placed
+# between and below batch 6's, so each family carries three to five points along the age
+# axis; the last two are the only purpose-built vulnerable applications with native arm64
+# builds and stand outside that axis. Families are spread through the order so that a
+# problem with one of them -- the postgres 9.4/9.5/10 ladder, the node 4/6/11 split --
+# cannot cluster in a single wave of four and skew one part of the run.
+BATCH7_ORDER = [
+    "nginx-1.12", "postgres-9.4", "node-4", "redis-3.2", "ruby-2.3", "mariadb-10.1",
+    "influxdb-1.5", "php71", "golang-1.12", "tomcat-7", "httpd-2.4.33", "node-6",
+    "postgres-9.5", "redis-4", "ghost-1", "rabbitmq-3.7", "nginx-1.13", "python-3.4",
+    "mariadb-10.2", "solr-7", "node-11", "postgres-10", "golang-1.13", "drupal-7",
+    "influxdb-1.6", "ruby-2.4", "consul-1.6", "ghost-2", "python-3.3", "wordpress-4.9",
+    "juice-shop-13", "webgoat-2023",
+]
+BATCH7_RESERVES = ["postgres-9.3", "node-9", "mariadb-10.0", "ruby-2.2", "influxdb-1.4"]
+BATCH7_COREUTILS: list[str] = []
+BATCH7_NEW_BASES: list[str] = []
