@@ -775,6 +775,176 @@ The sensor watchdog ran throughout and found no gap, so no batch 8 run was inval
 
 Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
 
+## Batch 9 (batch 8 panel rerun with application workload and an egress sink)
+
+Batch 9 adds **no new images** and **no new scenarios**. It reruns the 30 images of
+batch 8 as `<key>-b9`, with batch 8's per-image scenario plan (`batch8-scenario-plan.json`,
+sha256 `94fc1730a097957e`), the same protocol (30 min learning + 30 x 60 s test windows) and **the same
+Porygon (detection matcher v5)**, collected 2026-12-14. Before every run the local image was checked
+to be the exact digest its earlier run recorded. Batch 9 monitored 30.0
+hours (900 test windows); the whole dataset now holds 248.0 monitored hours.
+Every table's `batch` column now takes `batch1`, `batch2`, `batch3`, `batch4`, `batch5`, `batch6`, `batch7`, `batch8` or `batch9`.
+
+Two things change, both outside the monitored container:
+
+- **Application workload.** Batches 1-8 drove a generic request loop through the loopback relay.
+  Batch 9 replaces it with a workload chosen per application (`scripts/runtime/workload.py`): real
+  pages and APIs of each web application (including some missing pages and failed logins), an
+  orders table with inserts, reads, reports, updates and transactions on postgres and mariadb,
+  cache reads and writes on redis, and publish/consume on rabbitmq and emqx. It runs from the
+  host, during learning and test alike, at irregular intervals. Bare language images (node,
+  ruby, golang, python) serve only the tiny test server their recipe starts, and their workload
+  says so. What each run sent, and how every operation went, is in `raw/<key>/workload.json`.
+- **A dummy outside server for egress.** In batches 1-8 the egress scenarios' target
+  (203.0.113.1, TEST-NET-3) was unreachable from the run's internal network, so every connect
+  failed at once. In batch 9 each run has a small server on its own internal network, and the
+  monitored container's traffic to 203.0.113.1:80 is redirected to it from inside the container's
+  network namespace by a helper that joins it, so the scenario commands are byte-identical to
+  batch 8's and nothing leaves the machine. The redirect is re-applied after every restart. The
+  server and the helper carry `com.porygon.protected=true`, which Porygon's rules exclude, so
+  they add no process events. Every request the server received is in `raw/<key>/egress-sink.log`.
+
+### Workload
+
+| Image | Workload profile | Operations | Successful | Errors |
+|---|---|---:|---:|---:|
+| consul-1.6-b9 | `consul` | kv-put, kv-get, kv-list, kv-delete, catalog-services, health-any, members, leader | 7249 | 0 |
+| couchdb-b9 | `couchdb` | db-create, welcome, up, all-dbs, doc-write, docs-list, docs-find, db-info | 7166 | 5 |
+| drupal-7-b9 | `drupal` | home, install, install-profile, script-drupal, script-jquery, robots, changelog, user-login | 7242 | 1 |
+| emqx-b9 | `mqtt-sensors` | publish, consume, ping | 6127 | 17 |
+| ghost-2-b9 | `ghost` | home, post-welcome, post-editor, tag, author, rss, sitemap, admin-site, page-2, missing-page | 6959 | 4 |
+| gitea-b9 | `gitea` | home, explore-repos, explore-users, explore-orgs, login-page, api-version, api-repo-search, api-health, login-failed | 7225 | 3 |
+| golang-1.13-b9 | `tiny-api` | home, health, list-items, get-item, create-item | 7343 | 2 |
+| grafana-b9 | `grafana` | login-page, api-health, api-search, api-org, api-datasources, api-user, frontend-settings, logo | 7307 | 6 |
+| httpd-2.4.33-b9 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7313 | 1 |
+| influxdb-1.5-b9 | `influxdb` | db-create, write, query-mean, query-last, show-measurements, ping | 7355 | 2 |
+| influxdb-1.6-b9 | `influxdb` | db-create, write, query-mean, query-last, show-measurements, ping | 7277 | 0 |
+| juice-shop-13-b9 | `juice-shop` | home, app-version, products, product, search, languages, captcha, login-failed | 7196 | 13 |
+| kong-dbless-b9 | `kong` | status, root, services, routes, plugins, consumers, upstreams | 7245 | 6 |
+| mariadb-10.1-b9 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7315 | 7 |
+| matomo-b9 | `matomo` | home, index, tracker-js, tracker-js-legacy, robots, tracking-hit | 4962 | 3 |
+| nginx-1.12-b9 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7357 | 0 |
+| nginx-1.13-b9 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7314 | 1 |
+| node-11-b9 | `tiny-api` | home, health, list-items, get-item, create-item | 7375 | 0 |
+| node-6-b9 | `tiny-api` | home, health, list-items, get-item, create-item | 7371 | 2 |
+| php71-b9 | `php` | index, home, index-query, form-post, missing-page | 7293 | 3 |
+| postgres-10-b9 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7300 | 3 |
+| postgres-9.4-b9 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7239 | 3 |
+| python-3.4-b9 | `python-file-server` | root-listing, usr-listing, lib-listing, doc-listing, os-release, library-file, missing-file | 7300 | 0 |
+| rabbitmq-3.7-b9 | `amqp-orders` | publish, consume, queue-depth | 7417 | 6 |
+| redis-4-b9 | `redis-cache` | set-session, get-session, incr-counter, hash-write, hash-read, list-push, leaderboard, delete | 7320 | 3 |
+| ruby-2.4-b9 | `tiny-api` | home, health, list-items, get-item, create-item | 7211 | 0 |
+| solr-7-b9 | `solr` | system-info, cores, threads, properties, metrics-jvm, logging, admin-ui | 7299 | 6 |
+| tomcat-7-b9 | `tomcat` | home, docs, examples, servlet-hello, jsp-el, servlet-params, manager-unauthorised, favicon | 7255 | 2 |
+| webgoat-2023-b9 | `webgoat` | login-page, registration-page, root, start, login-failed, stylesheet | 7339 | 14 |
+| wordpress-4.9-b9 | `wordpress` | home, login-page, install, readme, script-jquery, xmlrpc, feed, search | 7193 | 1 |
+
+In all, 214864 operations succeeded and 114 failed. These requests are answered by the
+application's own long-running processes, so they add few or no process executions; their
+effect is on the application's network and file activity, which this dataset does not yet export.
+
+### Egress reaches the dummy server
+
+| Scenario | Windows | Action exit 0 | Seen by Falco | Incidents raised |
+|---|---:|---:|---:|---:|
+| `RT-AB-EGRESS` | 30 | 30 | 30 | 23/30 (0.77) |
+| `RT-AB-LOTL-EGRESS` | 50 | 50 | 50 | 0/50 (0.00) |
+| `RT-AB-BUILTIN-EGRESS` | 87 | 87 | 87 | 72/87 (0.83) |
+
+The dummy servers logged 167 requests from the monitored containers of 30
+image(s). Falco's outbound-connection rule records these connects in Falco's own log only: they
+are not stored in Porygon's database and are not part of these tables.
+
+### Batch 8 against batch 9, per scenario
+
+| Scenario | Ground truth | Batch 8 incidents | Batch 9 incidents |
+|---|---|---:|---:|
+| `RT-AB-BUILTIN-EGRESS` | abnormal | 22/87 (0.25) | 72/87 (0.83) |
+| `RT-AB-DROPPED-SCRIPT` | abnormal | 30/30 (1.00) | 30/30 (1.00) |
+| `RT-AB-EGRESS` | abnormal | 23/30 (0.77) | 23/30 (0.77) |
+| `RT-AB-LOTL-EGRESS` | abnormal | 0/50 (0.00) | 0/50 (0.00) |
+| `RT-AB-LOTL-INTERP` | abnormal | 0/31 (0.00) | 0/31 (0.00) |
+| `RT-AB-LOTL-RECON` | abnormal | 0/132 (0.00) | 0/132 (0.00) |
+| `RT-AB-READ-SHADOW` | abnormal | 26/30 (0.87) | 26/30 (0.87) |
+| `RT-AB-RENAMED-BINARY` | abnormal | 30/30 (1.00) | 30/30 (1.00) |
+| `RT-AB-ROOT-EXEC` | abnormal | 30/30 (1.00) | 30/30 (1.00) |
+| `SCN-LOG4SHELL-SIM` | abnormal | 29/30 (0.97) | 29/30 (0.97) |
+| `RT-HN-NOVEL-PKG-QUERY` | normal | 60/60 (1.00) | 60/60 (1.00) |
+| `RT-HN-NOVEL-TOOL` | normal | 120/120 (1.00) | 120/120 (1.00) |
+| `RT-NORMAL` | normal | 0/210 (0.00) | 0/210 (0.00) |
+| `RT-NORMAL-RESTART` | normal | 0/30 (0.00) | 0/30 (0.00) |
+
+Same images, same scenario plan, same matcher: a difference between the columns comes from the
+workload, the egress server, or the run itself (each run learns its own baseline and shuffles
+its own windows).
+
+`RT-AB-BUILTIN-EGRESS` is the one scenario whose incident count changed: 22/87 windows in batch 8, 72/87 in batch 9. Its command opens a connection with a bash `/dev/tcp` builtin and, only if the connection succeeds, runs `cat` to read the reply, piped through `head`, which runs either way. In batch 8 the connection always failed, so `cat` never ran, and all 22 incidents came from `head` alone (22 windows). In batch 9 the dummy server answers, so `cat` runs: 69 of the 72 incident windows include a `cat` execution absent from the baseline (POR-DET-004), 3 come from `head` alone, and 0 from any other binary. The increase comes from the reply being read, not from the outbound connection being detected.
+
+### Intent x novelty (batch 9)
+
+| Intent (ground truth) | Binary | Windows | Incidents raised |
+|---|---|---:|---:|
+| abnormal (LOTL) | in the run's baseline | 278 | 50/278 (0.18) |
+| abnormal (LOTL) | absent from it | 22 | 22/22 (1.00) |
+| benign (novel tool) | in the run's baseline | 16 | 16/16 (1.00) |
+| benign (novel tool) | absent from it | 164 | 164/164 (1.00) |
+
+### Images
+
+consul-1.6-b9 (`consul:1.6`, complete), couchdb-b9 (`couchdb:3`, complete), drupal-7-b9 (`drupal:7`, complete), emqx-b9 (`emqx/emqx:5.8`, complete), ghost-2-b9 (`ghost:2`, complete), gitea-b9 (`gitea/gitea:latest`, complete), golang-1.13-b9 (`golang:1.13`, complete), grafana-b9 (`grafana/grafana:latest`, complete), httpd-2.4.33-b9 (`httpd:2.4.33`, complete), influxdb-1.5-b9 (`influxdb:1.5`, complete), influxdb-1.6-b9 (`influxdb:1.6`, complete), juice-shop-13-b9 (`bkimminich/juice-shop:v13.0.0`, complete), kong-dbless-b9 (`kong:3.8`, complete), mariadb-10.1-b9 (`mariadb:10.1`, complete), matomo-b9 (`matomo:5`, complete), nginx-1.12-b9 (`nginx:1.12`, complete), nginx-1.13-b9 (`nginx:1.13`, complete), node-11-b9 (`node:11`, complete), node-6-b9 (`node:6`, complete), php71-b9 (`php:7.1-apache`, complete), postgres-10-b9 (`postgres:10`, complete), postgres-9.4-b9 (`postgres:9.4`, complete), python-3.4-b9 (`python:3.4`, complete), rabbitmq-3.7-b9 (`rabbitmq:3.7`, complete), redis-4-b9 (`redis:4`, complete), ruby-2.4-b9 (`ruby:2.4`, complete), solr-7-b9 (`solr:7`, complete), tomcat-7-b9 (`tomcat:7`, complete), webgoat-2023-b9 (`webgoat/webgoat:v2023.4`, complete), wordpress-4.9-b9 (`wordpress:4.9`, complete).
+
+### Same Porygon as batches 1 to 8
+
+32 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 32 of 32 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-09T04:52:49.360638834Z). Every check is in `batch9-matcher-checks.jsonl`.
+
+### Files added by batch 9
+
+| File | Contents |
+|---|---|
+| `plan_windows-batch9.csv` | One row per plan-driven window: binary, provenance, and its membership in the run's own baseline |
+| `batch9-plan.json` | The panel check: every image's digest against its earlier run, and any image not run |
+| `batch9-preflight.json` | Stack health, Falco liveness, and every image's workload and egress check beforehand |
+| `batch9-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `raw/<key>/workload.json` | The workload each batch 9 run sent, per operation |
+| `raw/<key>/egress-sink.log` | Every request the run's dummy outside server received |
+| `archive/batch1-2-3-4-5-6-7-8-2026-12-14/` | The earlier batches' tables and checksums before batch 9, used to prove they did not change |
+
+## Results: all nine batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | batch5 | 30 | 900 | 300 | 82 | 458 | 60 | 0.833 | 0.785 | 0.152 | 0.456 |
+| Incident | batch6 | 30 | 900 | 317 | 88 | 452 | 43 | 0.881 | 0.783 | 0.163 | 0.489 |
+| Incident | batch7 | 32 | 960 | 375 | 96 | 480 | 9 | 0.977 | 0.796 | 0.167 | 0.469 |
+| Incident | batch8 | 30 | 900 | 190 | 180 | 240 | 290 | 0.396 | 0.513 | 0.429 | 1.000 |
+| Incident | batch9 | 30 | 900 | 240 | 180 | 240 | 240 | 0.500 | 0.571 | 0.429 | 1.000 |
+| Incident | **combined** | 248 | 7440 | 2385 | 873 | 3351 | 831 | 0.742 | 0.732 | 0.207 | 0.582 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | batch5 | 30 | 900 | 115 | 4 | 536 | 245 | 0.319 | 0.966 | 0.007 | 0.011 |
+| Score band | batch6 | 30 | 900 | 155 | 15 | 525 | 205 | 0.431 | 0.912 | 0.028 | 0.033 |
+| Score band | batch7 | 32 | 960 | 155 | 12 | 564 | 229 | 0.404 | 0.928 | 0.021 | 0.021 |
+| Score band | batch8 | 30 | 900 | 45 | 38 | 382 | 435 | 0.094 | 0.542 | 0.090 | 0.133 |
+| Score band | batch9 | 30 | 900 | 45 | 37 | 383 | 435 | 0.094 | 0.549 | 0.088 | 0.133 |
+| Score band | **combined** | 248 | 7440 | 866 | 162 | 4062 | 2350 | 0.269 | 0.842 | 0.038 | n/a |
+
+Batches 8 and 9 were built to sit on the detector's blind side; read the per-batch rows, not the
+combined ones, to compare them with batches 1-7.
+
+## Incidents during collection (batch 9)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch9 lines), by step: `watchdog` 3.
+
+The sensor watchdog ran throughout and found no gap, so no batch 8 run was invalidated.
+
+Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -820,3 +990,6 @@ Problems that could not be fixed automatically are written up under `raw-invalid
   its windows are adversarial to the detector by construction; its recall and FPR are not
   comparable with batches 1-7 and are reported apart from them. Its LOTL binaries were chosen
   from earlier baselines and their membership in each run's own baseline is measured, not assumed.
+- Batch 9 reruns batch 8's 30 images and scenario plan with a per-application
+  workload and a dummy egress server. The workload is answered by long-running processes, so it
+  barely shows in process events, and the egress connects Falco records are not exported yet.
