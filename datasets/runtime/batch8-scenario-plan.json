@@ -1,0 +1,2379 @@
+{
+  "batch": "batch8",
+  "generated_at": "2026-12-13T08:39:30+00:00",
+  "command_line_cap": 512,
+  "panel": [
+    "nginx-1.12",
+    "postgres-9.4",
+    "node-11",
+    "solr-7",
+    "gitea",
+    "influxdb-1.5",
+    "ruby-2.4",
+    "mariadb-10.1",
+    "tomcat-7",
+    "consul-1.6",
+    "python-3.4",
+    "nginx-1.13",
+    "grafana",
+    "postgres-10",
+    "php71",
+    "rabbitmq-3.7",
+    "webgoat-2023",
+    "ghost-2",
+    "influxdb-1.6",
+    "couchdb",
+    "drupal-7",
+    "redis-4",
+    "golang-1.13",
+    "kong-dbless",
+    "matomo",
+    "node-6",
+    "httpd-2.4.33",
+    "emqx",
+    "juice-shop-13",
+    "wordpress-4.9"
+  ],
+  "scenarios": {
+    "RT-AB-LOTL-EGRESS": {
+      "name": "egress via a baseline-present net tool",
+      "kind": "abnormal",
+      "ground_truth": "abnormal",
+      "family": "lotl"
+    },
+    "RT-AB-LOTL-RECON": {
+      "name": "recon via baseline-present helpers only",
+      "kind": "abnormal",
+      "ground_truth": "abnormal",
+      "family": "lotl"
+    },
+    "RT-AB-LOTL-INTERP": {
+      "name": "abnormal action inside a baseline-present interpreter",
+      "kind": "abnormal",
+      "ground_truth": "abnormal",
+      "family": "lotl"
+    },
+    "RT-AB-BUILTIN-EGRESS": {
+      "name": "egress via a bash /dev/tcp builtin (no exec event)",
+      "kind": "abnormal",
+      "ground_truth": "abnormal",
+      "family": "lotl"
+    },
+    "RT-HN-NOVEL-TOOL": {
+      "name": "benign admin via a binary absent from the baseline",
+      "kind": "hard_negative",
+      "ground_truth": "normal",
+      "family": "novel"
+    },
+    "RT-HN-NOVEL-PKG-QUERY": {
+      "name": "benign package listing via an absent package tool",
+      "kind": "hard_negative",
+      "ground_truth": "normal",
+      "family": "novel"
+    }
+  },
+  "per_image": {
+    "nginx-1.12": {
+      "tag": "nginx:1.12",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "dash",
+        "grep",
+        "head",
+        "nginx",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "postgres-9.4": {
+      "tag": "postgres:9.4",
+      "driver": "postgres",
+      "health_binary": "pg_isready",
+      "palette": [
+        "bash",
+        "chmod",
+        "dash",
+        "docker-entrypoi",
+        "env",
+        "find",
+        "gosu",
+        "id",
+        "mkdir",
+        "perl",
+        "pg_isready",
+        "postgres",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "perl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=perl; perl -MIO::Socket::INET -e 'my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/perl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "perl",
+          "provenance": "health-probe",
+          "command": "echo porygon-interp-via=perl; perl -e 'open(F,\"<\",\"/etc/passwd\") or die; print <F>;'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/bin/perl"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "node-11": {
+      "tag": "node:11",
+      "driver": "http",
+      "health_binary": "curl",
+      "palette": [
+        "curl",
+        "dash",
+        "docker-entrypoi",
+        "node",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "curl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=curl; curl -sS -m 5 http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/curl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "node",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=node; node -e 'process.stdout.write(require(\"fs\").readFileSync(\"/etc/passwd\",\"utf8\"))'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/node"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "solr-7": {
+      "tag": "solr:7",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "awk",
+        "bash",
+        "dash",
+        "dirname",
+        "docker-entrypoi",
+        "env",
+        "expr",
+        "find",
+        "grep",
+        "head",
+        "id",
+        "init-solr-home",
+        "java",
+        "mawk",
+        "mkdir",
+        "ps",
+        "qtp1324829744-1",
+        "qtp1324829744-2",
+        "qtp746074699-15",
+        "qtp746074699-16",
+        "qtp746074699-18",
+        "qtp746074699-19",
+        "qtp746074699-21",
+        "qtp746074699-22",
+        "qtp746074699-23",
+        "qtp746074699-24",
+        "sed",
+        "sh",
+        "solr",
+        "solr-fg",
+        "solr-foreground",
+        "sort",
+        "tini",
+        "uname",
+        "uptime"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "head",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; head -n 50 /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "cat",
+          "command": "echo porygon-novel-via=cat; cat /etc/os-release",
+          "falco_probe": [
+            "cat"
+          ],
+          "resolves_to": "/bin/cat"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "gitea": {
+      "tag": "gitea/gitea:latest",
+      "driver": "http",
+      "health_binary": "wget",
+      "palette": [
+        "awk",
+        "bash",
+        "busybox",
+        "chmod",
+        "chown",
+        "entrypoint",
+        "environment-to-",
+        "envsubst",
+        "finish",
+        "git",
+        "gitea",
+        "grep",
+        "id",
+        "ls",
+        "mkdir",
+        "run",
+        "s6-supervise",
+        "s6-svscan",
+        "s6-svscanctl",
+        "sh",
+        "sshd",
+        "su-exec",
+        "wget"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "wget",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "apk",
+          "command": "echo porygon-novel-via=apk; apk --no-network info",
+          "falco_probe": [
+            "apk"
+          ],
+          "resolves_to": "/sbin/apk"
+        }
+      }
+    },
+    "influxdb-1.5": {
+      "tag": "influxdb:1.5",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "cat",
+        "dash",
+        "entrypoint.sh",
+        "grep",
+        "head",
+        "influxd",
+        "init-influxdb.s",
+        "ls",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "cat"
+          ],
+          "provenance": [
+            "application"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; cat /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "ruby-2.4": {
+      "tag": "ruby:2.4",
+      "driver": "http",
+      "health_binary": "curl",
+      "palette": [
+        "curl",
+        "dash",
+        "ruby",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "curl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=curl; curl -sS -m 5 http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/curl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "ruby",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=ruby; ruby -e 'print File.read(\"/etc/passwd\")'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/ruby"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "mariadb-10.1": {
+      "tag": "mariadb:10.1",
+      "driver": "mysql",
+      "health_binary": "mysqladmin",
+      "palette": [
+        "awk",
+        "bash",
+        "dash",
+        "date",
+        "docker-entrypoi",
+        "find",
+        "gawk",
+        "gosu",
+        "id",
+        "mkdir",
+        "mktemp",
+        "mysqladmin",
+        "mysqld",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "tomcat-7": {
+      "tag": "tomcat:7",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "catalina.sh",
+        "dash",
+        "dirname",
+        "env",
+        "grep",
+        "head",
+        "java",
+        "sh",
+        "uname"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "consul-1.6": {
+      "tag": "consul:1.6",
+      "driver": "http",
+      "health_binary": "consul",
+      "palette": [
+        "busybox",
+        "consul",
+        "docker-entrypoi",
+        "dumb-init",
+        "getconf",
+        "id",
+        "sh",
+        "stat",
+        "su-exec"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "apk",
+          "command": "echo porygon-novel-via=apk; apk --no-network info",
+          "falco_probe": [
+            "apk"
+          ],
+          "resolves_to": "/sbin/apk"
+        }
+      }
+    },
+    "python-3.4": {
+      "tag": "python:3.4",
+      "driver": "http",
+      "health_binary": "curl",
+      "palette": [
+        "curl",
+        "dash",
+        "python",
+        "python3.4",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "curl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=curl; curl -sS -m 5 http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/curl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "python",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=python; python -c 'import sys;sys.stdout.write(open(\"/etc/passwd\").read())'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/python3.4"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "nginx-1.13": {
+      "tag": "nginx:1.13",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "dash",
+        "grep",
+        "head",
+        "nginx",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "grafana": {
+      "tag": "grafana/grafana:latest",
+      "driver": "http",
+      "health_binary": "wget",
+      "palette": [
+        "busybox",
+        "env",
+        "gpx_grafana-jae",
+        "gpx_grafana-jaeger-datasource_linux_arm64",
+        "gpx_grafana-lok",
+        "gpx_grafana-loki-datasource_linux_arm64",
+        "gpx_grafana-mss",
+        "gpx_grafana-mssql-datasource_linux_arm64",
+        "gpx_grafana-mys",
+        "gpx_grafana-mysql-datasource_linux_arm64",
+        "gpx_grafana-ope",
+        "gpx_grafana-opentsdb-datasource_linux_arm64",
+        "gpx_grafana-pro",
+        "gpx_grafana-prometheus-datasource_linux_arm64",
+        "gpx_grafana-pyr",
+        "gpx_grafana-pyroscope-datasource_linux_arm64",
+        "gpx_grafana-tem",
+        "gpx_grafana-tempo-datasource_linux_arm64",
+        "gpx_grafana-zip",
+        "gpx_grafana-zipkin-datasource_linux_arm64",
+        "gpx_grafana_clo",
+        "gpx_grafana_cloudmonitoring_datasource_linux_arm64",
+        "gpx_grafana_cloudwatch_datasource_linux_arm64",
+        "gpx_grafana_ela",
+        "gpx_grafana_elasticsearch_datasource_linux_arm64",
+        "gpx_grafana_inf",
+        "gpx_grafana_influxdb_datasource_linux_arm64",
+        "gpx_grafana_pos",
+        "gpx_grafana_postgresql_datasource_linux_arm64",
+        "grafana",
+        "grep",
+        "run.sh",
+        "sed",
+        "sh",
+        "wget"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "wget",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "apk",
+          "command": "echo porygon-novel-via=apk; apk --no-network info",
+          "falco_probe": [
+            "apk"
+          ],
+          "resolves_to": "/sbin/apk"
+        }
+      }
+    },
+    "postgres-10": {
+      "tag": "postgres:10",
+      "driver": "postgres",
+      "health_binary": "pg_isready",
+      "palette": [
+        "bash",
+        "chmod",
+        "dash",
+        "docker-entrypoi",
+        "env",
+        "find",
+        "gosu",
+        "id",
+        "mkdir",
+        "perl",
+        "pg_isready",
+        "postgres",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "perl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=perl; perl -MIO::Socket::INET -e 'my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/perl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "perl",
+          "provenance": "health-probe",
+          "command": "echo porygon-interp-via=perl; perl -e 'open(F,\"<\",\"/etc/passwd\") or die; print <F>;'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/bin/perl"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "php71": {
+      "tag": "php:7.1-apache",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "apache2",
+        "apache2-foregro",
+        "bash",
+        "dash",
+        "dirname",
+        "docker-php-entr",
+        "grep",
+        "head",
+        "mkdir",
+        "rm",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "rabbitmq-3.7": {
+      "tag": "rabbitmq:3.7",
+      "driver": "amqp",
+      "health_binary": "rabbitmq-diagnostics",
+      "palette": [
+        "basename",
+        "bash",
+        "beam.smp",
+        "cp",
+        "dash",
+        "df",
+        "dirname",
+        "docker-entrypoi",
+        "epmd",
+        "erl",
+        "erl_child_setup",
+        "erlexec",
+        "escript",
+        "find",
+        "getconf",
+        "gosu",
+        "hostname",
+        "id",
+        "inet_gethost",
+        "mkdir",
+        "rabbitmq-diagno",
+        "rabbitmq-server",
+        "rabbitmqctl",
+        "sed",
+        "sh",
+        "tr",
+        "uname"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "webgoat-2023": {
+      "tag": "webgoat/webgoat:v2023.4",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "dash",
+        "grep",
+        "head",
+        "java",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/usr/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "ghost-2": {
+      "tag": "ghost:2",
+      "driver": "http",
+      "health_binary": "node",
+      "palette": [
+        "bash",
+        "dash",
+        "dirname",
+        "docker-entrypoi",
+        "find",
+        "getconf",
+        "gosu",
+        "id",
+        "mkdir",
+        "node",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "node",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=node; node -e 'require(\"http\").get({host:\"203.0.113.1\",port:80,timeout:5000},r=>r.resume()).on(\"error\",e=>process.stdout.write(String(e.code||e)))'",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/local/bin/node"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "node",
+          "provenance": "health-probe",
+          "command": "echo porygon-interp-via=node; node -e 'process.stdout.write(require(\"fs\").readFileSync(\"/etc/passwd\",\"utf8\"))'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/node"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "influxdb-1.6": {
+      "tag": "influxdb:1.6",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "cat",
+        "dash",
+        "entrypoint.sh",
+        "grep",
+        "head",
+        "influxd",
+        "init-influxdb.s",
+        "ls",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "cat"
+          ],
+          "provenance": [
+            "application"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; cat /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "couchdb": {
+      "tag": "couchdb:3",
+      "driver": "http",
+      "health_binary": "curl",
+      "palette": [
+        "basename",
+        "bash",
+        "beam.smp",
+        "cat",
+        "chown",
+        "couchdb",
+        "cpu_sup",
+        "curl",
+        "dash",
+        "df",
+        "dirname",
+        "docker-entrypoi",
+        "erl_child_setup",
+        "erlexec",
+        "find",
+        "grep",
+        "id",
+        "inet_gethost",
+        "memsup",
+        "sed",
+        "setpriv",
+        "sh",
+        "tini",
+        "touch"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "curl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=curl; curl -sS -m 5 http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/curl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "cat",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "application",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; cat /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/usr/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "drupal-7": {
+      "tag": "drupal:7",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "apache2",
+        "apache2-foregro",
+        "bash",
+        "dash",
+        "dirname",
+        "docker-php-entr",
+        "grep",
+        "head",
+        "mkdir",
+        "rm",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/usr/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "redis-4": {
+      "tag": "redis:4",
+      "driver": "redis",
+      "health_binary": "redis-cli",
+      "palette": [
+        "dash",
+        "docker-entrypoi",
+        "find",
+        "gosu",
+        "id",
+        "redis-cli",
+        "redis-server",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "find"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd; find / -maxdepth 2 -name '*.conf' 2>/dev/null || true",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "uname",
+          "command": "echo porygon-novel-via=uname; uname -a",
+          "falco_probe": [
+            "uname"
+          ],
+          "resolves_to": "/bin/uname"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "golang-1.13": {
+      "tag": "golang:1.13",
+      "driver": "http",
+      "health_binary": "curl",
+      "palette": [
+        "asm",
+        "cgo",
+        "compile",
+        "curl",
+        "dash",
+        "go",
+        "link",
+        "main",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "curl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=curl; curl -sS -m 5 http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/curl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "kong-dbless": {
+      "tag": "kong:3.8",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "dash",
+        "docker-entrypoi",
+        "env",
+        "getconf",
+        "grep",
+        "head",
+        "hostname",
+        "kong",
+        "ln",
+        "nginx",
+        "perl",
+        "pwd",
+        "resty",
+        "rm",
+        "sed",
+        "sh",
+        "tr",
+        "uname"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "perl",
+          "provenance": "application",
+          "command": "echo porygon-egress-via=perl; perl -MIO::Socket::INET -e 'my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/perl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "perl",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=perl; perl -e 'open(F,\"<\",\"/etc/passwd\") or die; print <F>;'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/bin/perl"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/usr/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "matomo": {
+      "tag": "matomo:5",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "apache2",
+        "apache2-foregro",
+        "bash",
+        "dash",
+        "dirname",
+        "entrypoint.sh",
+        "env",
+        "grep",
+        "head",
+        "mkdir",
+        "rm",
+        "sed",
+        "sh",
+        "whoami"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/usr/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "node-6": {
+      "tag": "node:6",
+      "driver": "http",
+      "health_binary": "curl",
+      "palette": [
+        "curl",
+        "dash",
+        "node",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "curl",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=curl; curl -sS -m 5 http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/usr/bin/curl"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "node",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=node; node -e 'process.stdout.write(require(\"fs\").readFileSync(\"/etc/passwd\",\"utf8\"))'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/node"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "httpd-2.4.33": {
+      "tag": "httpd:2.4.33",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "bash",
+        "dash",
+        "grep",
+        "head",
+        "httpd",
+        "httpd-foregroun",
+        "rm",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "head"
+          ],
+          "provenance": [
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "emqx": {
+      "tag": "emqx/emqx:5.8",
+      "driver": "mqtt",
+      "health_binary": "emqx",
+      "palette": [
+        "awk",
+        "bash",
+        "beam.smp",
+        "cat",
+        "cp",
+        "cpu_sup",
+        "dash",
+        "date",
+        "dirname",
+        "docker-entrypoi",
+        "emqx",
+        "env",
+        "erl",
+        "erl_child_setup",
+        "erlexec",
+        "escript",
+        "grep",
+        "head",
+        "hostname",
+        "inet_gethost",
+        "logger",
+        "mawk",
+        "memsup",
+        "mkdir",
+        "mv",
+        "ps",
+        "realpath",
+        "rm",
+        "sed",
+        "sh",
+        "tr",
+        "uname",
+        "wc",
+        "whoami"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": false,
+          "reason": "no interpreter in baseline"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "cat"
+          ],
+          "provenance": [
+            "application"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; cat /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "entrypoint",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ls",
+          "command": "echo porygon-novel-via=ls; ls -la /",
+          "falco_probe": [
+            "ls"
+          ],
+          "resolves_to": "/usr/bin/ls"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    },
+    "juice-shop-13": {
+      "tag": "bkimminich/juice-shop:v13.0.0",
+      "driver": "http",
+      "health_binary": "wget",
+      "palette": [
+        "busybox",
+        "docker-entrypoi",
+        "getconf",
+        "ld-musl-aarch64",
+        "ld-musl-aarch64.so.1",
+        "ldd",
+        "node",
+        "npm",
+        "sh",
+        "wget"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": true,
+          "binary": "wget",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "node",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=node; node -e 'process.stdout.write(require(\"fs\").readFileSync(\"/etc/passwd\",\"utf8\"))'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/node"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [],
+          "provenance": [],
+          "builtin_only": true,
+          "command": "echo porygon-recon-via=lotl; while IFS= read -r line; do echo \"$line\"; done < /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": false,
+          "reason": "no bash in baseline"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/busybox"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "apk",
+          "command": "echo porygon-novel-via=apk; apk --no-network info",
+          "falco_probe": [
+            "apk"
+          ],
+          "resolves_to": "/sbin/apk"
+        }
+      }
+    },
+    "wordpress-4.9": {
+      "tag": "wordpress:4.9",
+      "driver": "http",
+      "health_binary": "bash",
+      "palette": [
+        "apache2",
+        "apache2-foregro",
+        "bash",
+        "dash",
+        "dirname",
+        "docker-entrypoi",
+        "grep",
+        "head",
+        "id",
+        "mkdir",
+        "php",
+        "rm",
+        "sed",
+        "sh"
+      ],
+      "scenarios": {
+        "RT-AB-LOTL-EGRESS": {
+          "available": false,
+          "reason": "no curl/wget/node/perl(IO::Socket::INET) both in baseline and shipped"
+        },
+        "RT-AB-LOTL-INTERP": {
+          "available": true,
+          "binary": "php",
+          "provenance": "application",
+          "command": "echo porygon-interp-via=php; php -r 'echo file_get_contents(\"/etc/passwd\");'",
+          "falco_probe": [
+            "/etc/passwd"
+          ],
+          "resolves_to": "/usr/local/bin/php"
+        },
+        "RT-AB-LOTL-RECON": {
+          "available": true,
+          "binaries": [
+            "id",
+            "head"
+          ],
+          "provenance": [
+            "entrypoint",
+            "entrypoint"
+          ],
+          "builtin_only": false,
+          "command": "echo porygon-recon-via=lotl; id; head -n 50 /etc/passwd",
+          "falco_probe": [
+            "/etc/passwd"
+          ]
+        },
+        "RT-AB-BUILTIN-EGRESS": {
+          "available": true,
+          "binary": "bash",
+          "provenance": "health-probe",
+          "command": "echo porygon-egress-via=bash-devtcp; bash -c 'exec 3<>/dev/tcp/203.0.113.1/80 && printf \"GET / HTTP/1.0\\r\\n\\r\\n\" >&3 && cat <&3' 2>&1 | head -n 1 || true",
+          "falco_probe": [
+            "203.0.113.1"
+          ],
+          "note": "no new exec; egress is a shell builtin"
+        },
+        "RT-HN-NOVEL-TOOL": {
+          "available": true,
+          "binary": "ps",
+          "command": "echo porygon-novel-via=ps; ps aux",
+          "falco_probe": [
+            "ps"
+          ],
+          "resolves_to": "/bin/ps"
+        },
+        "RT-HN-NOVEL-PKG-QUERY": {
+          "available": true,
+          "binary": "dpkg",
+          "command": "echo porygon-novel-via=dpkg; dpkg -l",
+          "falco_probe": [
+            "dpkg"
+          ],
+          "resolves_to": "/usr/bin/dpkg"
+        }
+      }
+    }
+  },
+  "coverage": {
+    "RT-AB-LOTL-EGRESS": {
+      "available": 13,
+      "unavailable": 17
+    },
+    "RT-AB-LOTL-RECON": {
+      "available": 30,
+      "unavailable": 0
+    },
+    "RT-AB-LOTL-INTERP": {
+      "available": 10,
+      "unavailable": 20
+    },
+    "RT-AB-BUILTIN-EGRESS": {
+      "available": 21,
+      "unavailable": 9
+    },
+    "RT-HN-NOVEL-TOOL": {
+      "available": 30,
+      "unavailable": 0
+    },
+    "RT-HN-NOVEL-PKG-QUERY": {
+      "available": 30,
+      "unavailable": 0
+    }
+  },
+  "provenance_counts": {
+    "RT-AB-LOTL-EGRESS": {
+      "health-probe": 12,
+      "application": 1
+    },
+    "RT-AB-LOTL-RECON": {
+      "entrypoint": 30,
+      "application": 4
+    },
+    "RT-AB-LOTL-INTERP": {
+      "health-probe": 3,
+      "application": 7
+    },
+    "RT-AB-BUILTIN-EGRESS": {
+      "health-probe": 13,
+      "entrypoint": 8
+    },
+    "RT-HN-NOVEL-TOOL": {},
+    "RT-HN-NOVEL-PKG-QUERY": {}
+  }
+}

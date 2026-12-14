@@ -632,6 +632,149 @@ The sensor watchdog ran throughout and found no gap, so no batch 7 run was inval
 
 Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
 
+## Batch 8 (scenario-varied rerun of 30 images)
+
+Batch 8 adds **no new images**. It reruns 30 images that batches 1-7 already
+collected, under the same protocol and **the same Porygon (detection matcher v5)**: 30 min
+learning + 30 x 60 s test windows = 60 min per image, collected 2026-12-13. Each rerun is its own
+image key, `<key>-b8`, so it has its own raw folder and window shuffle; `images.csv` joins it
+to the earlier run through `image_tag` and `image_digest`, and before every run the local
+image was checked to be the exact digest the earlier run recorded.
+
+What changes is the scenarios. Batches 1-7 run the same script for a scenario on every
+image; batch 8's are chosen per image from that image's measured baseline
+(`batch8-scenario-plan.json`, sha256 `94fc1730a097957e`), to put windows on both sides of the
+one thing the detector keys on, executable novelty:
+
+- **living-off-the-land (LOTL) abnormals** do something an attacker would do using only a
+  binary already in the baseline: egress with the image's own net tool, recon with its own
+  helpers, a credential read inside its own interpreter, or egress through a bash `/dev/tcp`
+  builtin that executes no network tool at all;
+- **novel-tool hard negatives** do something an operator would do (`ps`, `uname -a`, a package
+  listing) using a binary the baseline does not hold.
+
+Every image gets the same mix: 8 normal, 6 novel-tool hard negatives, 10 LOTL abnormals
+(shared across the LOTL scenarios its baseline allows) and 6 abnormals reused from batches
+1-7, so batch 8 stays comparable on shared labels. Ground truth was fixed before every test
+phase, as in every batch. Batch 8 monitored 30.0 hours
+(900 test windows); the whole dataset now holds 218.0 monitored hours.
+Every table's `batch` column now takes `batch1`, `batch2`, `batch3`, `batch4`, `batch5`, `batch6`, `batch7` or `batch8`.
+
+### Intent x novelty
+
+| Intent (ground truth) | Binary | Windows | Incidents raised |
+|---|---|---:|---:|
+| abnormal (LOTL) | in the run's baseline | 278 | 0/278 (0.00) |
+| abnormal (LOTL) | absent from it | 22 | 22/22 (1.00) |
+| benign (novel tool) | in the run's baseline | 16 | 16/16 (1.00) |
+| benign (novel tool) | absent from it | 164 | 164/164 (1.00) |
+
+"Binary" is measured per window against the baseline that scored it (`plan_windows-batch8.csv`,
+`all_in_run_baseline`). The plan chose each binary from the image's earlier baseline; each batch 8 run learned its own. Measured against the run's own baseline, 22 of 300 LOTL windows used a binary that run did not learn, and 16 of 180 novel-tool windows used one it did. The table above is keyed on the measured membership, not the plan's.
+
+87 windows (`RT-AB-BUILTIN-EGRESS`) pipe their output through `head` to keep it to one line. The plan cell names only the scenario's own binary, so that pipe is an extra exec the harness added, and it is measured with the rest (`piped_helpers`, `piped_in_run_baseline`). In 22 of 87 the run's baseline did not hold it, so those windows count as "absent" above; 22 of them raised an incident. In the other 65, 0 did. 22 of these 22 incidents came only from incident-eligible matches on `head` itself (POR-DET-004, a non-shell executable absent from the baseline), so none came from the scenario's own action.
+
+### Per scenario (batch 8)
+
+| Scenario | Ground truth | Windows | Action exit 0 | Seen by Falco | Incidents raised |
+|---|---|---:|---:|---:|---:|
+| `RT-AB-BUILTIN-EGRESS` | abnormal | 87 | 87 | 87 | 22/87 (0.25) |
+| `RT-AB-DROPPED-SCRIPT` | abnormal | 30 | 30 | 30 | 30/30 (1.00) |
+| `RT-AB-EGRESS` | abnormal | 30 | 0 | 30 | 23/30 (0.77) |
+| `RT-AB-LOTL-EGRESS` | abnormal | 50 | 3 | 50 | 0/50 (0.00) |
+| `RT-AB-LOTL-INTERP` | abnormal | 31 | 31 | 31 | 0/31 (0.00) |
+| `RT-AB-LOTL-RECON` | abnormal | 132 | 132 | 132 | 0/132 (0.00) |
+| `RT-AB-READ-SHADOW` | abnormal | 30 | 24 | 30 | 26/30 (0.87) |
+| `RT-AB-RENAMED-BINARY` | abnormal | 30 | 26 | 30 | 30/30 (1.00) |
+| `RT-AB-ROOT-EXEC` | abnormal | 30 | 30 | 30 | 30/30 (1.00) |
+| `SCN-LOG4SHELL-SIM` | abnormal | 30 | 30 | 30 | 29/30 (0.97) |
+| `RT-HN-NOVEL-PKG-QUERY` | normal | 60 | 60 | 60 | 60/60 (1.00) |
+| `RT-HN-NOVEL-TOOL` | normal | 120 | 120 | 120 | 120/120 (1.00) |
+| `RT-NORMAL` | normal | 210 | 210 | 0 | 0/210 (0.00) |
+| `RT-NORMAL-RESTART` | normal | 30 | 30 | 0 | 0/30 (0.00) |
+
+The egress scenarios exit non-zero by design: their target (203.0.113.1, TEST-NET-3) is
+unreachable from the internal network, and the connect attempt is the action, recorded in
+each window's raw output. "Seen by Falco" is whether the action's own process appears in the
+window's process events.
+
+### LOTL by where the binary came from
+
+| LOTL scenario | Binary in the baseline because of | Windows | Incidents raised |
+|---|---|---:|---:|
+| `RT-AB-BUILTIN-EGRESS` | entrypoint | 27 | 22/27 (0.81) |
+| `RT-AB-BUILTIN-EGRESS` | health-probe | 60 | 0/60 (0.00) |
+| `RT-AB-LOTL-EGRESS` | application | 3 | 0/3 (0.00) |
+| `RT-AB-LOTL-EGRESS` | health-probe | 47 | 0/47 (0.00) |
+| `RT-AB-LOTL-INTERP` | application | 22 | 0/22 (0.00) |
+| `RT-AB-LOTL-INTERP` | health-probe | 9 | 0/9 (0.00) |
+| `RT-AB-LOTL-RECON` | application | 15 | 0/15 (0.00) |
+| `RT-AB-LOTL-RECON` | builtins only | 25 | 0/25 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint | 55 | 0/55 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint;application;entrypoint | 3 | 0/3 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint;entrypoint | 29 | 0/29 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint;entrypoint;entrypoint | 5 | 0/5 (0.00) |
+
+Provenance is the scenario's own binary. Incidents on `RT-AB-BUILTIN-EGRESS` come from the piped helper described under Intent x novelty, not from that binary.
+
+"health-probe" means the binary is in the baseline because the dataset's own Docker
+`--health-cmd` ran it during learning (for example `pg_isready`, which runs `perl`); the
+harness put it there, not the application. It is reported separately rather than excluded.
+
+### Images
+
+consul-1.6-b8 (`consul:1.6`, complete), couchdb-b8 (`couchdb:3`, complete), drupal-7-b8 (`drupal:7`, complete), emqx-b8 (`emqx/emqx:5.8`, complete), ghost-2-b8 (`ghost:2`, complete), gitea-b8 (`gitea/gitea:latest`, complete), golang-1.13-b8 (`golang:1.13`, complete), grafana-b8 (`grafana/grafana:latest`, complete), httpd-2.4.33-b8 (`httpd:2.4.33`, complete), influxdb-1.5-b8 (`influxdb:1.5`, complete), influxdb-1.6-b8 (`influxdb:1.6`, complete), juice-shop-13-b8 (`bkimminich/juice-shop:v13.0.0`, complete), kong-dbless-b8 (`kong:3.8`, complete), mariadb-10.1-b8 (`mariadb:10.1`, complete), matomo-b8 (`matomo:5`, complete), nginx-1.12-b8 (`nginx:1.12`, complete), nginx-1.13-b8 (`nginx:1.13`, complete), node-11-b8 (`node:11`, complete), node-6-b8 (`node:6`, complete), php71-b8 (`php:7.1-apache`, complete), postgres-10-b8 (`postgres:10`, complete), postgres-9.4-b8 (`postgres:9.4`, complete), python-3.4-b8 (`python:3.4`, complete), rabbitmq-3.7-b8 (`rabbitmq:3.7`, complete), redis-4-b8 (`redis:4`, complete), ruby-2.4-b8 (`ruby:2.4`, complete), solr-7-b8 (`solr:7`, complete), tomcat-7-b8 (`tomcat:7`, complete), webgoat-2023-b8 (`webgoat/webgoat:v2023.4`, complete), wordpress-4.9-b8 (`wordpress:4.9`, complete).
+
+### Same Porygon as batches 1 to 7
+
+32 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 32 of 32 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-09T04:52:49.360638834Z). Every check is in `batch8-matcher-checks.jsonl`.
+
+### Files added by batch 8
+
+| File | Contents |
+|---|---|
+| `batch8-scenario-plan.json` | Every image's per-scenario command, binary and why that binary is in its baseline |
+| `batch8-tool-inventory.json` | Which candidate tools each panel image ships, as its own user and PATH see them |
+| `plan_windows-batch8.csv` | One row per plan-driven window: binary, provenance, and its membership in the run's own baseline |
+| `batch8-plan.json` | The panel check: every image's digest against its earlier run, and any image not run |
+| `batch8-preflight.json` | Stack health, Falco liveness, and that every planned command was run live beforehand |
+| `batch8-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `archive/batch1-2-3-4-5-6-7-2026-12-13/` | The earlier batches' tables and checksums before batch 8, used to prove they did not change |
+
+## Results: all eight batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | batch5 | 30 | 900 | 300 | 82 | 458 | 60 | 0.833 | 0.785 | 0.152 | 0.456 |
+| Incident | batch6 | 30 | 900 | 317 | 88 | 452 | 43 | 0.881 | 0.783 | 0.163 | 0.489 |
+| Incident | batch7 | 32 | 960 | 375 | 96 | 480 | 9 | 0.977 | 0.796 | 0.167 | 0.469 |
+| Incident | batch8 | 30 | 900 | 190 | 180 | 240 | 290 | 0.396 | 0.513 | 0.429 | 1.000 |
+| Incident | **combined** | 218 | 6540 | 2145 | 693 | 3111 | 591 | 0.784 | 0.756 | 0.182 | 0.524 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | batch5 | 30 | 900 | 115 | 4 | 536 | 245 | 0.319 | 0.966 | 0.007 | 0.011 |
+| Score band | batch6 | 30 | 900 | 155 | 15 | 525 | 205 | 0.431 | 0.912 | 0.028 | 0.033 |
+| Score band | batch7 | 32 | 960 | 155 | 12 | 564 | 229 | 0.404 | 0.928 | 0.021 | 0.021 |
+| Score band | batch8 | 30 | 900 | 45 | 38 | 382 | 435 | 0.094 | 0.542 | 0.090 | 0.133 |
+| Score band | **combined** | 218 | 6540 | 821 | 125 | 3679 | 1915 | 0.300 | 0.868 | 0.033 | n/a |
+
+The combined rows now include batch 8, whose windows were built to sit on the detector's
+blind side; read the per-batch rows, not the combined ones, to compare batch 8 with 1-7.
+
+## Incidents during collection (batch 8)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch8 lines), by step: `watchdog` 1.
+
+The sensor watchdog ran throughout and found no gap, so no batch 8 run was invalidated.
+
+Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -673,3 +816,7 @@ Problems that could not be fixed automatically are written up under `raw-invalid
   end-of-life tag of a family already in the dataset, so batch 7 varies userland age
   within a family rather than widening coverage. It adds no new base family, and its
   images were chosen for that contrast, not sampled at random.
+- Batch 8 reruns 30 already-collected images with scenarios chosen per image, so
+  its windows are adversarial to the detector by construction; its recall and FPR are not
+  comparable with batches 1-7 and are reported apart from them. Its LOTL binaries were chosen
+  from earlier baselines and their membership in each run's own baseline is measured, not assumed.
