@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scenarios import baseline_binaries, piped_helpers  # noqa: E402
 from rt_common import RAW_ROOT, RUNTIME_ROOT, docker, read_json, sha256_file, utc_now, write_json  # noqa: E402
 
 ELEVATED = {"elevated", "high", "extreme"}
@@ -47,6 +48,12 @@ EVENT_FIELDS_CAPPED = (EVENT_FIELDS[:EVENT_FIELDS.index("command_line") + 1]
                        + ["command_line_truncated"]
                        + EVENT_FIELDS[EVENT_FIELDS.index("command_line") + 1:])
 FIRST_CAPPED_BATCH = 7
+# Batch 8's per-image scenarios: one row per plan-driven window, joined to windows.csv on
+# (image_key, window_index). windows.csv keeps its columns for every batch, so this is a
+# table of its own, written only for runs that came from a scenario plan.
+PLAN_WINDOW_FIELDS = ["image_key", "reuses", "image_digest", "window_index", "scenario_id", "ground_truth",
+                      "binaries", "provenance", "resolves_to", "builtin_only", "in_run_baseline",
+                      "piped_helpers", "piped_in_run_baseline", "all_in_run_baseline", "command", "falco_probe", "scenario_plan_sha256", "batch"]
 RULE_MATCH_FIELDS = ["image_key", "image_digest", "window_index", "scenario_id", "ground_truth", "rule_id",
                      "rule_name", "incident_eligible", "occurred_at", "source_type", "summary", "batch"]
 
@@ -105,6 +112,36 @@ def monitored_minutes(images_rows: list[dict[str, Any]], window_rows: list[dict[
 def batch_of(status: dict[str, Any]) -> str:
     """A raw folder written before batch 2 has no batch field and belongs to batch 1."""
     return status.get("batch") or "batch1"
+
+
+def plan_window_row(st: dict[str, Any], idx: int, baseline: dict[str, Any]) -> dict[str, Any] | None:
+    w = st["windows"][str(idx)]
+    cell = w.get("plan")
+    if not cell:
+        return None
+    binaries = cell.get("binaries") or ([cell["binary"]] if cell.get("binary") else [])
+    provenance = cell.get("provenance")
+    recorded = "in_run_baseline" in cell  # absent on a run scheduled before membership was recorded
+    membership = cell.get("in_run_baseline") or {}
+    # Binaries the command also runs through a pipe (e.g. head in RT-AB-BUILTIN-EGRESS) were
+    # not in the plan cell, so the run did not record them; they are measured here against the
+    # same baseline.json the run scored with. in_run_baseline stays exactly as recorded.
+    helpers = piped_helpers(cell.get("command", ""), binaries)
+    names, _ = baseline_binaries(baseline)
+    piped = {h: h in names for h in helpers}
+    return {"image_key": st["image_key"], "reuses": (st.get("scenario_plan") or {}).get("reuses"),
+            "image_digest": st.get("image_digest"), "window_index": idx, "scenario_id": w["scenario_id"],
+            "ground_truth": w["ground_truth"], "binaries": ";".join(binaries),
+            "provenance": ";".join(provenance) if isinstance(provenance, list) else (provenance or ""),
+            "resolves_to": cell.get("resolves_to") or "", "builtin_only": cell.get("builtin_only", ""),
+            "in_run_baseline": json.dumps(membership, sort_keys=True) if recorded else "",
+            "piped_helpers": ";".join(helpers),
+            "piped_in_run_baseline": json.dumps(piped, sort_keys=True) if helpers else "",
+            # A RECON that uses no binary at all (shell builtins only) runs nothing the baseline
+            # lacks, so it counts as in the baseline (builtin_only says which windows those are).
+            "all_in_run_baseline": all({**membership, **piped}.values()) if recorded else "",
+            "command": cell.get("command", ""), "falco_probe": ";".join(cell.get("falco_probe") or []),
+            "scenario_plan_sha256": (st.get("scenario_plan") or {}).get("sha256"), "batch": batch_of(st)}
 
 
 def outcome(truth: str, verdict: str | None) -> str:
@@ -174,6 +211,7 @@ def main() -> int:
     out = Path(args.out)
     windows: list[dict[str, Any]] = []
     matches: list[dict[str, Any]] = []
+    plan_windows: list[dict[str, Any]] = []
     images: list[dict[str, Any]] = []
     # Which images Falco reports through a multicall binary, counted from the stored events.
     multicall: dict[str, Counter] = defaultdict(Counter)
@@ -228,6 +266,8 @@ def main() -> int:
                 row, mrows, events = window_row(st, idx, base / "windows")
                 windows.append(row)
                 matches.extend(mrows)
+                if (plan_row := plan_window_row(st, idx, baseline)) is not None:
+                    plan_windows.append(plan_row)
                 for e in events:
                     count_multicall(multicall[st["image_key"]], e, multicall_names)
                     events_for(batch_of(st)).writerow(capped_event(
@@ -252,6 +292,15 @@ def main() -> int:
     for batch, rows in matches_by_batch.items():
         with (out / f"rule_matches-{batch}.csv").open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, RULE_MATCH_FIELDS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+
+    plan_by_batch: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in plan_windows:
+        plan_by_batch[r["batch"]].append(r)
+    for batch, rows in plan_by_batch.items():
+        with (out / f"plan_windows-{batch}.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, PLAN_WINDOW_FIELDS)
             writer.writeheader()
             writer.writerows(rows)
 
