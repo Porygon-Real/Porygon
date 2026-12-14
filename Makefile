@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: init config build up down reset logs ps test verify verify-static verify-unit verify-live-safe verify-scanner-live verify-experiment-live verify-response-live experiment-smoke experiment-replay experiment-pilot experiment-validate experiment-confirmatory study review-package review-status review-apply dataset-day dataset-build dataset-validate dataset-prefetch runtime-cleanup runtime-prefetch runtime-venv runtime-up runtime-image runtime-all runtime-build runtime-batch2 runtime-batch4 runtime-batch5 runtime-batch6 runtime-batch7 runtime-snapshot runtime-check-recipe runtime-verify-batch1 runtime-verify-batches
+.PHONY: init config build up down reset logs ps test verify verify-static verify-unit verify-live-safe verify-scanner-live verify-experiment-live verify-response-live experiment-smoke experiment-replay experiment-pilot experiment-validate experiment-confirmatory study review-package review-status review-apply dataset-day dataset-build dataset-validate dataset-prefetch runtime-cleanup runtime-prefetch runtime-venv runtime-up runtime-image runtime-all runtime-build runtime-batch2 runtime-batch4 runtime-batch5 runtime-batch6 runtime-batch7 runtime-batch8 runtime-snapshot runtime-check-recipe runtime-verify-batch1 runtime-verify-batches
 
 init:
 	@test -f .env || (cp .env.example .env && \
@@ -189,6 +189,13 @@ runtime-batch7: runtime-venv
 	mkdir -p datasets/runtime/logs
 	nohup caffeinate -i -s scripts/runtime/run_batch7.sh > datasets/runtime/logs/batch7-run.log 2>&1 &
 	@echo "batch 7 started; follow datasets/runtime/logs/batch7-run.log"
+
+# Batch 8 reruns 30 collected images with per-image scenarios; it needs
+# datasets/runtime/batch8-scenario-plan.json (scripts/runtime/plan_scenarios_batch8.py).
+runtime-batch8: runtime-venv
+	mkdir -p datasets/runtime/logs
+	nohup caffeinate -i -s scripts/runtime/run_batch8.sh > datasets/runtime/logs/batch8-run.log 2>&1 &
+	@echo "batch 8 started; follow datasets/runtime/logs/batch8-run.log"
 
 # Snapshot batches 1-3 before a new batch (run_batch4.sh does this itself).
 runtime-snapshot:

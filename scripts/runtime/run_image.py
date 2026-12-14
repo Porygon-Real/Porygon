@@ -36,7 +36,8 @@ from recipes import GO_SOURCE, RECIPES  # noqa: E402
 from rt_common import (LABEL, PLATFORM, RAW_ROOT, RELAY_IMAGE, RUNTIME_ROOT, api_with_retry, docker, iso, log_event,  # noqa: E402
                        now, process_events, read_json, remove_container, remove_network, utc_now, write_json, db_json,
                        check_digest)
-from scenarios import FALCO_PROBES, build_schedule, describe_commands, run_action  # noqa: E402
+from scenarios import (FALCO_PROBES, describe_commands, record_run_baseline_membership, run_action,  # noqa: E402
+                       schedule_for)
 
 LEARN_MINUTES = 30
 EXTEND_MINUTES = 10
@@ -407,9 +408,13 @@ class Run:
                 time.sleep(20)
                 self.set(image_digest=self.resolve_digest(record["container"]["id"]))
                 self.learning()
-                schedule = build_schedule(seed)
+                schedule, plan_record = schedule_for(self.recipe, seed, RUNTIME_ROOT)
+                if plan_record is not None:
+                    record_run_baseline_membership(schedule, read_json(self.dir / "baseline.json", {}) or {})
                 with self.lock:
                     st["schedule_recorded_at"] = utc_now()
+                    if plan_record is not None:
+                        st["scenario_plan"] = plan_record
                     st["windows"] = {str(w["window_index"]): w | {"ground_truth_recorded_at": st["schedule_recorded_at"],
                                                                  "commands": describe_commands(w, self.recipe)}
                                      for w in schedule[: self.n_windows]}
@@ -446,7 +451,8 @@ def seen_by_falco(window: dict[str, Any], events: list[dict[str, Any]], recipe: 
         probes = [Path(recipe["admin"][0]).name]
         fields = ("process_name", "executable", "command_line")
     else:
-        probes = FALCO_PROBES.get(sid, [])
+        # A batch 8 plan-driven window carries its own probe (it names the image's chosen tool).
+        probes = (window.get("plan") or {}).get("falco_probe") or FALCO_PROBES.get(sid, [])
         fields = ("command_line", "parent_command_line")
     for event in events:
         if event.get("container_name") not in (None, container):

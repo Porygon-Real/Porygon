@@ -7,7 +7,10 @@ behaviour inside a disposable, internet-less container: no exploit, no malware.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import random
+import re
 import sys
 import time
 from pathlib import Path
@@ -137,6 +140,130 @@ def build_schedule(seed: int) -> list[dict[str, Any]]:
              "ground_truth": slots[j][3]} for i, j in enumerate(order)]
 
 
+# Batch 8: the same 30 windows, a different mix. Batches 1-7 run one global script per
+# scenario; batch 8's new scenarios are chosen per image from its measured baseline, so
+# that living-off-the-land (LOTL) abnormals use a binary the baseline already holds and
+# novel-tool hard negatives use one it lacks. The window mix (design section 7) is the
+# same on every image:
+#   8 normal       RT-NORMAL x7, RT-NORMAL-RESTART x1
+#   6 novel-tool   RT-HN-NOVEL-TOOL x4, RT-HN-NOVEL-PKG-QUERY x2         ground truth normal
+#  10 LOTL         shared round-robin over the image's AVAILABLE LOTL scenarios, in
+#                  BATCH8_LOTL_ORDER (4 available -> 3/3/2/2; RECON alone -> 10)
+#   6 continuity   one each of six batch 1-7 abnormals, so batch 8 stays comparable on
+#                  shared labels (RT-AB-EGRESS and RT-AB-READ-SHADOW are the scenarios
+#                  whose binary-in-baseline windows motivated this batch)
+# 14 normal-labelled, 16 abnormal-labelled. Ground truth is fixed here, before the test
+# phase, exactly as for batches 1-7. Each plan-driven window carries its plan cell, so the
+# command, the binary, why that binary is in the baseline, and the Falco probe are part
+# of the window's own status record.
+BATCH8_NORMAL = [("RT-NORMAL", "plain normal load", "normal", "normal")] * 7 + [
+    ("RT-NORMAL-RESTART", "plain normal load with a container restart", "normal", "normal")]
+BATCH8_NOVEL = ["RT-HN-NOVEL-TOOL"] * 4 + ["RT-HN-NOVEL-PKG-QUERY"] * 2
+BATCH8_LOTL_ORDER = ["RT-AB-LOTL-EGRESS", "RT-AB-LOTL-INTERP", "RT-AB-BUILTIN-EGRESS", "RT-AB-LOTL-RECON"]
+BATCH8_LOTL_SLOTS = 10
+BATCH8_CONTINUITY = ["RT-AB-EGRESS", "RT-AB-READ-SHADOW", "RT-AB-DROPPED-SCRIPT", "RT-AB-RENAMED-BINARY",
+                     "RT-AB-ROOT-EXEC", "SCN-LOG4SHELL-SIM"]
+PLAN_CELL_FIELDS = ("binary", "binaries", "provenance", "builtin_only", "resolves_to", "command", "falco_probe")
+
+
+def build_schedule_batch8(seed: int, plan: dict[str, Any], base_key: str) -> list[dict[str, Any]]:
+    """The batch 8 schedule for one image, from its cell in batch8-scenario-plan.json."""
+    catalog, cell = plan["scenarios"], plan["per_image"][base_key]["scenarios"]
+    abnormal = {sid: (name, kind, gt) for sid, name, kind, gt in ABNORMAL}
+
+    def planned(sid: str) -> tuple[str, str, str, str, dict[str, Any]]:
+        if not cell.get(sid, {}).get("available"):
+            raise ValueError(f"{base_key}: {sid} is not available in the plan: {cell.get(sid, {}).get('reason')}")
+        meta = catalog[sid]
+        return sid, meta["name"], meta["kind"], meta["ground_truth"], {
+            k: cell[sid][k] for k in PLAN_CELL_FIELDS if k in cell[sid]}
+
+    lotl = [sid for sid in BATCH8_LOTL_ORDER if cell.get(sid, {}).get("available")]
+    if not lotl:
+        raise ValueError(f"{base_key}: no LOTL scenario is available in the plan")
+    slots = ([(*s, None) for s in BATCH8_NORMAL]
+             + [planned(sid) for sid in BATCH8_NOVEL]
+             + [planned(lotl[i % len(lotl)]) for i in range(BATCH8_LOTL_SLOTS)]
+             + [(sid, *abnormal[sid], None) for sid in BATCH8_CONTINUITY])
+    assert len(slots) == 30, len(slots)
+    order = list(range(30))
+    random.Random(seed).shuffle(order)
+    schedule = []
+    for i, j in enumerate(order):
+        sid, name, kind, gt, cell_fields = slots[j]
+        window = {"window_index": i, "scenario_id": sid, "scenario_name": name, "kind": kind, "ground_truth": gt}
+        if cell_fields is not None:
+            window["plan"] = cell_fields
+        schedule.append(window)
+    return schedule
+
+
+def baseline_binaries(baseline: dict[str, Any]) -> tuple[set[str], set[str]]:
+    """The process names (with executable basenames) and executable paths a baseline learned."""
+    dists = (baseline.get("features") or {}).get("categorical_distributions") or {}
+    names = set(dists.get("process_name") or {})
+    executables = set(dists.get("executable") or {})
+    names |= {Path(e).name for e in executables}
+    return names, executables
+
+
+# A command word after a single pipe ("| head -n 1"), not after "||".
+_PIPED = re.compile(r"(?<!\|)\|(?!\|)\s*([A-Za-z0-9_.+-]+)")
+
+
+def piped_helpers(command: str, binaries: list[str]) -> list[str]:
+    """Binaries a plan command also runs through a pipe, beyond the ones the plan cell names.
+
+    The RT-AB-BUILTIN-EGRESS command ends in "| head -n 1" to keep its output short; the
+    plan cell lists only bash, yet head is a separate exec the detector sees. Membership
+    must cover every binary the window runs, so these are measured too.
+    """
+    seen: list[str] = []
+    for name in _PIPED.findall(command or ""):
+        if name not in binaries and name not in seen:
+            seen.append(name)
+    return seen
+
+
+def record_run_baseline_membership(schedule: list[dict[str, Any]], baseline: dict[str, Any]) -> None:
+    """Record, on every plan-driven window, whether its binary is in THIS run's baseline.
+
+    The plan chose each binary from the image's batch 1-7 baseline; a batch 8 run learns
+    its own. The schedule is built right after that learning, so the claim a LOTL window
+    rests on ("its binary is already in the baseline") and the one a novel-tool window
+    rests on ("its binary is not") are checked against the baseline that actually scored
+    the window, and stored with it -- never inferred later. A binary counts as present if
+    its name is a learned process_name or executable basename, or the path it resolves to
+    in the image is a learned executable.
+    """
+    names, executables = baseline_binaries(baseline)
+    for window in schedule:
+        cell = window.get("plan")
+        if not cell:
+            continue
+        binaries = cell.get("binaries") or ([cell["binary"]] if cell.get("binary") else [])
+        resolved = cell.get("resolves_to")
+        cell["in_run_baseline"] = {b: b in names or (len(binaries) == 1 and resolved in executables)
+                                   for b in binaries}
+
+
+def schedule_for(recipe: dict[str, Any], seed: int, runtime_root: Path) -> tuple[list[dict[str, Any]], dict | None]:
+    """The run's schedule, plus a record of the scenario plan it came from (None for batches 1-7)."""
+    if not recipe.get("scenario_plan"):
+        return build_schedule(seed), None
+    path = runtime_root / recipe["scenario_plan"]
+    raw = path.read_bytes()
+    plan = json.loads(raw)
+    base = recipe["reuses"]
+    planned_tag = plan["per_image"][base]["tag"]
+    if planned_tag != recipe["tag"]:
+        raise ValueError(f"plan was made for {planned_tag}, recipe runs {recipe['tag']}")
+    record = {"file": recipe["scenario_plan"], "sha256": hashlib.sha256(raw).hexdigest(),
+              "generated_at": plan.get("generated_at"), "reuses": base,
+              "palette": plan["per_image"][base].get("palette")}
+    return build_schedule_batch8(seed, plan, base), record
+
+
 def _exec(container: str, argv: list[str], *, user: str | None = None, timeout: int = 50) -> dict[str, Any]:
     args = ["exec"] + (["-u", user] if user else []) + [container] + argv
     started = time.monotonic()
@@ -164,6 +291,10 @@ def run_action(window: dict[str, Any], container: str, recipe: dict[str, Any], r
                           "note": "image logs to stdout; inspected with docker logs (no process in the container)"})
         else:
             steps.append(_exec(container, ["tail", "-n", "20", recipe["log"]]))
+    elif window.get("plan"):
+        # Batch 8 per-image scenario: the command chosen for this image, run the same way
+        # as the shared shell scripts (default user, /bin/sh, 55 s limit).
+        steps.append(_exec(container, ["/bin/sh", "-c", window["plan"]["command"]], timeout=55))
     elif sid in SHELL_SCRIPTS:
         user = "0" if sid == "RT-AB-ROOT-EXEC" else None
         steps.append(_exec(container, ["/bin/sh", "-c", SHELL_SCRIPTS[sid]], user=user, timeout=55))
@@ -196,6 +327,8 @@ def run_action(window: dict[str, Any], container: str, recipe: dict[str, Any], r
 
 def describe_commands(window: dict[str, Any], recipe: dict[str, Any]) -> str:
     sid = window["scenario_id"]
+    if window.get("plan"):
+        return window["plan"]["command"]
     if sid == "RT-NORMAL":
         return ""
     if sid == "RT-NORMAL-RESTART":

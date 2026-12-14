@@ -1121,3 +1121,34 @@ BATCH7_ORDER = [
 BATCH7_RESERVES = ["postgres-9.3", "node-9", "mariadb-10.0", "ruby-2.2", "influxdb-1.4"]
 BATCH7_COREUTILS: list[str] = []
 BATCH7_NEW_BASES: list[str] = []
+
+# Batch 8 adds no images: it reruns 30 already-collected ones with per-image scenarios
+# chosen from each image's measured baseline (plan_scenarios_batch8.py writes the plan,
+# check_scenarios_batch8.py checked every planned command live). A rerun cannot reuse
+# the image's key -- raw/<key>/ already holds that image's batch 1-7 run, run_batch skips
+# a key whose status is complete, and the window shuffle is seeded from the key -- so
+# each rerun is its own derived key, "<key>-b8", with the base recipe unchanged plus two
+# fields: "reuses" (the base key, whose plan cell the schedule reads) and
+# "scenario_plan" (the plan file). The rerun joins its earlier run through image_tag and
+# image_digest. Queue order spreads the health families and the heavy JVM/PHP images so
+# that no wave of four clusters on one of them.
+BATCH8_SUFFIX = "-b8"
+BATCH8_PLAN_FILE = "batch8-scenario-plan.json"
+BATCH8_PANEL = [
+    "nginx-1.12", "postgres-9.4", "node-11", "solr-7",
+    "gitea", "influxdb-1.5", "ruby-2.4", "mariadb-10.1",
+    "tomcat-7", "consul-1.6", "python-3.4", "nginx-1.13",
+    "grafana", "postgres-10", "php71", "rabbitmq-3.7",
+    "webgoat-2023", "ghost-2", "influxdb-1.6", "couchdb",
+    "drupal-7", "redis-4", "golang-1.13", "kong-dbless",
+    "matomo", "node-6", "httpd-2.4.33", "emqx",
+    "juice-shop-13", "wordpress-4.9",
+]
+BATCH8_ORDER = [key + BATCH8_SUFFIX for key in BATCH8_PANEL]
+for _key in BATCH8_PANEL:
+    RECIPES[_key + BATCH8_SUFFIX] = {**RECIPES[_key], "reuses": _key, "scenario_plan": BATCH8_PLAN_FILE}
+# A rerun shares its sidecar digest exactly as the base image does (wordpress-4.9 runs
+# mariadb:10.1 beside it), so the base conflicts carry over to the derived keys.
+CONFLICTS.update({key + BATCH8_SUFFIX: {other + BATCH8_SUFFIX for other in others}
+                  for key, others in list(CONFLICTS.items()) if key in BATCH8_PANEL})
+del _key
