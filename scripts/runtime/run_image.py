@@ -15,6 +15,12 @@ never redone or overwritten.
 --batch records which collection batch the run belongs to (default "batch1", so
 batch 1's records are unchanged). A batch other than batch1 labels its
 containers "porygon.runtime=<batch>-<run_id>" and stores "batch" in status.json.
+
+Batch 9 recipes add two fields, and nothing below changes for a recipe without them:
+"workload" (a per-application load profile, workload.py, recorded in
+raw/<key>/workload.json) and "egress_sink" (a reachable stand-in for the egress
+target on the run's network, egress_sink.py, its access log kept as
+raw/<key>/egress-sink.log).
 """
 from __future__ import annotations
 
@@ -63,6 +69,8 @@ class Run:
         self.status: dict[str, Any] = read_json(self.status_path, None) or {}
         self.name = f"porygon-rt-{key}"
         self.relay, self.net, self.sidecar = f"{self.name}-relay", f"{self.name}-net", f"{self.name}-db"
+        self.egress = f"{self.name}-egress"  # batch 9 egress sink (recipe "egress_sink")
+        self.sink: dict[str, Any] | None = None
         self.driver = None
         self.port: int | None = None
 
@@ -88,7 +96,8 @@ class Run:
         if not label:
             return {}
         out = {}
-        for name in (self.relay, self.name, self.sidecar):
+        names = (self.relay, self.name, self.sidecar) + ((self.egress,) if self.recipe.get("egress_sink") else ())
+        for name in names:
             try:
                 out[name] = remove_container(name, label)
             except RuntimeError as exc:
@@ -136,6 +145,12 @@ class Run:
                 raise ImageFailed(f"sidecar start failed: {res.stderr.strip()}")
             self._wait_healthy(self.sidecar, 240)
             record["sidecar"] = {"name": self.sidecar, "tag": sc["tag"], "args": args}
+        if r.get("egress_sink"):
+            from egress_sink import start_sink
+            try:
+                self.sink = start_sink(self.egress, self.net, label, self.dir)
+            except RuntimeError as exc:
+                raise ImageFailed(str(exc)) from exc
         args = ["run", "-d", "--name", self.name, "--label", label, "--platform", PLATFORM,
                 "--network", self.net, "--network-alias", self.name, "--memory", "1g", "--pids-limit", "512",
                 "--health-cmd", r["health"], "--health-interval", "10s", "--health-timeout", "5s",
@@ -176,6 +191,11 @@ class Run:
             if time.monotonic() > deadline:
                 raise ImageFailed(f"service did not answer through relay port {self.port}")
             time.sleep(3)
+        if self.sink is not None:
+            redirect = self.apply_egress_redirect()
+            record["egress_sink"] = {**self.sink, "redirects": [redirect]}
+            if not redirect["verified"]:
+                raise ImageFailed(f"egress redirect not applied: {redirect['stderr_tail'] or redirect['stdout_tail']}")
         inspect = json.loads(docker("inspect", self.name).stdout)[0]
         record |= {"relay": {"name": self.relay, "image": RELAY_IMAGE, "host_port": self.port},
                    "image_id": inspect["Image"], "started_at": utc_now(),
@@ -197,6 +217,10 @@ class Run:
                 log_event(f"start:{self.key}", str(exc2)[:1500], "second start failed", "image marked failed")
                 raise
 
+    def apply_egress_redirect(self) -> dict[str, Any]:
+        from egress_sink import apply_redirect
+        return apply_redirect(self.name, self.sink["ip"], f"{LABEL}={self.label_value(self.status.get('run_id'))}")
+
     def restart(self) -> dict[str, Any]:
         started = utc_now()
         res = docker("restart", "-t", "10", self.name, timeout=180)
@@ -209,6 +233,8 @@ class Run:
                 time.sleep(3)
                 step["relay_restarted"] = True
             step["healthy_at"] = utc_now()
+            if self.sink is not None:  # a restarted container has a new network namespace
+                step["egress_redirect"] = self.apply_egress_redirect()
         except ImageFailed as exc:
             step["error"] = str(exc)[:1000]
         return step
@@ -429,6 +455,13 @@ class Run:
                 self.driver.stop()
                 with self.lock:
                     st.setdefault("driver_runs", []).append(self.driver.summary())
+                if self.recipe.get("workload"):
+                    runs = read_json(self.dir / "workload.json", None) or {"runs": []}
+                    runs["runs"].append({"stopped_at": utc_now(), **self.driver.summary()})
+                    write_json(self.dir / "workload.json", runs)
+            if self.sink is not None:
+                from egress_sink import save_sink_log
+                st.setdefault("egress_sink_logs", []).append(save_sink_log(self.egress, self.dir))
             if st.get("training_start") and st.get("training_end") and st.get("image_digest"):
                 try:
                     events = process_events(st["image_digest"], datetime.fromisoformat(st["training_start"]),

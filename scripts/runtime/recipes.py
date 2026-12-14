@@ -1152,3 +1152,37 @@ for _key in BATCH8_PANEL:
 CONFLICTS.update({key + BATCH8_SUFFIX: {other + BATCH8_SUFFIX for other in others}
                   for key, others in list(CONFLICTS.items()) if key in BATCH8_PANEL})
 del _key
+
+# Batch 9 reruns the batch 8 panel under batch 8's protocol and scenario plan, with two
+# additions, each set only on these "<key>-b9" recipes (batches 1-8 are untouched):
+#   "workload"     the per-application load profile from workload.py, replacing the
+#                  single fixed operation of drivers.py for the whole run (learning
+#                  and test). It still runs on the host and reaches the service only
+#                  through the relay, at the same mean rate (about 2 operations/s).
+#   "egress_sink"  a reachable stand-in for the egress target 203.0.113.1:80 on the
+#                  run's internal network (egress_sink.py), so egress scenarios connect
+#                  and Falco's outbound-connection rule can record them. The scenario
+#                  commands are unchanged.
+# The bare language images (node, python, ruby, golang) contain no application; their
+# profiles drive the one-line server the recipe starts and say so in their description.
+BATCH9_SUFFIX = "-b9"
+BATCH9_PANEL = list(BATCH8_PANEL)
+BATCH9_WORKLOAD = {
+    "nginx-1.12": "static-site", "nginx-1.13": "static-site", "httpd-2.4.33": "static-site",
+    "tomcat-7": "tomcat", "php71": "php", "ghost-2": "ghost", "gitea": "gitea", "grafana": "grafana",
+    "drupal-7": "drupal", "matomo": "matomo", "wordpress-4.9": "wordpress", "juice-shop-13": "juice-shop",
+    "webgoat-2023": "webgoat", "solr-7": "solr", "kong-dbless": "kong", "couchdb": "couchdb",
+    "consul-1.6": "consul", "influxdb-1.5": "influxdb", "influxdb-1.6": "influxdb",
+    "postgres-9.4": "postgres-orders", "postgres-10": "postgres-orders", "mariadb-10.1": "mysql-orders",
+    "redis-4": "redis-cache", "rabbitmq-3.7": "amqp-orders", "emqx": "mqtt-sensors",
+    "python-3.4": "python-file-server",
+    "node-6": "tiny-api", "node-11": "tiny-api", "ruby-2.4": "tiny-api", "golang-1.13": "tiny-api",
+}
+assert set(BATCH9_WORKLOAD) == set(BATCH9_PANEL), set(BATCH9_WORKLOAD) ^ set(BATCH9_PANEL)
+BATCH9_ORDER = [key + BATCH9_SUFFIX for key in BATCH9_PANEL]
+for _key in BATCH9_PANEL:
+    RECIPES[_key + BATCH9_SUFFIX] = {**RECIPES[_key], "reuses": _key, "scenario_plan": BATCH8_PLAN_FILE,
+                                     "workload": BATCH9_WORKLOAD[_key], "egress_sink": True}
+CONFLICTS.update({key + BATCH9_SUFFIX: {other + BATCH9_SUFFIX for other in others}
+                  for key, others in list(CONFLICTS.items()) if key in BATCH9_PANEL})
+del _key

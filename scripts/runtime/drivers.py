@@ -278,12 +278,19 @@ DRIVERS = {"http": HttpDriver, "redis": RedisDriver, "memcached": MemcachedDrive
 
 
 def make_driver(recipe: dict[str, Any], port: int, seed: int) -> Driver:
+    if recipe.get("workload"):  # batch 9: a per-application workload profile (workload.py)
+        from workload import make_workload
+        return make_workload(recipe, port, seed)
     return DRIVERS[recipe["driver"]](port, recipe, seed)
 
 
 def ping(recipe: dict[str, Any], port: int) -> bool:
-    """One driver operation, used to confirm the service answers through the relay."""
-    driver = make_driver(recipe, port, seed=0)
+    """One driver operation, used to confirm the service answers through the relay.
+
+    Always the image's batch 1-8 driver, also for a batch 9 workload recipe: a ping is a
+    liveness check, not part of the recorded load.
+    """
+    driver = DRIVERS[recipe["driver"]](port, recipe, 0)
     try:
         driver.operation()
         return True
