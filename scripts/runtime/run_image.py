@@ -229,9 +229,16 @@ class Run:
         try:
             self._wait_healthy(self.name, self.recipe.get("start_period", 30) + 180)
             if not ping(self.recipe, self.port):
-                docker("restart", self.relay)  # the relay resolves the target once at start
-                time.sleep(3)
-                step["relay_restarted"] = True
+                # The relay resolves the target once at start. Reload it in place rather than restart it:
+                # `docker restart` gives the relay a new ephemeral host port, while the driver and the
+                # workload keep the old one (found in batch 11: wordpress-5.5's workload got
+                # "connection refused" for the rest of its run). A reload keeps the published port.
+                reload = docker("exec", self.relay, "nginx", "-s", "reload")
+                step["relay_reloaded"] = reload.returncode == 0
+                deadline = time.monotonic() + 90
+                while not ping(self.recipe, self.port) and time.monotonic() < deadline:
+                    time.sleep(3)
+                step["answered_after_restart"] = ping(self.recipe, self.port)
             step["healthy_at"] = utc_now()
             if self.sink is not None:  # a restarted container has a new network namespace
                 step["egress_redirect"] = self.apply_egress_redirect()

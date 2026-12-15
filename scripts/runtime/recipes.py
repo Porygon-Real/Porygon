@@ -1364,3 +1364,92 @@ del _key, _recipe
 BATCH10_COREUTILS: list[str] = []
 # Families no earlier batch contains.
 BATCH10_NEW_BASES = ["forgejo-9", "timescaledb-pg16", "percona-8.0"]
+
+
+# Batch 11: 30 more images no earlier batch monitored, collected like batch 10 (standard schedule,
+# per-application workload, dummy egress sink). Every image was downloaded new for this set and
+# none repeats an earlier tag, digest, or the same software version from the same repository
+# (checked against the versions earlier runs recorded in their environment dumps). Each recipe is
+# an earlier, already-proven recipe of the same family with only the tag (and, where the older
+# image lacks a tool, the health check) changed.
+_TCP_HTTP_HEALTH = ('bash -c \'exec 3<>/dev/tcp/127.0.0.1/80 && printf "GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n" >&3 '
+                    '&& head -n 1 <&3 | grep -qE " [234][0-9][0-9] "\'')
+
+
+def _from(base: str, tag: str, **override) -> dict:
+    """An earlier recipe of the same family, retagged; per-batch bookkeeping keys are dropped."""
+    recipe = {k: v for k, v in RECIPES[base].items() if k not in ("reuses", "scenario_plan", "fixes", "egress_sink")}
+    recipe.update(tag=tag, **override)
+    return recipe
+
+
+BATCH11_RECIPES = {
+    "nginx-1.16-b11": _from("nginx-1.22", "nginx:1.16", health=_TCP_HTTP_HEALTH),  # no curl in this image
+    "nginx-1.24": _from("nginx-1.22", "nginx:1.24"),
+    "httpd-2.4.39-b11": _from("httpd-2.4.54", "httpd:2.4.39"),
+    "httpd-2.4.53": _from("httpd-2.4.54", "httpd:2.4.53"),
+    "caddy-2.6": _from("caddy", "caddy:2.6", health="wget -q -O /dev/null http://127.0.0.1:80/", workload="static-site"),
+    "php80": _from("php81", "php:8.0-apache"),
+    "tomcat-10.0": _from("tomcat-10.1", "tomcat:10.0"),
+    "mariadb-11.0": _from("mariadb-10.6", "mariadb:11.0",  # 11.0 dropped the mysqladmin name
+                          admin=["mariadb-admin" if a == "mysqladmin" else a for a in RECIPES["mariadb-10.6"]["admin"]]),
+    "mysql-8.1": _from("percona-8.0", "mysql:8.1"),
+    "postgres-18": _from("postgres-12", "postgres:18"),
+    "pgvector-pg17": _from("pgvector-pg18", "pgvector/pgvector:pg17"),
+    "timescaledb-pg15": _from("timescaledb-pg16", "timescale/timescaledb:latest-pg15"),
+    "redis-6.0": _from("redis-7.0", "redis:6.0"),
+    "dragonfly-1.25": _from("dragonfly", "docker.dragonflydb.io/dragonflydb/dragonfly:v1.25.0", workload="redis-cache"),
+    "mosquitto-2.0.15": _from("mosquitto", "eclipse-mosquitto:2.0.15", workload="mqtt-sensors"),
+    "emqx-5.0": _from("emqx-b9", "emqx/emqx:5.0.26"),
+    "emqx-5.5": _from("emqx-b9", "emqx/emqx:5.5.1"),
+    "mongo-5.0": _from("mongo-8", "mongo:5.0"),
+    "couchdb-3.1": _from("couchdb-3.3", "couchdb:3.1"),
+    "solr-9.3": _from("solr-8", "solr:9.3"),
+    "kong-3.2": _from("kong-3.4", "kong:3.2"),
+    "consul-1.13": _from("consul-1.15", "hashicorp/consul:1.13"),
+    "gitea-1.18": _from("gitea-1.21", "gitea/gitea:1.18"),
+    "forgejo-7": _from("forgejo-9", "codeberg.org/forgejo/forgejo:7"),
+    "grafana-8.5": _from("grafana-10.4", "grafana/grafana:8.5.27",
+                         admin=["grafana-cli", "plugins", "ls"]),  # 8.x has no `grafana` binary yet
+    "grafana-11.1": _from("grafana-10.4", "grafana/grafana:11.1.0"),
+    "wordpress-5.5": _from("wordpress-6.4", "wordpress:5.5"),
+    "drupal-9": _from("drupal-10", "drupal:9"),
+    # reserves, like-for-like
+    "nginx-1.17": _from("nginx-1.22", "nginx:1.17", health=_TCP_HTTP_HEALTH),
+    "httpd-2.4.41": _from("httpd-2.4.54", "httpd:2.4.41"),
+    "mariadb-10.7": _from("mariadb-10.6", "mariadb:10.7"),
+    "mysql-8.2": _from("percona-8.0", "mysql:8.2"),
+    "pgvector-pg15": _from("pgvector-pg18", "pgvector/pgvector:pg15"),
+    "emqx-5.1": _from("emqx-b9", "emqx/emqx:5.1.6"),
+    "grafana-9.5": _from("grafana-10.4", "grafana/grafana:9.5.21"),
+    "wordpress-5.8": _from("wordpress-6.4", "wordpress:5.8"),
+    "gitea-1.19": _from("gitea-1.21", "gitea/gitea:1.19"),
+    "consul-1.14": _from("consul-1.15", "hashicorp/consul:1.14"),
+    "kong-3.3": _from("kong-3.4", "kong:3.3"),
+    "solr-9.4": _from("solr-8", "solr:9.4"),
+    # rabbitmq-diagnostics ping passes once the Erlang node is up, before the AMQP listener; these older
+    # releases boot slowly enough after a restart that the driver's ping then failed, so their health check
+    # waits for the listeners to accept connections.
+    "rabbitmq-3.10": _from("rabbitmq-3.12", "rabbitmq:3.10", health="rabbitmq-diagnostics -q check_port_connectivity"),
+    "rabbitmq-3.9-b11": _from("rabbitmq-3.12", "rabbitmq:3.9", health="rabbitmq-diagnostics -q check_port_connectivity"),
+}
+# nginx-1.16 and httpd-2.4.39 were batch 6 reserves that never ran; their old recipes have no
+# workload, so batch 11 uses new -b11 keys, as it does for rabbitmq-3.9 (a batch 10 reserve whose health
+# check changes here). mariadb-10.5, another unused batch 10 reserve, runs under its existing key and recipe.
+BATCH11_ORDER = [
+    "nginx-1.16-b11", "postgres-18", "grafana-8.5", "redis-6.0", "tomcat-10.0", "mariadb-11.0",
+    "forgejo-7", "mosquitto-2.0.15", "php80", "couchdb-3.1", "emqx-5.0", "dragonfly-1.25",
+    "httpd-2.4.39-b11", "timescaledb-pg15", "kong-3.2", "rabbitmq-3.9-b11", "drupal-9", "mongo-5.0",
+    "consul-1.13", "caddy-2.6", "solr-9.3", "mysql-8.1", "gitea-1.18", "emqx-5.5",
+    "nginx-1.24", "pgvector-pg17", "mariadb-10.5", "grafana-11.1", "wordpress-5.5", "httpd-2.4.53",
+]
+BATCH11_RESERVES = ["nginx-1.17", "httpd-2.4.41", "mariadb-10.7", "mysql-8.2", "pgvector-pg15", "emqx-5.1",
+                    "grafana-9.5", "wordpress-5.8", "gitea-1.19", "consul-1.14", "kong-3.3", "solr-9.4",
+                    "rabbitmq-3.10"]
+assert not set(BATCH11_RECIPES) & set(RECIPES), set(BATCH11_RECIPES) & set(RECIPES)
+assert set(BATCH11_ORDER) | set(BATCH11_RESERVES) == set(BATCH11_RECIPES) | {"mariadb-10.5"}
+assert len(BATCH11_ORDER) == 30 and len(set(BATCH11_ORDER)) == 30
+for _key, _recipe in BATCH11_RECIPES.items():
+    RECIPES[_key] = {**_recipe, "egress_sink": True}
+del _key, _recipe
+BATCH11_COREUTILS: list[str] = []
