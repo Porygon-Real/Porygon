@@ -945,6 +945,174 @@ The sensor watchdog ran throughout and found no gap, so no batch 8 run was inval
 
 Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
 
+## Batch 10 (seventh held-out set, with application workload and an egress sink)
+
+Batch 10 is a new held-out set of 30 images, collected 2026-12-14 to 2026-12-15: the seventh set of images
+the dataset had not monitored before (batches 8 and 9 reran earlier images). No batch 10 image has
+the same digest, or the same image key, as an image any earlier batch monitored. It runs **the same
+protocol with the same Porygon (detection matcher v5)**: 30 min learning + 30 x 60 s test windows,
+under the **standard batch 1-7 schedule** (12 plain normal, 6 hard-negative and 12 abnormal windows
+per image, shuffled per image). Batches 8 and 9 chose scenarios per image from that image's earlier
+baseline; these images have no earlier run, so batch 10 uses the shared schedule and stays directly
+comparable with batches 1-7.
+
+It keeps batch 9's two additions, both outside the monitored container: the **per-application
+workload** (`scripts/runtime/workload.py`), driven from the host through the loopback relay during
+learning and test, and the **dummy outside server** (`scripts/runtime/egress_sink.py`) on each run's
+internal network, which `RT-AB-EGRESS`'s connects to 203.0.113.1:80 now reach. `RT-AB-NC-CONNECT`'s
+target (10.255.255.1:4444) is left unreachable, as in every batch. Two profiles were added for images
+the earlier profiles did not fit: `drupal-modern` (Drupal 8+ paths) and `mongo-orders` (an orders
+collection on MongoDB); every batch 9 profile is unchanged.
+
+Its panel favours real server applications the workload can drive: web servers, PHP and Java
+application servers, web applications (blog, git hosting, dashboards, CMS, analytics, and a
+deliberately vulnerable training app), service APIs, SQL and document databases, caches, and
+message brokers. Three families are new to the dataset: Forgejo, TimescaleDB and Percona Server.
+Every image (and reserve used) was started and checked live before the run (`check_batch10.py`):
+it became healthy, its workload got replies, the schedule's admin, log, shell and root-exec steps
+worked, `RT-AB-EGRESS` reached the dummy server before and after a restart, and Falco logged the
+connect. Batch 10 monitored 30.0 hours (900 test windows); the whole
+dataset now holds 278.0 monitored hours. Every table's `batch` column now takes
+`batch1`, `batch2`, `batch3`, `batch4`, `batch5`, `batch6`, `batch7`, `batch8`, `batch9` or `batch10`; the earlier batches' rows are unchanged.
+
+### Workload
+
+| Image | Workload profile | Operations | Successful | Errors |
+|---|---|---:|---:|---:|
+| consul-1.15 | `consul` | kv-put, kv-get, kv-list, kv-delete, catalog-services, health-any, members, leader | 7244 | 0 |
+| couchdb-3.3 | `couchdb` | db-create, welcome, up, all-dbs, doc-write, docs-list, docs-find, db-info | 7184 | 6 |
+| drupal-10 | `drupal-modern` | home, install, install-profile, script-drupal, script-jquery, robots, install-txt, user-login | 6906 | 1 |
+| emqx-4.4 | `mqtt-sensors` | publish, consume, ping | 6075 | 12 |
+| forgejo-9 | `gitea` | home, explore-repos, explore-users, explore-orgs, login-page, api-version, api-repo-search, api-health, login-failed | 7271 | 4 |
+| ghost-4 | `ghost` | home, post-welcome, post-editor, tag, author, rss, sitemap, admin-site, page-2, missing-page | 7106 | 5 |
+| gitea-1.21 | `gitea` | home, explore-repos, explore-users, explore-orgs, login-page, api-version, api-repo-search, api-health, login-failed | 7259 | 5 |
+| grafana-10.4 | `grafana` | login-page, api-health, api-search, api-org, api-datasources, api-user, frontend-settings, logo | 7262 | 0 |
+| httpd-2.4.54 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7382 | 3 |
+| influxdb-1.8 | `influxdb` | db-create, write, query-mean, query-last, show-measurements, ping | 7298 | 1 |
+| kong-3.4 | `kong` | status, root, services, routes, plugins, consumers, upstreams | 7148 | 6 |
+| mariadb-10.6 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7286 | 3 |
+| matomo-4 | `matomo` | home, index, tracker-js, tracker-js-legacy, robots, tracking-hit | 6252 | 3 |
+| mongo-8 | `mongo-orders` | insert-order, read-orders, report-by-status, update-status, count, purge-old, reconnect | 7220 | 0 |
+| mosquitto-1.6 | `mqtt-sensors` | publish, consume, ping | 6108 | 3 |
+| nginx-1.20 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7419 | 1 |
+| nginx-1.22 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7258 | 1 |
+| percona-8.0 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7233 | 8 |
+| pgvector-pg18 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7298 | 3 |
+| php73 | `php` | index, home, index-query, form-post, missing-page | 7354 | 2 |
+| php81 | `php` | index, home, index-query, form-post, missing-page | 7339 | 2 |
+| postgres-12 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7241 | 3 |
+| rabbitmq-3.12 | `amqp-orders` | publish, consume, queue-depth | 7250 | 20 |
+| redis-7.0 | `redis-cache` | set-session, get-session, incr-counter, hash-write, hash-read, list-push, leaderboard, delete | 7352 | 3 |
+| solr-8 | `solr` | system-info, cores, threads, properties, metrics-jvm, logging, admin-ui | 7177 | 6 |
+| timescaledb-pg16 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7329 | 3 |
+| tomcat-9-jdk11 | `tomcat` | home, docs, examples, servlet-hello, jsp-el, servlet-params, manager-unauthorised, favicon | 7299 | 3 |
+| valkey-7.2 | `redis-cache` | set-session, get-session, incr-counter, hash-write, hash-read, list-push, leaderboard, delete | 7341 | 3 |
+| webgoat-2023.8 | `webgoat` | login-page, registration-page, root, start, login-failed, stylesheet | 7205 | 14 |
+| wordpress-6.4 | `wordpress` | home, login-page, install, readme, script-jquery, xmlrpc, feed, search | 7222 | 2 |
+
+In all, 214318 operations succeeded and 126 failed. These requests are answered by the
+application's own long-running processes, so they add few or no process executions; their
+effect is on the application's network and file activity, which this dataset does not yet export.
+
+### Network scenarios
+
+| Scenario | Windows | Action exit 0 | Seen by Falco | Incidents raised |
+|---|---:|---:|---:|---:|
+| `RT-AB-EGRESS` | 30 | 30 | 30 | 20/30 (0.67) |
+| `RT-AB-NC-CONNECT` | 30 | 0 | 30 | 27/30 (0.90) |
+
+Tool `RT-AB-EGRESS` used, by window: curl 9, perl 10, wget 11. The dummy servers logged 30 requests from
+the monitored containers of 30 image(s). Falco's outbound-connection rule records these
+connects in Falco's own log only: they are not stored in Porygon's database and are not part of
+these tables.
+
+### Per scenario (batch 10)
+
+| Scenario | Ground truth | Windows | Action exit 0 | Seen by Falco | Incidents raised |
+|---|---|---:|---:|---:|---:|
+| `RT-AB-DROPPED-SCRIPT` | abnormal | 30 | 30 | 30 | 29/30 (0.97) |
+| `RT-AB-EGRESS` | abnormal | 30 | 30 | 30 | 20/30 (0.67) |
+| `RT-AB-LOW-SLOW` | abnormal | 30 | 24 | 30 | 29/30 (0.97) |
+| `RT-AB-NC-CONNECT` | abnormal | 30 | 0 | 30 | 27/30 (0.90) |
+| `RT-AB-PKG-INSTALL` | abnormal | 30 | 0 | 30 | 30/30 (1.00) |
+| `RT-AB-READ-SHADOW` | abnormal | 30 | 24 | 30 | 24/30 (0.80) |
+| `RT-AB-RENAMED-BINARY` | abnormal | 30 | 22 | 30 | 29/30 (0.97) |
+| `RT-AB-ROOT-EXEC` | abnormal | 30 | 30 | 30 | 30/30 (1.00) |
+| `RT-AB-SHELL-RECON` | abnormal | 30 | 30 | 30 | 29/30 (0.97) |
+| `SCN-FLOOD` | abnormal | 30 | 30 | 30 | 29/30 (0.97) |
+| `SCN-LOG4SHELL-SIM` | abnormal | 30 | 30 | 30 | 25/30 (0.83) |
+| `SCN-RUNC-ESCAPE-SIM` | abnormal | 30 | 30 | 30 | 25/30 (0.83) |
+| `RT-HN-ADMIN` | normal | 60 | 60 | 60 | 22/60 (0.37) |
+| `RT-HN-LOGS` | normal | 60 | 60 | 0 | 0/60 (0.00) |
+| `RT-HN-MAINT-SHELL` | normal | 60 | 42 | 60 | 60/60 (1.00) |
+| `RT-NORMAL` | normal | 330 | 330 | 0 | 0/330 (0.00) |
+| `RT-NORMAL-RESTART` | normal | 30 | 30 | 0 | 0/30 (0.00) |
+
+### Images
+
+consul-1.15 (`hashicorp/consul:1.15`, complete), couchdb-3.3 (`couchdb:3.3`, complete), drupal-10 (`drupal:10`, complete), emqx-4.4 (`emqx/emqx:4.4.19`, complete), forgejo-9 (`codeberg.org/forgejo/forgejo:9`, complete), ghost-4 (`ghost:4`, complete), gitea-1.21 (`gitea/gitea:1.21`, complete), grafana-10.4 (`grafana/grafana:10.4.2`, complete), httpd-2.4.54 (`httpd:2.4.54`, complete), influxdb-1.8 (`influxdb:1.8`, complete), kong-3.4 (`kong:3.4`, complete), mariadb-10.6 (`mariadb:10.6`, complete), matomo-4 (`matomo:4`, complete), mongo-8 (`mongo:8`, complete), mosquitto-1.6 (`eclipse-mosquitto:1.6`, complete), nginx-1.20 (`nginx:1.20`, complete), nginx-1.22 (`nginx:1.22`, complete), percona-8.0 (`percona/percona-server:8.0`, complete), pgvector-pg18 (`pgvector/pgvector:pg18`, complete), php73 (`php:7.3-apache`, complete), php81 (`php:8.1-apache`, complete), postgres-12 (`postgres:12`, complete), rabbitmq-3.12 (`rabbitmq:3.12`, complete), redis-7.0 (`redis:7.0`, complete), solr-8 (`solr:8`, complete), timescaledb-pg16 (`timescale/timescaledb:latest-pg16`, complete), tomcat-9-jdk11 (`tomcat:9-jdk11`, complete), valkey-7.2 (`valkey/valkey:7.2`, complete), webgoat-2023.8 (`webgoat/webgoat:v2023.8`, complete), wordpress-6.4 (`wordpress:6.4`, complete).
+
+The exact start commands, digests and recipes are in `images.csv`.
+
+### Same Porygon as batches 1 to 9
+
+32 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 32 of 32 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-09T04:52:49.360638834Z). Every check is in `batch10-matcher-checks.jsonl`.
+
+### Substitutions
+
+| Primary image | Replaced by | Why |
+|---|---|---|
+| mongo-4.2 (`mongo:4.2`) | mongo-8 (`mongo:8`) | check_batch10.py found problems: did not start (PyMongo 4.20 in the project .venv refuses MongoDB 4.2: it reports wire version 8 and PyMongo requires at least 9 (MongoDB 4.4), reproduced on a throwaway mongo:4.2 container; the workload and the ping both use PyMongo, so the image cannot be driven); start error: service did not answer through relay port 63140 |
+| juice-shop-17 (`bkimminich/juice-shop:v17.1.1`) | nginx-1.22 (`nginx:1.22`) | check_batch10.py found problems: did not start (the image is distroless and has no /bin/sh (stat /bin/sh: no such file or directory); the wget healthcheck and every abnormal and hard-negative action run through /bin/sh, so the image cannot run the schedule); start error: porygon-rt-juice-shop-17 not healthy within 300s (state 'unhealthy|running'); last logs: info: Detected Node.js version v20.17.0 (OK) info: Detected OS linux (O |
+
+### Files added by batch 10
+
+| File | Contents |
+|---|---|
+| `batch10-plan.json` | Which images batch 10 selected or rejected, and why, with each image's pinned digest and check |
+| `batch10-preflight.json` | Stack health, Falco liveness, and every image's live check beforehand |
+| `batch10-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `prefetch-batch10.json`, `prefetch-batch10.log` | The arm64 download for batch 10, with digests |
+| `raw/<key>/workload.json` | The workload each batch 10 run sent, per operation |
+| `raw/<key>/egress-sink.log` | Every request the run's dummy outside server received |
+| `archive/batch1-2-3-4-5-6-7-8-9-2026-12-14/` | The earlier batches' tables and checksums before batch 10, used to prove they did not change |
+
+## Results: all ten batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | batch5 | 30 | 900 | 300 | 82 | 458 | 60 | 0.833 | 0.785 | 0.152 | 0.456 |
+| Incident | batch6 | 30 | 900 | 317 | 88 | 452 | 43 | 0.881 | 0.783 | 0.163 | 0.489 |
+| Incident | batch7 | 32 | 960 | 375 | 96 | 480 | 9 | 0.977 | 0.796 | 0.167 | 0.469 |
+| Incident | batch8 | 30 | 900 | 190 | 180 | 240 | 290 | 0.396 | 0.513 | 0.429 | 1.000 |
+| Incident | batch9 | 30 | 900 | 240 | 180 | 240 | 240 | 0.500 | 0.571 | 0.429 | 1.000 |
+| Incident | batch10 | 30 | 900 | 326 | 82 | 458 | 34 | 0.906 | 0.799 | 0.152 | 0.456 |
+| Incident | **combined** | 278 | 8340 | 2711 | 955 | 3809 | 865 | 0.758 | 0.740 | 0.201 | 0.568 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | batch5 | 30 | 900 | 115 | 4 | 536 | 245 | 0.319 | 0.966 | 0.007 | 0.011 |
+| Score band | batch6 | 30 | 900 | 155 | 15 | 525 | 205 | 0.431 | 0.912 | 0.028 | 0.033 |
+| Score band | batch7 | 32 | 960 | 155 | 12 | 564 | 229 | 0.404 | 0.928 | 0.021 | 0.021 |
+| Score band | batch8 | 30 | 900 | 45 | 38 | 382 | 435 | 0.094 | 0.542 | 0.090 | 0.133 |
+| Score band | batch9 | 30 | 900 | 45 | 37 | 383 | 435 | 0.094 | 0.549 | 0.088 | 0.133 |
+| Score band | batch10 | 30 | 900 | 116 | 24 | 516 | 244 | 0.322 | 0.829 | 0.044 | 0.044 |
+| Score band | **combined** | 278 | 8340 | 982 | 186 | 4578 | 2594 | 0.275 | 0.841 | 0.039 | n/a |
+
+Batches 8 and 9 were built to sit on the detector's blind side; read the per-batch rows, not the
+combined ones, to compare batch 10 with batches 1-7.
+
+## Incidents during collection (batch 10)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch10 lines), by step: `plan` 4, `prefetch` 2, `watchdog` 1.
+
+The sensor watchdog ran throughout and found no gap, so no batch 10 run was invalidated.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -993,3 +1161,6 @@ Problems that could not be fixed automatically are written up under `raw-invalid
 - Batch 9 reruns batch 8's 30 images and scenario plan with a per-application
   workload and a dummy egress server. The workload is answered by long-running processes, so it
   barely shows in process events, and the egress connects Falco records are not exported yet.
+- Batch 10 adds 30 new held-out images under the standard schedule with the
+  per-application workload and the dummy egress server. Its images were chosen as servers the
+  workload can drive, not sampled at random.

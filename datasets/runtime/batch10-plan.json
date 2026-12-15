@@ -1,0 +1,522 @@
+{
+  "generated_at": "2026-12-15T04:24:04+00:00",
+  "batch": "batch10",
+  "target_images": 30,
+  "schedule": "standard batch 1-7 schedule (scenarios.build_schedule); no scenario plan",
+  "additions": [
+    "workload (workload.py)",
+    "egress_sink (egress_sink.py)"
+  ],
+  "selected": [
+    "nginx-1.20",
+    "postgres-12",
+    "grafana-10.4",
+    "redis-7.0",
+    "tomcat-9-jdk11",
+    "mariadb-10.6",
+    "forgejo-9",
+    "mosquitto-1.6",
+    "php81",
+    "couchdb-3.3",
+    "webgoat-2023.8",
+    "valkey-7.2",
+    "ghost-4",
+    "timescaledb-pg16",
+    "kong-3.4",
+    "rabbitmq-3.12",
+    "drupal-10",
+    "consul-1.15",
+    "httpd-2.4.54",
+    "solr-8",
+    "percona-8.0",
+    "gitea-1.21",
+    "emqx-4.4",
+    "php73",
+    "influxdb-1.8",
+    "pgvector-pg18",
+    "matomo-4",
+    "wordpress-6.4",
+    "mongo-8",
+    "nginx-1.22"
+  ],
+  "rejected": {
+    "mongo-4.2": "check_batch10.py found problems: did not start (PyMongo 4.20 in the project .venv refuses MongoDB 4.2: it reports wire version 8 and PyMongo requires at least 9 (MongoDB 4.4), reproduced on a throwaway mongo:4.2 container; the workload and the ping both use PyMongo, so the image cannot be driven); start error: service did not answer through relay port 63140",
+    "juice-shop-17": "check_batch10.py found problems: did not start (the image is distroless and has no /bin/sh (stat /bin/sh: no such file or directory); the wget healthcheck and every abnormal and hard-negative action run through /bin/sh, so the image cannot run the schedule); start error: porygon-rt-juice-shop-17 not healthy within 300s (state 'unhealthy|running'); last logs: info: Detected Node.js version v20.17.0 (OK) info: Detected OS linux (O"
+  },
+  "substitutions": [
+    {
+      "replaced_image_key": "mongo-4.2",
+      "replaced_tag": "mongo:4.2",
+      "reason": "check_batch10.py found problems: did not start (PyMongo 4.20 in the project .venv refuses MongoDB 4.2: it reports wire version 8 and PyMongo requires at least 9 (MongoDB 4.4), reproduced on a throwaway mongo:4.2 container; the workload and the ping both use PyMongo, so the image cannot be driven); start error: service did not answer through relay port 63140",
+      "replacement_image_key": "mongo-8",
+      "replacement_tag": "mongo:8",
+      "decided_at": "2026-12-14T19:45:28+00:00",
+      "batch": "batch10"
+    },
+    {
+      "replaced_image_key": "juice-shop-17",
+      "replaced_tag": "bkimminich/juice-shop:v17.1.1",
+      "reason": "check_batch10.py found problems: did not start (the image is distroless and has no /bin/sh (stat /bin/sh: no such file or directory); the wget healthcheck and every abnormal and hard-negative action run through /bin/sh, so the image cannot run the schedule); start error: porygon-rt-juice-shop-17 not healthy within 300s (state 'unhealthy|running'); last logs: info: Detected Node.js version v20.17.0 (OK) info: Detected OS linux (O",
+      "replacement_image_key": "nginx-1.22",
+      "replacement_tag": "nginx:1.22",
+      "decided_at": "2026-12-14T19:45:28+00:00",
+      "batch": "batch10"
+    }
+  ],
+  "reserves_unused": [
+    "tomcat-10.1",
+    "mariadb-10.5",
+    "rabbitmq-3.9",
+    "postgres-17.10"
+  ],
+  "images": {
+    "nginx-1.20": {
+      "tag": "nginx:1.20",
+      "prefetch_digest": "nginx@sha256:38f8c1d9613f3f42e7969c3b1dd5c3277e635d4576713e6453c6193e66270a6d",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "nginx@sha256:38f8c1d9613f3f42e7969c3b1dd5c3277e635d4576713e6453c6193e66270a6d"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:18:04+00:00",
+        "ok": true,
+        "image_id": "sha256:6d335d16ca83d6251c2d53332f0191cfbf8f5f9388ffba85487d6a0afea97268"
+      }
+    },
+    "postgres-12": {
+      "tag": "postgres:12",
+      "prefetch_digest": "postgres@sha256:2f2a8c2a7d10862e7fba2602e304523554f9df8244c632dafe2628ccb398fb5c",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "postgres@sha256:2f2a8c2a7d10862e7fba2602e304523554f9df8244c632dafe2628ccb398fb5c"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:19:15+00:00",
+        "ok": true,
+        "image_id": "sha256:12f2b0a907b7b3797c1eb5fcd5f39bc8734817b69bb24fec7abad20aa7a88076"
+      }
+    },
+    "grafana-10.4": {
+      "tag": "grafana/grafana:10.4.2",
+      "prefetch_digest": "grafana/grafana@sha256:7d5faae481a4c6f436c99e98af11534f7fd5e8d3e35213552dd1dd02bc393d2e",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "grafana/grafana@sha256:7d5faae481a4c6f436c99e98af11534f7fd5e8d3e35213552dd1dd02bc393d2e"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:22:49+00:00",
+        "ok": true,
+        "image_id": "sha256:46becd7c39d0d018028287aa36463a747e4b1149abddeb494e66454849f67376"
+      }
+    },
+    "redis-7.0": {
+      "tag": "redis:7.0",
+      "prefetch_digest": "redis@sha256:352c1fdadc91926edda08f45aeb3f27f37194c2f14101229c0523a11195c96e3",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "redis@sha256:352c1fdadc91926edda08f45aeb3f27f37194c2f14101229c0523a11195c96e3"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:20:25+00:00",
+        "ok": true,
+        "image_id": "sha256:2c96e8092504e99e7601bcb6f4954b4cfed77d5125c88061a49c252fb33cf6f7"
+      }
+    },
+    "tomcat-9-jdk11": {
+      "tag": "tomcat:9-jdk11",
+      "prefetch_digest": "tomcat@sha256:176e8d85bcb716e891070e67808d31071fe14b995b29530d64c1b6aae0302c2f",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "tomcat@sha256:176e8d85bcb716e891070e67808d31071fe14b995b29530d64c1b6aae0302c2f"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:21:37+00:00",
+        "ok": true,
+        "image_id": "sha256:624e7e495ae915445771d8dc684117721fefc75078b39e880090f05014486546"
+      }
+    },
+    "mariadb-10.6": {
+      "tag": "mariadb:10.6",
+      "prefetch_digest": "mariadb@sha256:75079c0fb96894284d00d035bc4bef94234814f6f6c28b79877bc69d3285d760",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "mariadb@sha256:75079c0fb96894284d00d035bc4bef94234814f6f6c28b79877bc69d3285d760"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:22:47+00:00",
+        "ok": true,
+        "image_id": "sha256:5b5166cb2ececbb2ec73959f4f8c844e7a6d5daa150e528c0ca6792f52461f3f"
+      }
+    },
+    "forgejo-9": {
+      "tag": "codeberg.org/forgejo/forgejo:9",
+      "prefetch_digest": "codeberg.org/forgejo/forgejo@sha256:3c34f11fe8b9983096eef3f8f25c2d2c21c4ae7504960cb203f0b075d1d8ed73",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "codeberg.org/forgejo/forgejo@sha256:3c34f11fe8b9983096eef3f8f25c2d2c21c4ae7504960cb203f0b075d1d8ed73"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:24:05+00:00",
+        "ok": true,
+        "image_id": "sha256:d9ec491404eb3b72d6cbfa97c2006e638d090364967fb4da8cef9c8da7aefbde"
+      }
+    },
+    "mosquitto-1.6": {
+      "tag": "eclipse-mosquitto:1.6",
+      "prefetch_digest": "eclipse-mosquitto@sha256:c9007ecf0e35a14035ef2ad8209aa589bfbd2c67d77b94daf97e98fd2e5ec571",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "eclipse-mosquitto@sha256:c9007ecf0e35a14035ef2ad8209aa589bfbd2c67d77b94daf97e98fd2e5ec571"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:25:16+00:00",
+        "ok": true,
+        "image_id": "sha256:9bc6c8a979e91817ffaf838f9f96d5ac1183d4fd2e0fc4d8d2c45438d4f9087c"
+      }
+    },
+    "php81": {
+      "tag": "php:8.1-apache",
+      "prefetch_digest": "php@sha256:72f0c0134922985022d55a39b0390d35dc7a10e961aa6c44fa35b4c3102f4268",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "php@sha256:72f0c0134922985022d55a39b0390d35dc7a10e961aa6c44fa35b4c3102f4268"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:26:29+00:00",
+        "ok": true,
+        "image_id": "sha256:03f90a627ea2c1174286871dd4874cd7424c3781464419e4b453ebc1c1273f49"
+      }
+    },
+    "couchdb-3.3": {
+      "tag": "couchdb:3.3",
+      "prefetch_digest": "couchdb@sha256:307a3f5276f64c0db28f226b7b5c180b8f2c851afa681cfb4fbb1b1fe7fd5587",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "couchdb@sha256:307a3f5276f64c0db28f226b7b5c180b8f2c851afa681cfb4fbb1b1fe7fd5587"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:27:41+00:00",
+        "ok": true,
+        "image_id": "sha256:6efff69c8f8e024fcbf404d877ac943df90d7f30e4524aeeec94aa4a3050f160"
+      }
+    },
+    "webgoat-2023.8": {
+      "tag": "webgoat/webgoat:v2023.8",
+      "prefetch_digest": "webgoat/webgoat@sha256:01672eb9aeba60d042ae1131d6de683b98fa64e9da60fa5d3daad2642a6795dd",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "webgoat/webgoat@sha256:01672eb9aeba60d042ae1131d6de683b98fa64e9da60fa5d3daad2642a6795dd"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:29:14+00:00",
+        "ok": true,
+        "image_id": "sha256:cea483e51e8f5be202cfce88505c1e3239932de5d6f31ff26122d6c3db313992"
+      }
+    },
+    "valkey-7.2": {
+      "tag": "valkey/valkey:7.2",
+      "prefetch_digest": "valkey/valkey@sha256:b410d4e4938e7a9ed4d977df6bf1e86c5398d88982ea6ca62e0dc6a184b0063f",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "valkey/valkey@sha256:b410d4e4938e7a9ed4d977df6bf1e86c5398d88982ea6ca62e0dc6a184b0063f"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:30:25+00:00",
+        "ok": true,
+        "image_id": "sha256:b05a7f5f4f5e72f2f1da7925185406d349f3e001124e6b9f65e074750a0023d2"
+      }
+    },
+    "ghost-4": {
+      "tag": "ghost:4",
+      "prefetch_digest": "ghost@sha256:4e9317a75ca594cf738666d96a3e4a9433fffc8e08a0a398d8085a1be49e023f",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "ghost@sha256:4e9317a75ca594cf738666d96a3e4a9433fffc8e08a0a398d8085a1be49e023f"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:31:55+00:00",
+        "ok": true,
+        "image_id": "sha256:db3665faab29afa6bbdece37879545a8afb6050a3bbcf24cf3d3b804fe3a9c7f"
+      }
+    },
+    "timescaledb-pg16": {
+      "tag": "timescale/timescaledb:latest-pg16",
+      "prefetch_digest": "timescale/timescaledb@sha256:753531ae62fe50d3c9c0820b495521fac46652da6b6f21de634ab081114a8f7b",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "timescale/timescaledb@sha256:753531ae62fe50d3c9c0820b495521fac46652da6b6f21de634ab081114a8f7b"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:33:22+00:00",
+        "ok": true,
+        "image_id": "sha256:e54e5b21f9f2cef02014a2621d52239c99fa7bd5066cb2eda5c12299bfe9035c"
+      }
+    },
+    "kong-3.4": {
+      "tag": "kong:3.4",
+      "prefetch_digest": "kong@sha256:b4910181e95454bf63a89ae08ec70813c4abc5770d87d6d4a3731cab96a997fa",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "kong@sha256:b4910181e95454bf63a89ae08ec70813c4abc5770d87d6d4a3731cab96a997fa"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:23:06+00:00",
+        "ok": true,
+        "image_id": "sha256:d082643ffb837610c578fcf59fe42d4c65a6b30713def19407149163a3ee7c58"
+      }
+    },
+    "rabbitmq-3.12": {
+      "tag": "rabbitmq:3.12",
+      "prefetch_digest": "rabbitmq@sha256:4dc5d5a5076f7c458b7f3468e2282f329a8911cc3c31c4ed4aefcedb27917da2",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "rabbitmq@sha256:4dc5d5a5076f7c458b7f3468e2282f329a8911cc3c31c4ed4aefcedb27917da2"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:24:33+00:00",
+        "ok": true,
+        "image_id": "sha256:c094a6486f83c47019e122c865dfdd8f735c6ee5c7a8b0c74e38b324ee4ea178"
+      }
+    },
+    "drupal-10": {
+      "tag": "drupal:10",
+      "prefetch_digest": "drupal@sha256:bb8c7099e30d36d35ea4a3944f32c46b0cd9f59c01d0fb77bf7d1db718fff963",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "drupal@sha256:bb8c7099e30d36d35ea4a3944f32c46b0cd9f59c01d0fb77bf7d1db718fff963"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:25:49+00:00",
+        "ok": true,
+        "image_id": "sha256:7d3c37a45604305bdab41501fe522c1fd0945e662d59c551ed2e3da2b5a29335"
+      }
+    },
+    "mongo-4.2": {
+      "tag": "mongo:4.2",
+      "prefetch_digest": "mongo@sha256:699d652ed67423d689258bad7b316cf005dfbb82b334118ec306f049042f3717",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "mongo@sha256:699d652ed67423d689258bad7b316cf005dfbb82b334118ec306f049042f3717"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:29:11+00:00",
+        "ok": false,
+        "image_id": null
+      }
+    },
+    "consul-1.15": {
+      "tag": "hashicorp/consul:1.15",
+      "prefetch_digest": "hashicorp/consul@sha256:30f52cc8df790e09964657f791f53b0263057f22eae1c7fdc51547e0e18897d5",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "hashicorp/consul@sha256:30f52cc8df790e09964657f791f53b0263057f22eae1c7fdc51547e0e18897d5"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:30:20+00:00",
+        "ok": true,
+        "image_id": "sha256:420b7ed2c6f1579eaf909331889148e4cf55155c39bf6ef9c541b60041b5c610"
+      }
+    },
+    "httpd-2.4.54": {
+      "tag": "httpd:2.4.54",
+      "prefetch_digest": "httpd@sha256:ee2117e77c35d3884c33e18398520c8817879b3b15d9faca93652eb3794e8950",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "httpd@sha256:ee2117e77c35d3884c33e18398520c8817879b3b15d9faca93652eb3794e8950"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:31:36+00:00",
+        "ok": true,
+        "image_id": "sha256:f86ee7d363b18d95c98c77235fc32f6dbf1bd99ad69e1a4160d9047f520f320a"
+      }
+    },
+    "solr-8": {
+      "tag": "solr:8",
+      "prefetch_digest": "solr@sha256:122a041ef84b9567336ebfd7769512fc21a476cee740ce7b06c5971fd7055710",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "solr@sha256:122a041ef84b9567336ebfd7769512fc21a476cee740ce7b06c5971fd7055710"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:33:06+00:00",
+        "ok": true,
+        "image_id": "sha256:b60f90a9b1e31343e884084f0fce8d1fac8226fda96186a2d1057ec6e677413e"
+      }
+    },
+    "percona-8.0": {
+      "tag": "percona/percona-server:8.0",
+      "prefetch_digest": "percona/percona-server@sha256:a4ba7d1afd325f40bc6d65b6455fb4f15388638dfa39e3b85f9755755fd9ec2d",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "percona/percona-server@sha256:a4ba7d1afd325f40bc6d65b6455fb4f15388638dfa39e3b85f9755755fd9ec2d"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:24:19+00:00",
+        "ok": true,
+        "image_id": "sha256:2112c54912ed6daeb567c28c34d1a3f895fca8fc670f5c41fa34a365d9339d4c"
+      }
+    },
+    "gitea-1.21": {
+      "tag": "gitea/gitea:1.21",
+      "prefetch_digest": "gitea/gitea@sha256:0056032dc8c6ab70583e4a105b9ee0dc72dce4f4fbc8022c98bcec46b0273883",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "gitea/gitea@sha256:0056032dc8c6ab70583e4a105b9ee0dc72dce4f4fbc8022c98bcec46b0273883"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:25:32+00:00",
+        "ok": true,
+        "image_id": "sha256:9a15babd751f9e760dbb3396178a1911dbd966c7304d73195154dba68dfca68e"
+      }
+    },
+    "emqx-4.4": {
+      "tag": "emqx/emqx:4.4.19",
+      "prefetch_digest": "emqx/emqx@sha256:71db5ed95db3e6a6d3a4fb791c5a0ddab50a301205a47c35461c85f8294ad747",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "emqx/emqx@sha256:71db5ed95db3e6a6d3a4fb791c5a0ddab50a301205a47c35461c85f8294ad747"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:26:59+00:00",
+        "ok": true,
+        "image_id": "sha256:94e68e0c9bdbab143c8f9287ab84089b5303c0f1ffd8ce0601a5935c1c239084"
+      }
+    },
+    "php73": {
+      "tag": "php:7.3-apache",
+      "prefetch_digest": "php@sha256:b9872cd287ef72bc17d45d713aa2742f3d3bcf2503fea2506fd93aa94995219f",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "php@sha256:b9872cd287ef72bc17d45d713aa2742f3d3bcf2503fea2506fd93aa94995219f"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:28:11+00:00",
+        "ok": true,
+        "image_id": "sha256:9eb27f13e4899bd5d20892b759660713848701e66724c20a5a5473c23d324ce7"
+      }
+    },
+    "influxdb-1.8": {
+      "tag": "influxdb:1.8",
+      "prefetch_digest": "influxdb@sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "influxdb@sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:29:22+00:00",
+        "ok": true,
+        "image_id": "sha256:7fe366b9a9af62c1d199e01e5898d650011bc52fc18be481851ff4f236aff284"
+      }
+    },
+    "juice-shop-17": {
+      "tag": "bkimminich/juice-shop:v17.1.1",
+      "prefetch_digest": "bkimminich/juice-shop@sha256:9e437b456e444ff001d1663e4f6f05c796fe02f1058dd2651d6791a15b43dfeb",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "bkimminich/juice-shop@sha256:9e437b456e444ff001d1663e4f6f05c796fe02f1058dd2651d6791a15b43dfeb"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:35:10+00:00",
+        "ok": false,
+        "image_id": null
+      }
+    },
+    "pgvector-pg18": {
+      "tag": "pgvector/pgvector:pg18",
+      "prefetch_digest": "pgvector/pgvector@sha256:818927bc047e7b6041de6580f4c342e66826084253efe7be3dbe9a9d71aea747",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "pgvector/pgvector@sha256:818927bc047e7b6041de6580f4c342e66826084253efe7be3dbe9a9d71aea747"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:34:20+00:00",
+        "ok": true,
+        "image_id": "sha256:2943c0c5e7915c847ed920d9ba71b70684df7a181fcab47d5c98157c99d94d78"
+      }
+    },
+    "matomo-4": {
+      "tag": "matomo:4",
+      "prefetch_digest": "matomo@sha256:788933d1e3eaa1da653ac69d7cdf7815b766f77e70eb7667f06cf955eae349c7",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "matomo@sha256:788933d1e3eaa1da653ac69d7cdf7815b766f77e70eb7667f06cf955eae349c7"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:36:23+00:00",
+        "ok": true,
+        "image_id": "sha256:c827a7d7cc588f9f8aaeea306048fdb37fe57733e7e79472bdccb37cba359011"
+      }
+    },
+    "wordpress-6.4": {
+      "tag": "wordpress:6.4",
+      "prefetch_digest": "wordpress@sha256:8ae66efb09a2cc4f1ce44414c52b0ce4198c1f8ed338a6f51910bc09cd7d8bbb",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "wordpress@sha256:8ae66efb09a2cc4f1ce44414c52b0ce4198c1f8ed338a6f51910bc09cd7d8bbb"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:37:43+00:00",
+        "ok": true,
+        "image_id": "sha256:eb34126fff1ac45caf8c00f984084f2f9418b8411e88521f4698ed9cb29fc8dc"
+      }
+    },
+    "mongo-8": {
+      "tag": "mongo:8",
+      "prefetch_digest": "mongo@sha256:d731d77bfd7afd66bd487bdf627b5bf7ce4c3602ec461d635977021db529ebbc",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "mongo@sha256:d731d77bfd7afd66bd487bdf627b5bf7ce4c3602ec461d635977021db529ebbc"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:32:21+00:00",
+        "ok": true,
+        "image_id": "sha256:850f64bd139c69b5f3e1b1342eb9137b887e2c7168e1faf35c56bbb2e9283809"
+      }
+    },
+    "nginx-1.22": {
+      "tag": "nginx:1.22",
+      "prefetch_digest": "nginx@sha256:fc5f5fb7574755c306aaf88456ebfbe0b006420a184d52b923d2f0197108f6b7",
+      "prefetch_status": "ok",
+      "local_digests": [
+        "nginx@sha256:fc5f5fb7574755c306aaf88456ebfbe0b006420a184d52b923d2f0197108f6b7"
+      ],
+      "check": {
+        "finished_at": "2026-12-14T19:37:04+00:00",
+        "ok": true,
+        "image_id": "sha256:01db65c64829ae4f2a15d714719fd8b923fad92d68c656705b3afb72b99b5656"
+      }
+    }
+  },
+  "phases": {
+    "nginx-1.20": "complete",
+    "postgres-12": "complete",
+    "grafana-10.4": "complete",
+    "redis-7.0": "complete",
+    "tomcat-9-jdk11": "complete",
+    "mariadb-10.6": "complete",
+    "forgejo-9": "complete",
+    "mosquitto-1.6": "complete",
+    "php81": "complete",
+    "couchdb-3.3": "complete",
+    "webgoat-2023.8": "complete",
+    "valkey-7.2": "complete",
+    "ghost-4": "complete",
+    "timescaledb-pg16": "complete",
+    "kong-3.4": "complete",
+    "rabbitmq-3.12": "complete",
+    "drupal-10": "complete",
+    "consul-1.15": "complete",
+    "httpd-2.4.54": "complete",
+    "solr-8": "complete",
+    "percona-8.0": "complete",
+    "gitea-1.21": "complete",
+    "emqx-4.4": "complete",
+    "php73": "complete",
+    "influxdb-1.8": "complete",
+    "pgvector-pg18": "complete",
+    "matomo-4": "complete",
+    "wordpress-6.4": "complete",
+    "mongo-8": "complete",
+    "nginx-1.22": "complete"
+  }
+}

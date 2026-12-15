@@ -1,0 +1,1281 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.073243544137,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460"
+    ],
+    "created_at": "2026-12-14T22:08:45.078949Z",
+    "detection_run_id": "be051641-1b2d-4bf1-88cf-7c2b770cf97a",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:05.024005+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2369eeeeed8ab38ace035603b13420c02d3ca747543238b3d552664e843785d3",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:05.026112+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b82ef6dfc43131e23128b8a9481d5684c65acd5b0053bb8aade25f39832b5fc8",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:05.054003+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "ff58caae84b0e44d5dd2cbb52e7a4ee1eb515000943c10edd8c4bb39ed2a53ab",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "wget -q -T 5 -O- http://203.0.113.1/",
+          "executable": "wget",
+          "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+          "parent_name": "containerd-shim",
+          "process_chain": [
+            {
+              "event_id": "0fa8fbb1ae4cbd61e09761f5f6645602b6dfb2ad75b7b2682b69e960cbb09d15",
+              "executable": "wget",
+              "occurred_at": "2026-12-14T22:07:05.311766+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "wget",
+          "raw_executable": "/bin/busybox",
+          "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-14T22:07:05.311766+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "0fa8fbb1ae4cbd61e09761f5f6645602b6dfb2ad75b7b2682b69e960cbb09d15",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable wget executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:07.893365+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "8409eb7afa7034df9c1aea9c8bff38bf1adaf86470465429d6f34415f975898f",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:07.893432+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "efc60890dfd3772d923dceb1686ae0632ce854680e16e75913c31f238f18fb60",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:07.908398+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "22886f7a166772b72c805ec2fa6c0e7a9aa87bed8076261e6938d19ae5597e37",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:17.910737+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "423ee87a842da6096d10f491a0e159190dfd3f1fb010f9860e860451490ca2e9",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:17.910829+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "fc5efd0b737f1da6727485a5da7bd53346a3f3d721ff879631c0fadb457e84b7",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:17.944347+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d4f13033e7646330292f83b20253f10703fb4065437474717e670403922d8dc6",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:27.947117+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "fd2a2591fdb718216a24ce49904aa33d023b53df33ae3d0d4514a1d40174ac52",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:27.947546+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "179d5e008ecd540bfe32f82e38dd7f6b9901f78ff8b647b21a129be8ef1e5002",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:28.006722+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "51d14901816fac4843ca602a3147ec02507fd498561db1c0250b41a858029c12",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:38.017685+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9a46c9451469fa4d82a191d5edc16dcc197f42ebb3be6beac03f9993e3713400",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:38.018035+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a8a52ef8f0d65afde14883ba72ca2dffe16cceb9c5f1d07d1d126c8cf1844428",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:38.061343+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "30e95c80d490c403f80875ab7045db67666ddd4c428d6263ffd957787af0b3cd",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:48.065214+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e7d82b6f3e85b3ba43bc5eef655a602f41c16aa627474b9e6e7fa904d6fc27cb",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:48.065313+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a9b235e51944a1760201cfe649ef5be9f1850be27aaf142e19254e61fbee0951",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:48.104065+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "4c45cefe945bd7cefc66ff5bd715f7494966477dff94e6bb9c9c87064effc917",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:58.106838+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f8c6b58a4571c2c37246ecd035720ed87aa409efbdc2cb33d8f26e3fd77f32fe",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:58.106924+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "086655ba742aec52514932a433cdf7b3927d2888bf61058690bbafb4f1702071",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-14T22:07:58.143160+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "fe1622d204444a58360f746bac2c275d4381be8aeed89d8b95a521e23abfcc5c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-14T22:07:05.024005Z",
+    "image_digest": "eclipse-mosquitto@sha256:c9007ecf0e35a14035ef2ad8209aa589bfbd2c67d77b94daf97e98fd2e5ec571",
+    "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+    "last_seen_at": "2026-12-14T22:07:58.143160Z",
+    "score_id": "802e3496-09f2-4b1e-a3d2-abadee2a31c1",
+    "severity_level": "medium",
+    "severity_score": 0.441635240448,
+    "status": "open",
+    "summary": "1 incident-eligible rule match(es) correlated for eclipse-mosquitto@sha256:c9007ecf0e35a14035ef2ad8209aa589bfbd2c67d77b94daf97e98fd2e5ec571.",
+    "title": "Previously Unseen Non-Shell Executable in eclipse-mosquitto",
+    "updated_at": "2026-12-14T22:08:45.078949Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-14T22:08:45.078949Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "eclipse-mosquitto@sha256:c9007ecf0e35a14035ef2ad8209aa589bfbd2c67d77b94daf97e98fd2e5ec571",
+    "incident_created": true,
+    "matches_count": 22,
+    "result": {
+      "anomaly_score": 0.073243544137,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:05.024005+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2369eeeeed8ab38ace035603b13420c02d3ca747543238b3d552664e843785d3",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:05.026112+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b82ef6dfc43131e23128b8a9481d5684c65acd5b0053bb8aade25f39832b5fc8",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:05.054003+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "ff58caae84b0e44d5dd2cbb52e7a4ee1eb515000943c10edd8c4bb39ed2a53ab",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "wget -q -T 5 -O- http://203.0.113.1/",
+            "executable": "wget",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+            "parent_name": "containerd-shim",
+            "process_chain": [
+              {
+                "event_id": "0fa8fbb1ae4cbd61e09761f5f6645602b6dfb2ad75b7b2682b69e960cbb09d15",
+                "executable": "wget",
+                "occurred_at": "2026-12-14T22:07:05.311766+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "wget",
+            "raw_executable": "/bin/busybox",
+            "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-14T22:07:05.311766+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "0fa8fbb1ae4cbd61e09761f5f6645602b6dfb2ad75b7b2682b69e960cbb09d15",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable wget executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:07.893365+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "8409eb7afa7034df9c1aea9c8bff38bf1adaf86470465429d6f34415f975898f",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:07.893432+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "efc60890dfd3772d923dceb1686ae0632ce854680e16e75913c31f238f18fb60",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:07.908398+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "22886f7a166772b72c805ec2fa6c0e7a9aa87bed8076261e6938d19ae5597e37",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:17.910737+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "423ee87a842da6096d10f491a0e159190dfd3f1fb010f9860e860451490ca2e9",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:17.910829+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "fc5efd0b737f1da6727485a5da7bd53346a3f3d721ff879631c0fadb457e84b7",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:17.944347+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d4f13033e7646330292f83b20253f10703fb4065437474717e670403922d8dc6",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:27.947117+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "fd2a2591fdb718216a24ce49904aa33d023b53df33ae3d0d4514a1d40174ac52",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:27.947546+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "179d5e008ecd540bfe32f82e38dd7f6b9901f78ff8b647b21a129be8ef1e5002",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:28.006722+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "51d14901816fac4843ca602a3147ec02507fd498561db1c0250b41a858029c12",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:38.017685+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9a46c9451469fa4d82a191d5edc16dcc197f42ebb3be6beac03f9993e3713400",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:38.018035+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a8a52ef8f0d65afde14883ba72ca2dffe16cceb9c5f1d07d1d126c8cf1844428",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:38.061343+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "30e95c80d490c403f80875ab7045db67666ddd4c428d6263ffd957787af0b3cd",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:48.065214+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e7d82b6f3e85b3ba43bc5eef655a602f41c16aa627474b9e6e7fa904d6fc27cb",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:48.065313+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a9b235e51944a1760201cfe649ef5be9f1850be27aaf142e19254e61fbee0951",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:48.104065+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "4c45cefe945bd7cefc66ff5bd715f7494966477dff94e6bb9c9c87064effc917",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:58.106838+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f8c6b58a4571c2c37246ecd035720ed87aa409efbdc2cb33d8f26e3fd77f32fe",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:58.106924+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "086655ba742aec52514932a433cdf7b3927d2888bf61058690bbafb4f1702071",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "b1f678baf3347a994aa536ff272f50087a00e478236463d550d53da87634d460",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-14T22:07:58.143160+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "fe1622d204444a58360f746bac2c275d4381be8aeed89d8b95a521e23abfcc5c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 1,
+        "informational_matches": 21,
+        "process_events": 14,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "medium",
+      "severity_score": 0.441635240448,
+      "status": "incident_created",
+      "summary": "1 incident-eligible rule match(es) correlated for eclipse-mosquitto@sha256:c9007ecf0e35a14035ef2ad8209aa589bfbd2c67d77b94daf97e98fd2e5ec571.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "be051641-1b2d-4bf1-88cf-7c2b770cf97a",
+    "run_key": "b9da972e9ef5ecbb90fb82355234555f8c93626c6f325966f70cb3efdd82cc56",
+    "score_id": "802e3496-09f2-4b1e-a3d2-abadee2a31c1",
+    "status": "incident_created",
+    "window_end": "2026-12-14T22:08:00Z",
+    "window_start": "2026-12-14T22:07:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "9b7cc86f-7433-4e92-abad-fa48cfa9c387",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:05.024005Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "2369eeeeed8ab38ace035603b13420c02d3ca747543238b3d552664e843785d3",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "504249e0-9392-4e0f-a065-e4a21c81ccf1",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:05.026112Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "b82ef6dfc43131e23128b8a9481d5684c65acd5b0053bb8aade25f39832b5fc8",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "baddfcc1-8653-41d5-85bb-021d2bac7115",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:05.054003Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 3,
+      "source_id": "ff58caae84b0e44d5dd2cbb52e7a4ee1eb515000943c10edd8c4bb39ed2a53ab",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "command_line": "wget -q -T 5 -O- http://203.0.113.1/",
+        "executable": "wget",
+        "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+        "parent_name": "containerd-shim",
+        "process_chain": [
+          {
+            "event_id": "0fa8fbb1ae4cbd61e09761f5f6645602b6dfb2ad75b7b2682b69e960cbb09d15",
+            "executable": "wget",
+            "occurred_at": "2026-12-14T22:07:05.311766+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "wget",
+        "raw_executable": "/bin/busybox",
+        "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+      },
+      "evidence_id": "2d9fe255-d3c8-4b15-9466-b1e7113f9d50",
+      "evidence_type": "execution",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:05.311766Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 4,
+      "source_id": "0fa8fbb1ae4cbd61e09761f5f6645602b6dfb2ad75b7b2682b69e960cbb09d15",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable wget executed."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "b76d6303-d24a-4ad1-bedf-5ec08eb6767e",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:07.893365Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 5,
+      "source_id": "8409eb7afa7034df9c1aea9c8bff38bf1adaf86470465429d6f34415f975898f",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "4250988e-9827-405a-8adf-9e3f35d66194",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:07.893432Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 6,
+      "source_id": "efc60890dfd3772d923dceb1686ae0632ce854680e16e75913c31f238f18fb60",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "f9309583-8429-4d4d-b8bb-0fa5710f0a7b",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:07.908398Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 7,
+      "source_id": "22886f7a166772b72c805ec2fa6c0e7a9aa87bed8076261e6938d19ae5597e37",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "4983fd16-7057-4c04-a75a-68554545bcdd",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:17.910737Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 8,
+      "source_id": "423ee87a842da6096d10f491a0e159190dfd3f1fb010f9860e860451490ca2e9",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "cd8351cf-594f-4dce-a542-0723791c9032",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:17.910829Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 9,
+      "source_id": "fc5efd0b737f1da6727485a5da7bd53346a3f3d721ff879631c0fadb457e84b7",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "9c600100-649e-459c-b0e4-7f50bcccf3d3",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:17.944347Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "d4f13033e7646330292f83b20253f10703fb4065437474717e670403922d8dc6",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "27a03b1f-0433-498e-a403-49e302d472f9",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:27.947117Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "fd2a2591fdb718216a24ce49904aa33d023b53df33ae3d0d4514a1d40174ac52",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "bc73c098-345c-44b4-971f-508d59c664ae",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:27.947546Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "179d5e008ecd540bfe32f82e38dd7f6b9901f78ff8b647b21a129be8ef1e5002",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "945e75f6-bf91-4516-ae7e-a3ed2e597528",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:28.006722Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "51d14901816fac4843ca602a3147ec02507fd498561db1c0250b41a858029c12",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "735728ff-4a33-4cba-ba25-f1cfcd2cfadd",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:38.017685Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "9a46c9451469fa4d82a191d5edc16dcc197f42ebb3be6beac03f9993e3713400",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "4e841c55-ee76-470e-bd5a-633e8c603a77",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:38.018035Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "a8a52ef8f0d65afde14883ba72ca2dffe16cceb9c5f1d07d1d126c8cf1844428",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "9f476d8c-0302-46c1-aaa4-baa66e9ae891",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:38.061343Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "30e95c80d490c403f80875ab7045db67666ddd4c428d6263ffd957787af0b3cd",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "07660847-5300-4efc-ad61-83967f48d549",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:48.065214Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "e7d82b6f3e85b3ba43bc5eef655a602f41c16aa627474b9e6e7fa904d6fc27cb",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "98f8556a-2614-4982-ae89-ff83b3c8be86",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:48.065313Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "a9b235e51944a1760201cfe649ef5be9f1850be27aaf142e19254e61fbee0951",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "de3467d7-ee26-4c2b-abb9-c192e03d754c",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:48.104065Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "4c45cefe945bd7cefc66ff5bd715f7494966477dff94e6bb9c9c87064effc917",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "af7575ed-c6ac-4dcf-bd94-e0e8afdcc2f2",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:58.106838Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "f8c6b58a4571c2c37246ecd035720ed87aa409efbdc2cb33d8f26e3fd77f32fe",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok"
+      },
+      "evidence_id": "f20899f7-7b0e-4123-97bf-217392af27cb",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:58.106924Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "086655ba742aec52514932a433cdf7b3927d2888bf61058690bbafb4f1702071",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
+      },
+      "evidence_id": "6dbc7cde-f316-4019-aa96-30d20238ad98",
+      "evidence_type": "container-control",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:07:58.143160Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "fe1622d204444a58360f746bac2c275d4381be8aeed89d8b95a521e23abfcc5c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-14T22:08:45.078949Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "64fd670c-22cc-4f5a-bbf5-bc480baa0ade",
+        "profile_version": 1,
+        "score_band": "baseline_like",
+        "total_score": 0.073243544137
+      },
+      "evidence_id": "4c1fb6da-cab4-4005-95c4-f3f76b9e7cf6",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "21afbf02-2125-4a6b-933f-a1ecc6a52044",
+      "occurred_at": "2026-12-14T22:08:00Z",
+      "rule_id": null,
+      "sequence_no": 23,
+      "source_id": "802e3496-09f2-4b1e-a3d2-abadee2a31c1",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.073 (baseline_like)."
+    }
+  ]
+}
