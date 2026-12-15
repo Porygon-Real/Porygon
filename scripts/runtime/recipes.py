@@ -1186,3 +1186,181 @@ for _key in BATCH9_PANEL:
 CONFLICTS.update({key + BATCH9_SUFFIX: {other + BATCH9_SUFFIX for other in others}
                   for key, others in list(CONFLICTS.items()) if key in BATCH9_PANEL})
 del _key
+
+# ---------------------------------------------------------------- batch 10
+# Batch 10 is a new held-out set: 30 images that no earlier batch ran (checked by key, tag
+# and digest against images.csv and every recipe above), collected with batch 9's two
+# additions -- the per-application workload (workload.py) and the egress sink
+# (egress_sink.py) -- under the standard batch 1-7 schedule (scenarios.build_schedule).
+# Batches 8 and 9 chose scenarios per image from that image's earlier baseline; these
+# images have no earlier run, so batch 10 carries no "scenario_plan". Every recipe here
+# is new, and nothing above this block is changed by it.
+TOMCAT_WITH_APPS = ["bash", "-c", "cp -r webapps.dist/ROOT webapps.dist/docs webapps.dist/examples webapps/ "
+                                  "&& exec catalina.sh run"]
+PHP_INDEX = ["bash", "-c", "echo '<?php echo date(\"c\"), \"\\n\";' > /var/www/html/index.php && exec apache2-foreground"]
+POSTGRES_ENV = {"POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": THROWAWAY_PASSWORD, "POSTGRES_DB": "porygon_rt"}
+POSTGRES_ADMIN = ["psql", "-U", "postgres", "-d", "porygon_rt", "-tAc", "select version()"]
+
+
+def _postgres(tag: str) -> dict[str, Any]:
+    return {"tag": tag, "port": 5432, "driver": "postgres", "env": dict(POSTGRES_ENV),
+            "health": "pg_isready -U postgres -d porygon_rt", "admin": list(POSTGRES_ADMIN),
+            "log": "docker_logs", "start_period": 60, "workload": "postgres-orders"}
+
+
+def _mariadb(tag: str) -> dict[str, Any]:
+    return {"tag": tag, "port": 3306, "driver": "mysql",
+            "env": {"MARIADB_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MARIADB_DATABASE": "porygon_rt"},
+            "health": "healthcheck.sh --connect --innodb_initialized",
+            "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+            "log": "docker_logs", "start_period": 90, "workload": "mysql-orders"}
+
+
+def _rabbitmq(tag: str) -> dict[str, Any]:
+    return {"tag": tag, "port": 5672, "driver": "amqp", "health": "rabbitmq-diagnostics -q ping",
+            "admin": ["rabbitmqctl", "status"], "log": "docker_logs", "start_period": 90, "workload": "amqp-orders"}
+
+
+BATCH10_RECIPES: dict[str, dict[str, Any]] = {
+    "nginx-1.20": {"tag": "nginx:1.20", "port": 80, "driver": "http", "health": curl_check(80),
+                   "admin": ["nginx", "-t"], "log": "docker_logs", "workload": "static-site"},
+    "httpd-2.4.54": {"tag": "httpd:2.4.54", "port": 80, "driver": "http", "health": tcp_http_check(80),
+                     "admin": ["httpd", "-t"], "log": "docker_logs", "workload": "static-site"},
+    # Tomcat images since 9.0.x ship the default apps in webapps.dist/ and an empty webapps/;
+    # the start command deploys ROOT, docs and examples (not the manager) so the tomcat
+    # profile's pages exist, as they did on tomcat:7.
+    "tomcat-9-jdk11": {"tag": "tomcat:9-jdk11", "port": 8080, "driver": "http", "cmd": TOMCAT_WITH_APPS,
+                       "health": tcp_http_check(8080), "admin": ["catalina.sh", "version"],
+                       "log": "docker_logs", "start_period": 60, "workload": "tomcat"},
+    "php81": {"tag": "php:8.1-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"], "cmd": PHP_INDEX,
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"], "log": "docker_logs",
+              "workload": "php"},
+    "php73": {"tag": "php:7.3-apache", "port": 80, "driver": "http", "paths": ["/", "/index.php"], "cmd": PHP_INDEX,
+              "health": tcp_http_check(80, "/index.php"), "admin": ["apachectl", "-t"], "log": "docker_logs",
+              "workload": "php"},
+    "ghost-4": {"tag": "ghost:4", "port": 2368, "driver": "http", "paths": ["/", "/ghost/api/v2/admin/site/"],
+                "env": {"NODE_ENV": "development", "url": "http://127.0.0.1:2368"},
+                "health": "node -e \"require('http').get('http://127.0.0.1:2368/',r=>process.exit(r.statusCode<500?0:1))"
+                          ".on('error',()=>process.exit(1))\"",
+                "admin": ["node", "--version"], "log": "docker_logs", "start_period": 120, "workload": "ghost"},
+    "forgejo-9": {"tag": "codeberg.org/forgejo/forgejo:9", "port": 3000, "driver": "http", "paths": ["/api/healthz", "/"],
+                  "env": {"USER_UID": "1000", "USER_GID": "1000", "FORGEJO__database__DB_TYPE": "sqlite3",
+                          "FORGEJO__database__PATH": "/data/gitea/gitea.db", "FORGEJO__security__INSTALL_LOCK": "true"},
+                  "health": wget_check(3000, "/api/healthz"), "admin": ["forgejo", "--version"],
+                  "log": "docker_logs", "start_period": 90, "workload": "gitea"},
+    "gitea-1.21": {"tag": "gitea/gitea:1.21", "port": 3000, "driver": "http", "paths": ["/api/healthz", "/"],
+                   "env": {"USER_UID": "1000", "USER_GID": "1000", "GITEA__database__DB_TYPE": "sqlite3",
+                           "GITEA__database__PATH": "/data/gitea/gitea.db", "GITEA__security__INSTALL_LOCK": "true"},
+                   "health": wget_check(3000, "/api/healthz"), "admin": ["gitea", "--version"],
+                   "log": "docker_logs", "start_period": 90, "workload": "gitea"},
+    "grafana-10.4": {"tag": "grafana/grafana:10.4.2", "port": 3000, "driver": "http", "paths": ["/api/health", "/login"],
+                     "health": wget_check(3000, "/api/health"), "admin": ["grafana", "cli", "plugins", "ls"],
+                     "log": "docker_logs", "start_period": 60, "workload": "grafana"},
+    "drupal-10": {"tag": "drupal:10", "port": 80, "driver": "http", "paths": ["/", "/core/install.php"],
+                  "health": tcp_http_check(80, "/core/install.php"), "admin": ["apachectl", "-t"],
+                  "log": "docker_logs", "start_period": 60, "workload": "drupal-modern"},
+    "wordpress-6.4": {"tag": "wordpress:6.4", "port": 80, "driver": "http", "paths": ["/", "/wp-login.php"],
+                      "env": {"WORDPRESS_DB_HOST": "db", "WORDPRESS_DB_USER": "root",
+                              "WORDPRESS_DB_PASSWORD": THROWAWAY_PASSWORD, "WORDPRESS_DB_NAME": "wordpress"},
+                      "sidecar": {"tag": "mariadb:11", "alias": "db",
+                                  "env": {"MARIADB_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MARIADB_DATABASE": "wordpress"},
+                                  "health": "healthcheck.sh --connect --innodb_initialized"},
+                      "health": tcp_http_check(80, "/wp-login.php"), "admin": ["apachectl", "-t"],
+                      "log": "docker_logs", "start_period": 90, "workload": "wordpress"},
+    "matomo-4": {"tag": "matomo:4", "port": 80, "driver": "http", "paths": ["/", "/index.php"],
+                 "health": tcp_http_check(80), "admin": ["apachectl", "-t"], "log": "docker_logs",
+                 "start_period": 60, "workload": "matomo"},
+    "juice-shop-17": {"tag": "bkimminich/juice-shop:v17.1.1", "port": 3000, "driver": "http",
+                      "paths": ["/", "/rest/admin/application-version"], "health": wget_check(3000),
+                      "admin": ["node", "--version"], "log": "docker_logs", "start_period": 120,
+                      "workload": "juice-shop"},
+    "webgoat-2023.8": {"tag": "webgoat/webgoat:v2023.8", "port": 8080, "driver": "http",
+                       "paths": ["/WebGoat/login", "/WebGoat/"], "health": tcp_http_check(8080, "/WebGoat/login"),
+                       "admin": ["java", "-version"], "log": "docker_logs", "start_period": 180, "workload": "webgoat"},
+    "solr-8": {"tag": "solr:8", "port": 8983, "driver": "http", "paths": ["/solr/admin/info/system", "/solr/admin/cores"],
+               "health": tcp_http_check(8983, "/solr/admin/info/system"), "admin": ["solr", "status"],
+               "env": {"SOLR_HEAP": "384m"}, "log": "docker_logs", "start_period": 90, "workload": "solr"},
+    "kong-3.4": {"tag": "kong:3.4", "port": 8001, "driver": "http", "paths": ["/status", "/"],
+                 "env": {"KONG_DATABASE": "off", "KONG_ADMIN_LISTEN": "0.0.0.0:8001", "KONG_PROXY_LISTEN": "0.0.0.0:8000",
+                         "KONG_DECLARATIVE_CONFIG_STRING": "_format_version: '3.0'"},
+                 "health": tcp_http_check(8001, "/status"), "admin": ["kong", "version"], "log": "docker_logs",
+                 "start_period": 90, "workload": "kong"},
+    "couchdb-3.3": {"tag": "couchdb:3.3", "port": 5984, "driver": "http", "paths": ["/", "/_up"],
+                    "env": {"COUCHDB_USER": "admin", "COUCHDB_PASSWORD": THROWAWAY_PASSWORD},
+                    "health": curl_check(5984, "/_up"),
+                    "admin": ["curl", "-fsS", "-u", f"admin:{THROWAWAY_PASSWORD}",
+                              "http://127.0.0.1:5984/_node/_local/_system"],
+                    "log": "docker_logs", "start_period": 60, "workload": "couchdb"},
+    "consul-1.15": {"tag": "hashicorp/consul:1.15", "port": 8500, "driver": "http",
+                    "cmd": ["agent", "-dev", "-client", "0.0.0.0"],
+                    "paths": ["/v1/status/leader", "/v1/agent/self", "/v1/catalog/services"],
+                    "health": "consul members", "admin": ["consul", "info"], "log": "docker_logs", "workload": "consul"},
+    "influxdb-1.8": {"tag": "influxdb:1.8", "port": 8086, "driver": "http", "paths": ["/ping", "/health"],
+                     "health": tcp_http_check(8086, "/ping"), "admin": ["influx", "-execute", "SHOW DATABASES"],
+                     "log": "docker_logs", "start_period": 60, "workload": "influxdb"},
+    "postgres-12": _postgres("postgres:12"),
+    "pgvector-pg18": _postgres("pgvector/pgvector:pg18"),
+    "timescaledb-pg16": _postgres("timescale/timescaledb:latest-pg16"),
+    "mariadb-10.6": _mariadb("mariadb:10.6"),
+    "percona-8.0": {"tag": "percona/percona-server:8.0", "port": 3306, "driver": "mysql",
+                    "env": {"MYSQL_ROOT_PASSWORD": THROWAWAY_PASSWORD, "MYSQL_DATABASE": "porygon_rt"},
+                    "health": f"mysqladmin ping -h 127.0.0.1 -uroot -p{THROWAWAY_PASSWORD}",
+                    "admin": ["mysqladmin", "-uroot", f"-p{THROWAWAY_PASSWORD}", "status"],
+                    "log": "docker_logs", "start_period": 120, "workload": "mysql-orders"},
+    "redis-7.0": {"tag": "redis:7.0", "port": 6379, "driver": "redis", "health": "redis-cli ping",
+                  "admin": ["redis-cli", "INFO", "server"], "log": "docker_logs", "workload": "redis-cache"},
+    "valkey-7.2": {"tag": "valkey/valkey:7.2", "port": 6379, "driver": "redis", "health": "valkey-cli ping",
+                   "admin": ["valkey-cli", "INFO", "server"], "log": "docker_logs", "workload": "redis-cache"},
+    "rabbitmq-3.12": _rabbitmq("rabbitmq:3.12"),
+    # mosquitto 1.x allows anonymous clients on 1883 by default; 2.x needs the no-auth config.
+    "mosquitto-1.6": {"tag": "eclipse-mosquitto:1.6", "port": 1883, "driver": "mqtt",
+                      "health": "mosquitto_pub -h 127.0.0.1 -t porygon/health -m ok",
+                      "admin": ["mosquitto_sub", "-h", "127.0.0.1", "-t", "$SYS/broker/uptime", "-C", "1", "-W", "15"],
+                      "log": "docker_logs", "workload": "mqtt-sensors"},
+    "emqx-4.4": {"tag": "emqx/emqx:4.4.19", "port": 1883, "driver": "mqtt",
+                 "env": {"EMQX_NODE__COOKIE": THROWAWAY_PASSWORD, "EMQX_LOG__LEVEL": "warning"},
+                 "health": "emqx_ctl status", "admin": ["emqx_ctl", "broker"], "log": "docker_logs",
+                 "start_period": 120, "workload": "mqtt-sensors"},
+    "mongo-4.2": {"tag": "mongo:4.2", "port": 27017, "driver": "mongo",
+                  "health": "mongo --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1",
+                  "admin": ["mongo", "--quiet", "--eval", "JSON.stringify(db.serverStatus().connections)"],
+                  "log": "docker_logs", "start_period": 60, "workload": "mongo-orders"},
+    # reserves
+    "nginx-1.22": {"tag": "nginx:1.22", "port": 80, "driver": "http", "health": curl_check(80),
+                   "admin": ["nginx", "-t"], "log": "docker_logs", "workload": "static-site"},
+    "tomcat-10.1": {"tag": "tomcat:10.1-jdk17", "port": 8080, "driver": "http", "cmd": TOMCAT_WITH_APPS,
+                    "health": tcp_http_check(8080), "admin": ["catalina.sh", "version"],
+                    "log": "docker_logs", "start_period": 60, "workload": "tomcat"},
+    "mariadb-10.5": _mariadb("mariadb:10.5"),
+    "rabbitmq-3.9": _rabbitmq("rabbitmq:3.9"),
+    "postgres-17.10": _postgres("postgres:17.10-bookworm"),
+    "mongo-8": {"tag": "mongo:8", "port": 27017, "driver": "mongo",
+                "health": "mongosh --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1",
+                "admin": ["mongosh", "--quiet", "--eval", "JSON.stringify(db.serverStatus().connections)"],
+                "log": "docker_logs", "start_period": 60, "workload": "mongo-orders"},
+}
+# Queue order: web servers, applications, APIs, databases and brokers interleaved, the heavy
+# JVM images (tomcat, webgoat, solr) and the two sidecar/large images spread apart, so no
+# wave of four clusters on one family.
+BATCH10_ORDER = [
+    "nginx-1.20", "postgres-12", "grafana-10.4", "redis-7.0",
+    "tomcat-9-jdk11", "mariadb-10.6", "forgejo-9", "mosquitto-1.6",
+    "php81", "couchdb-3.3", "webgoat-2023.8", "valkey-7.2",
+    "ghost-4", "timescaledb-pg16", "kong-3.4", "rabbitmq-3.12",
+    "drupal-10", "mongo-4.2", "consul-1.15", "httpd-2.4.54",
+    "solr-8", "percona-8.0", "gitea-1.21", "emqx-4.4",
+    "php73", "influxdb-1.8", "juice-shop-17", "pgvector-pg18",
+    "matomo-4", "wordpress-6.4",
+]
+# mongo-8 leads the reserves: mongo-4.2 cannot be driven (PyMongo 4.20 in the project .venv requires
+# MongoDB 4.4 or newer, wire version 9; 4.2 reports 8), so its like-for-like replacement is tried first.
+BATCH10_RESERVES = ["mongo-8", "nginx-1.22", "tomcat-10.1", "mariadb-10.5", "rabbitmq-3.9", "postgres-17.10"]
+assert not set(BATCH10_RECIPES) & set(RECIPES), set(BATCH10_RECIPES) & set(RECIPES)
+assert set(BATCH10_ORDER) | set(BATCH10_RESERVES) == set(BATCH10_RECIPES)
+assert len(BATCH10_ORDER) == 30
+for _key, _recipe in BATCH10_RECIPES.items():
+    RECIPES[_key] = {**_recipe, "egress_sink": True}
+del _key, _recipe
+BATCH10_COREUTILS: list[str] = []
+# Families no earlier batch contains.
+BATCH10_NEW_BASES = ["forgejo-9", "timescaledb-pg16", "percona-8.0"]

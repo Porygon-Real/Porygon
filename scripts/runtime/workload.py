@@ -31,7 +31,7 @@ from collections import defaultdict
 from typing import Any, Callable
 from urllib.parse import quote
 
-from drivers import AmqpDriver, Driver, MqttDriver, MysqlDriver, PostgresDriver, RedisDriver
+from drivers import AmqpDriver, Driver, MongoDriver, MqttDriver, MysqlDriver, PostgresDriver, RedisDriver
 from recipes import THROWAWAY_PASSWORD
 
 # The pause between operations is drawn uniformly from this range, so the mean rate
@@ -677,6 +677,72 @@ class MqttWorkload(NativeWorkload, MqttDriver):
 NATIVE: dict[str, Callable[..., Driver]] = {"postgres-orders": PostgresWorkload, "mysql-orders": MysqlWorkload,
                                             "redis-cache": RedisWorkload, "amqp-orders": AmqpWorkload,
                                             "mqtt-sensors": MqttWorkload}
+# ------------------------------------------------------------- batch 10 additions
+# Two profiles for batch 10's new images; every profile above is unchanged.
+
+
+def _drupal_modern(_r):
+    # Drupal 8+ moved the installer and core assets under /core; the not-yet-installed
+    # site redirects "/" there. Same visitor mix as the drupal (Drupal 7) profile.
+    return [op("home", "/", 4), op("install", "/core/install.php", 3),
+            op("install-profile", "/core/install.php?profile=standard", 1),
+            op("script-drupal", "/core/misc/drupal.js", 2),
+            op("script-jquery", "/core/assets/vendor/jquery/jquery.min.js", 1),
+            op("robots", "/robots.txt", 1), op("install-txt", "/core/INSTALL.txt", 1), op("user-login", "/user/login", 1)]
+
+
+HTTP_PROFILES["drupal-modern"] = {"ops": _drupal_modern,
+                                  "description": "the not-yet-installed Drupal 8+ site: installer pages and core assets"}
+
+
+class MongoWorkload(NativeWorkload, MongoDriver):
+    profile, description = ("mongo-orders", "an orders collection: inserts, point reads, aggregations, updates, "
+                            "deletes, a fresh connection now and then")
+    native_ops = [("insert-order", 4, "insert_order"), ("read-orders", 4, "read_orders"),
+                  ("report-by-status", 2, "report"), ("update-status", 2, "update_status"),
+                  ("count", 1, "count_orders"), ("purge-old", 1, "purge"), ("reconnect", 1, "reconnect")]
+    statuses = ("new", "paid", "shipped", "cancelled")
+
+    def __init__(self, port, recipe, seed):
+        super().__init__(port, recipe, seed)
+        self._init_workload()
+
+    def _orders(self):
+        if self.conn is None:
+            import pymongo  # project .venv
+            self.conn = pymongo.MongoClient("127.0.0.1", self.port, serverSelectionTimeoutMS=5000,
+                                            directConnection=True)
+            self.conn["porygon_rt"]["orders"].create_index("customer")
+        return self.conn["porygon_rt"]["orders"]
+
+    def insert_order(self):
+        self._orders().insert_one({"customer": self.rng.randint(1, 300), "amount": round(self.rng.uniform(1, 500), 2),
+                                   "status": "new", "created": time.time()})
+
+    def read_orders(self):
+        list(self._orders().find({"customer": self.rng.randint(1, 300)}).sort("created", -1).limit(10))
+
+    def report(self):
+        list(self._orders().aggregate([{"$match": {"created": {"$gt": time.time() - 3600}}},
+                                       {"$group": {"_id": "$status", "n": {"$sum": 1}, "total": {"$sum": "$amount"}}}]))
+
+    def update_status(self):
+        self._orders().update_one({"customer": self.rng.randint(1, 300)},
+                                  {"$set": {"status": self.rng.choice(self.statuses)}})
+
+    def count_orders(self):
+        self._orders().count_documents({"status": self.rng.choice(self.statuses)})
+
+    def purge(self):
+        self._orders().delete_many({"status": "cancelled", "created": {"$lt": time.time() - 600}})
+
+    def reconnect(self):
+        """Real applications open and close connections; this forces a fresh session."""
+        self.reset()
+        self.read_orders()
+
+
+NATIVE["mongo-orders"] = MongoWorkload
 PROFILES = sorted([*HTTP_PROFILES, *NATIVE])
 
 
