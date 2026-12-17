@@ -198,6 +198,44 @@ def build_schedule_batch8(seed: int, plan: dict[str, Any], base_key: str) -> lis
     return schedule
 
 
+# Batch 12: the plan states each image's 30 windows itself. Every slot is a scenario id and,
+# for a plan-driven window, the name of the plan cell that holds its command (one scenario can
+# have several cells, e.g. three different novel tools). Slots without a cell are the plain
+# normal windows and the batch 1-7 abnormals kept for continuity, run exactly as in batch 8.
+# The order is shuffled with the run's seed exactly as batches 1-8 shuffle theirs, and ground
+# truth comes from the plan's scenario catalog, fixed before the test phase starts.
+PLAN_SLOT_CELL_FIELDS = PLAN_CELL_FIELDS + ("cell", "targets", "target_kinds", "steps", "variant")
+
+
+def build_schedule_slots(seed: int, plan: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    """The schedule for one image from its "slots" in a batch 12 style plan."""
+    catalog, info = plan["scenarios"], plan["per_image"][key]
+    standard = {sid: (name, kind, gt) for sid, name, kind, gt in NORMAL + ABNORMAL}
+    slots = []
+    for slot in info["slots"]:
+        sid, cell_name = slot["scenario_id"], slot.get("cell")
+        if cell_name is None:
+            slots.append((sid, *standard[sid], None))
+            continue
+        cell = info["scenarios"][cell_name]
+        if not cell.get("available") or cell.get("scenario_id") != sid:
+            raise ValueError(f"{key}: slot {sid} names cell {cell_name}, which is not an available {sid} cell")
+        meta = catalog[sid]
+        slots.append((sid, meta["name"], meta["kind"], meta["ground_truth"],
+                      {"cell": cell_name, **{k: cell[k] for k in PLAN_SLOT_CELL_FIELDS if k in cell}}))
+    assert len(slots) == 30, len(slots)
+    order = list(range(30))
+    random.Random(seed).shuffle(order)
+    schedule = []
+    for i, j in enumerate(order):
+        sid, name, kind, gt, cell_fields = slots[j]
+        window = {"window_index": i, "scenario_id": sid, "scenario_name": name, "kind": kind, "ground_truth": gt}
+        if cell_fields is not None:
+            window["plan"] = cell_fields
+        schedule.append(window)
+    return schedule
+
+
 def baseline_binaries(baseline: dict[str, Any]) -> tuple[set[str], set[str]]:
     """The process names (with executable basenames) and executable paths a baseline learned."""
     dists = (baseline.get("features") or {}).get("categorical_distributions") or {}
@@ -248,19 +286,28 @@ def record_run_baseline_membership(schedule: list[dict[str, Any]], baseline: dic
 
 
 def schedule_for(recipe: dict[str, Any], seed: int, runtime_root: Path) -> tuple[list[dict[str, Any]], dict | None]:
-    """The run's schedule, plus a record of the scenario plan it came from (None for batches 1-7)."""
+    """The run's schedule, plus a record of the scenario plan it came from (None for batches 1-7).
+
+    Batch 8 and 9 recipes name their plan cell with "reuses" (the earlier run they repeat) and
+    get the batch 8 window mix. A batch 12 recipe names its own cell with "plan_key" (its images
+    have no earlier run), and its plan cell lists the image's 30 windows itself ("slots").
+    """
     if not recipe.get("scenario_plan"):
         return build_schedule(seed), None
     path = runtime_root / recipe["scenario_plan"]
     raw = path.read_bytes()
     plan = json.loads(raw)
-    base = recipe["reuses"]
+    base = recipe.get("reuses") or recipe["plan_key"]
     planned_tag = plan["per_image"][base]["tag"]
     if planned_tag != recipe["tag"]:
         raise ValueError(f"plan was made for {planned_tag}, recipe runs {recipe['tag']}")
     record = {"file": recipe["scenario_plan"], "sha256": hashlib.sha256(raw).hexdigest(),
-              "generated_at": plan.get("generated_at"), "reuses": base,
+              "generated_at": plan.get("generated_at"), "reuses": recipe.get("reuses"),
               "palette": plan["per_image"][base].get("palette")}
+    if "slots" in plan["per_image"][base]:
+        record["plan_key"] = base
+        return build_schedule_slots(seed, plan, base), record
+    record["reuses"] = base
     return build_schedule_batch8(seed, plan, base), record
 
 

@@ -1453,3 +1453,81 @@ for _key, _recipe in BATCH11_RECIPES.items():
     RECIPES[_key] = {**_recipe, "egress_sink": True}
 del _key, _recipe
 BATCH11_COREUTILS: list[str] = []
+
+# Batch 12: 30 new images (none in an earlier batch by key, digest or software version; all
+# downloaded with batches 11 to 14's set, artifacts/runtime-batch11-14) run with batch 8's
+# per-image scenario design made stronger, plus batch 9's workload and egress sink. As in
+# batch 8, the abnormal and hard-negative commands are chosen per image from what the image
+# was measured to run; unlike batch 8, these images have no earlier run, so their baselines
+# come from a learning-only pass (measure_batch12.py, outside the dataset). The plan
+# (plan_scenarios_batch12.py) states every image's 30 windows itself ("slots"), and the
+# recipe names its own cell in it with "plan_key", since there is no earlier run to "reuse".
+# Each recipe is an earlier, already-proven recipe of the same family with only the tag (and,
+# where the image needs it, the health or admin command) changed.
+BATCH12_PLAN_FILE = "batch12-scenario-plan.json"
+BATCH12_RECIPES = {
+    "nginx-1.21": _from("nginx-1.22", "nginx:1.21"),
+    "nginx-1.28": _from("nginx-1.22", "nginx:1.28"),
+    "httpd-2.4.48": _from("httpd-2.4.54", "httpd:2.4.48"),
+    "httpd-2.4.62": _from("httpd-2.4.54", "httpd:2.4.62"),
+    "caddy-2.8": _from("caddy-2.6", "caddy:2.8"),
+    "juice-shop-14": _from("juice-shop-13-b9", "bkimminich/juice-shop:v14.5.1"),
+    "mariadb-10.9": _from("mariadb-10.6", "mariadb:10.9"),
+    "mariadb-11.5": _from("mariadb-11.0", "mariadb:11.5"),
+    "mysql-9.1": _from("percona-8.0", "mysql:9.1"),
+    "percona-8.4": _from("percona-8.0", "percona/percona-server:8.4"),
+    "pgvector-pg14": _from("pgvector-pg18", "pgvector/pgvector:pg14"),
+    "timescaledb-pg17": _from("timescaledb-pg16", "timescale/timescaledb:latest-pg17"),
+    "psmdb-7.0": _from("mongo-8", "percona/percona-server-mongodb:7.0"),
+    "redis-7.2": _from("redis-7.0", "redis:7.2"),
+    "valkey-9": _from("valkey-7.2", "valkey/valkey:9"),
+    "dragonfly-1.27": _from("dragonfly-1.25", "docker.dragonflydb.io/dragonflydb/dragonfly:v1.27.0"),
+    "rabbitmq-3.11": _from("rabbitmq-3.12", "rabbitmq:3.11", health="rabbitmq-diagnostics -q check_port_connectivity"),
+    "rabbitmq-4.0": _from("rabbitmq-3.12", "rabbitmq:4.0", health="rabbitmq-diagnostics -q check_port_connectivity"),
+    "mosquitto-2.0.18": _from("mosquitto-2.0.15", "eclipse-mosquitto:2.0.18"),
+    "emqx-5.3": _from("emqx-b9", "emqx/emqx:5.3.2"),
+    "emqx-5.7": _from("emqx-b9", "emqx/emqx:5.7.2"),
+    "couchdb-3.4": _from("couchdb-3.3", "couchdb:3.4"),
+    "solr-9.6": _from("solr-8", "solr:9.6"),
+    "kong-3.6": _from("kong-3.4", "kong:3.6"),
+    "consul-1.18": _from("consul-1.15", "hashicorp/consul:1.18"),
+    "gitea-1.22": _from("gitea-1.21", "gitea/gitea:1.22"),
+    "forgejo-10": _from("forgejo-9", "codeberg.org/forgejo/forgejo:10"),
+    "grafana-11.4": _from("grafana-10.4", "grafana/grafana:11.4.0"),
+    "wordpress-6.2": _from("wordpress-6.4", "wordpress:6.2"),
+    "drupal-10.2": _from("drupal-10", "drupal:10.2"),
+    # reserves, like-for-like
+    "nginx-1.23": _from("nginx-1.22", "nginx:1.23"),
+    "httpd-2.4.57": _from("httpd-2.4.54", "httpd:2.4.57"),
+    "caddy-2.9": _from("caddy-2.6", "caddy:2.9"),
+    "mariadb-11.2": _from("mariadb-11.0", "mariadb:11.2"),
+    "mysql-9.2": _from("percona-8.0", "mysql:9.2"),
+    "pgvector-pg13": _from("pgvector-pg18", "pgvector/pgvector:pg13"),
+    "timescaledb-pg14": _from("timescaledb-pg16", "timescale/timescaledb:latest-pg14"),
+    "psmdb-6.0": _from("mongo-8", "percona/percona-server-mongodb:6.0"),
+    "emqx-5.6": _from("emqx-b9", "emqx/emqx:5.6.1"),
+    "solr-9.7": _from("solr-8", "solr:9.7"),
+    "kong-3.7": _from("kong-3.4", "kong:3.7"),
+    "consul-1.19": _from("consul-1.15", "hashicorp/consul:1.19"),
+    "gitea-1.23": _from("gitea-1.21", "gitea/gitea:1.23"),
+    "forgejo-11": _from("forgejo-9", "codeberg.org/forgejo/forgejo:11"),
+    "grafana-12.0": _from("grafana-10.4", "grafana/grafana:12.0.0"),
+    "wordpress-6.6": _from("wordpress-6.4", "wordpress:6.6"),
+}
+BATCH12_ORDER = [
+    "nginx-1.21", "mariadb-10.9", "grafana-11.4", "redis-7.2", "rabbitmq-3.11", "psmdb-7.0",
+    "httpd-2.4.48", "pgvector-pg14", "emqx-5.3", "gitea-1.22", "valkey-9", "couchdb-3.4",
+    "juice-shop-14", "mysql-9.1", "mosquitto-2.0.18", "kong-3.6", "dragonfly-1.27", "solr-9.6",
+    "caddy-2.8", "timescaledb-pg17", "rabbitmq-4.0", "forgejo-10", "consul-1.18", "wordpress-6.2",
+    "nginx-1.28", "percona-8.4", "emqx-5.7", "drupal-10.2", "httpd-2.4.62", "mariadb-11.5",
+]
+BATCH12_RESERVES = ["nginx-1.23", "httpd-2.4.57", "caddy-2.9", "mariadb-11.2", "mysql-9.2", "pgvector-pg13",
+                    "timescaledb-pg14", "psmdb-6.0", "emqx-5.6", "solr-9.7", "kong-3.7", "consul-1.19",
+                    "gitea-1.23", "forgejo-11", "grafana-12.0", "wordpress-6.6"]
+assert not set(BATCH12_RECIPES) & set(RECIPES), set(BATCH12_RECIPES) & set(RECIPES)
+assert set(BATCH12_ORDER) | set(BATCH12_RESERVES) == set(BATCH12_RECIPES)
+assert len(BATCH12_ORDER) == 30 and len(set(BATCH12_ORDER)) == 30
+for _key, _recipe in BATCH12_RECIPES.items():
+    RECIPES[_key] = {**_recipe, "egress_sink": True, "scenario_plan": BATCH12_PLAN_FILE, "plan_key": _key}
+del _key, _recipe
+BATCH12_COREUTILS: list[str] = []

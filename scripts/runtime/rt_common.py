@@ -26,7 +26,7 @@ BATCH = os.environ.get("PORYGON_RT_BATCH") or "batch1"
 RAW_ROOT = Path(os.environ.get("PORYGON_RT_RAW_ROOT") or RUNTIME_ROOT / "raw")  # override only for smoke tests
 # Override only for smoke tests and recipe checks, whose output stays outside datasets/.
 RUN_LOG = Path(os.environ.get("PORYGON_RT_RUN_LOG") or RUNTIME_ROOT / "run-log.jsonl")
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = os.environ.get("PORYGON_RT_API_URL") or "http://127.0.0.1:8000"  # api_bridge.py sets this from batch 12 on
 LABEL = "porygon.runtime"
 PLATFORM = "linux/arm64"
 RELAY_IMAGE = "nginxinc/nginx-unprivileged:1.29.3-alpine-slim"
