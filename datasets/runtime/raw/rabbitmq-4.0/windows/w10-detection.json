@@ -1,0 +1,1299 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.063557137859,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939"
+    ],
+    "created_at": "2026-12-17T10:11:45.067091Z",
+    "detection_run_id": "23e21f3c-c0bf-4019-8e5a-c7d46b3db64b",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:05.029933+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "58660d2dc6696e581bd38f3fd5ca094924b2a6f68e5076613e9a9fd54fa6a666",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:05.033856+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "483dd3441a0524c5bdf36dafc8dac72d05b866626f0c129165aeec3832cefd63",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+          "executable": "/usr/bin/perl",
+          "parent_executable": "/usr/bin/dash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "9caf57347198ee497d592ed2d79b91879e07f6c55b811aae5ecb8a63dd78172b",
+              "executable": "/usr/bin/perl",
+              "occurred_at": "2026-12-17T10:10:05.062856+00:00",
+              "parent_executable": "/usr/bin/dash"
+            },
+            {
+              "event_id": "9bd0a71027c05d6f9e3d062e1d6ca9ec9c6b968f54147b3ff29cd3327f7aa09c",
+              "executable": "/usr/bin/dash",
+              "occurred_at": "2026-12-17T10:10:05.060450+00:00",
+              "parent_executable": "/usr/bin/runc"
+            }
+          ],
+          "process_name": "perl",
+          "raw_executable": "/usr/bin/perl",
+          "raw_parent_executable": "/usr/bin/dash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-17T10:10:05.062856+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "9caf57347198ee497d592ed2d79b91879e07f6c55b811aae5ecb8a63dd78172b",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:05.131254+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "ce63899039d337d2c68ff9b8e4988bf5c3aae3249cc105a71c9ba5c9d14ac65c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:06.910188+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3117c9259c0d5f95c11ac16cad2e0108c5227c195c1a7f05dcbb1809d3011eb6",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:06.910315+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5e6c3fd6577ed0a78d338a86b71f8090ab6f5d5c2c17ba10e1611f599782bde7",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:07.287787+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2a1ba93aec2f55c138fd660bc95664c5a84c7e6e78db1084bb36b42248736c7a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:17.289168+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "fdd3f499da0b92eee2299370c7690ed1f5868227c1d852d1adfd1a02d31fa162",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:17.289361+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "ccee5cf3270b2dde342518658348d56ff443a5b464ef2439cc728c40e0606979",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:17.540763+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2a27ee3cd9ee9d17cb4753a4e44bf6c2e4d7237ac82e03ff13c2267bf0cd7659",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:27.541371+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "6140924bf10a9a1a75f1807fb129e8a62851390e077528d73169b7b5f5e6ed49",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:27.541453+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "fabeb35461b80ee7509a58c349fff75de60f4142840762f33e80e86904e1e270",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:27.771309+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e9228412a35043bb01ae427a62abefa6f09199b20d1414e656586a2991101eb0",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:37.761216+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e501ac6299754944e00e455364b75da033146ffbcc83bfe1cd5530b94de7a9ba",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:37.761370+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "875eda58fec5b5b2037fb1aecb5bc16409f408fb4dc0faac11d168550dd4b282",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:38.017135+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b30564285e56f9a488d56a833fbf5f96738ea8c63f204bc46170066a31f533d0",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:48.021333+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f9fd5cc991a8852f349c8cca8539bf2312897b205a76f032c3cb2ed2d8567b62",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:48.021400+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "4434b476f965d4ab2e9ad8c80d80f8b9a41ff8a87c10bdb5ddc3c08e816d6f3c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:48.282056+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "38a588dd8e326d312ca0d04971d1acc62cdadc2eb8edc9d2d0d03fb47f90f218",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:58.285833+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "14b423672bb69c41aa2ea2cdc5c1648ba549b76950b919be79db8a5a18e7ba55",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:58.285977+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "6b642efca9dde4a26b270d51d44b1bfa44ea3515f42eda1ec23e17203cff6e01",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "rabbitmq-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T10:10:58.514072+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "7600440d41790ea10795ab2a16c497218872629b8b774a3a303dfb85e4877f69",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-17T10:10:05.029933Z",
+    "image_digest": "rabbitmq@sha256:be0331a99204affcbca534d42a364014a06cd8787c8d2cd85f44251d6bad3ae8",
+    "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+    "last_seen_at": "2026-12-17T10:10:58.514072Z",
+    "score_id": "e166181a-cca6-4a57-9fa3-77da00b59dcb",
+    "severity_level": "medium",
+    "severity_score": 0.438244998251,
+    "status": "open",
+    "summary": "1 incident-eligible rule match(es) correlated for rabbitmq@sha256:be0331a99204affcbca534d42a364014a06cd8787c8d2cd85f44251d6bad3ae8.",
+    "title": "Previously Unseen Non-Shell Executable in rabbitmq",
+    "updated_at": "2026-12-17T10:11:45.067091Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-17T10:11:45.067091Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "rabbitmq@sha256:be0331a99204affcbca534d42a364014a06cd8787c8d2cd85f44251d6bad3ae8",
+    "incident_created": true,
+    "matches_count": 22,
+    "result": {
+      "anomaly_score": 0.063557137859,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:05.029933+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "58660d2dc6696e581bd38f3fd5ca094924b2a6f68e5076613e9a9fd54fa6a666",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:05.033856+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "483dd3441a0524c5bdf36dafc8dac72d05b866626f0c129165aeec3832cefd63",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+            "executable": "/usr/bin/perl",
+            "parent_executable": "/usr/bin/dash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "9caf57347198ee497d592ed2d79b91879e07f6c55b811aae5ecb8a63dd78172b",
+                "executable": "/usr/bin/perl",
+                "occurred_at": "2026-12-17T10:10:05.062856+00:00",
+                "parent_executable": "/usr/bin/dash"
+              },
+              {
+                "event_id": "9bd0a71027c05d6f9e3d062e1d6ca9ec9c6b968f54147b3ff29cd3327f7aa09c",
+                "executable": "/usr/bin/dash",
+                "occurred_at": "2026-12-17T10:10:05.060450+00:00",
+                "parent_executable": "/usr/bin/runc"
+              }
+            ],
+            "process_name": "perl",
+            "raw_executable": "/usr/bin/perl",
+            "raw_parent_executable": "/usr/bin/dash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-17T10:10:05.062856+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "9caf57347198ee497d592ed2d79b91879e07f6c55b811aae5ecb8a63dd78172b",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:05.131254+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "ce63899039d337d2c68ff9b8e4988bf5c3aae3249cc105a71c9ba5c9d14ac65c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:06.910188+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3117c9259c0d5f95c11ac16cad2e0108c5227c195c1a7f05dcbb1809d3011eb6",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:06.910315+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5e6c3fd6577ed0a78d338a86b71f8090ab6f5d5c2c17ba10e1611f599782bde7",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:07.287787+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2a1ba93aec2f55c138fd660bc95664c5a84c7e6e78db1084bb36b42248736c7a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:17.289168+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "fdd3f499da0b92eee2299370c7690ed1f5868227c1d852d1adfd1a02d31fa162",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:17.289361+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "ccee5cf3270b2dde342518658348d56ff443a5b464ef2439cc728c40e0606979",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:17.540763+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2a27ee3cd9ee9d17cb4753a4e44bf6c2e4d7237ac82e03ff13c2267bf0cd7659",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:27.541371+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "6140924bf10a9a1a75f1807fb129e8a62851390e077528d73169b7b5f5e6ed49",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:27.541453+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "fabeb35461b80ee7509a58c349fff75de60f4142840762f33e80e86904e1e270",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:27.771309+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e9228412a35043bb01ae427a62abefa6f09199b20d1414e656586a2991101eb0",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:37.761216+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e501ac6299754944e00e455364b75da033146ffbcc83bfe1cd5530b94de7a9ba",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:37.761370+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "875eda58fec5b5b2037fb1aecb5bc16409f408fb4dc0faac11d168550dd4b282",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:38.017135+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b30564285e56f9a488d56a833fbf5f96738ea8c63f204bc46170066a31f533d0",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:48.021333+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f9fd5cc991a8852f349c8cca8539bf2312897b205a76f032c3cb2ed2d8567b62",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:48.021400+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "4434b476f965d4ab2e9ad8c80d80f8b9a41ff8a87c10bdb5ddc3c08e816d6f3c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:48.282056+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "38a588dd8e326d312ca0d04971d1acc62cdadc2eb8edc9d2d0d03fb47f90f218",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:58.285833+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "14b423672bb69c41aa2ea2cdc5c1648ba549b76950b919be79db8a5a18e7ba55",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:58.285977+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "6b642efca9dde4a26b270d51d44b1bfa44ea3515f42eda1ec23e17203cff6e01",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "152c4dd59f7ed9ff07bcff15f65c2799acfab192451c28db27f04699c89a9939",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "rabbitmq-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T10:10:58.514072+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "7600440d41790ea10795ab2a16c497218872629b8b774a3a303dfb85e4877f69",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 1,
+        "informational_matches": 21,
+        "process_events": 98,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "medium",
+      "severity_score": 0.438244998251,
+      "status": "incident_created",
+      "summary": "1 incident-eligible rule match(es) correlated for rabbitmq@sha256:be0331a99204affcbca534d42a364014a06cd8787c8d2cd85f44251d6bad3ae8.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "23e21f3c-c0bf-4019-8e5a-c7d46b3db64b",
+    "run_key": "2eec6f039f535cefcb67fb2d6bf8ae065f762c960e1eb86125c0eda5d47ea9e0",
+    "score_id": "e166181a-cca6-4a57-9fa3-77da00b59dcb",
+    "status": "incident_created",
+    "window_end": "2026-12-17T10:11:00Z",
+    "window_start": "2026-12-17T10:10:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "0209e558-4756-4b70-bb2c-5566f475658c",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:05.029933Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "58660d2dc6696e581bd38f3fd5ca094924b2a6f68e5076613e9a9fd54fa6a666",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "5d2df980-5df2-49d5-adc4-5184cfda8aa6",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:05.033856Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "483dd3441a0524c5bdf36dafc8dac72d05b866626f0c129165aeec3832cefd63",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+        "executable": "/usr/bin/perl",
+        "parent_executable": "/usr/bin/dash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "9caf57347198ee497d592ed2d79b91879e07f6c55b811aae5ecb8a63dd78172b",
+            "executable": "/usr/bin/perl",
+            "occurred_at": "2026-12-17T10:10:05.062856+00:00",
+            "parent_executable": "/usr/bin/dash"
+          },
+          {
+            "event_id": "9bd0a71027c05d6f9e3d062e1d6ca9ec9c6b968f54147b3ff29cd3327f7aa09c",
+            "executable": "/usr/bin/dash",
+            "occurred_at": "2026-12-17T10:10:05.060450+00:00",
+            "parent_executable": "/usr/bin/runc"
+          }
+        ],
+        "process_name": "perl",
+        "raw_executable": "/usr/bin/perl",
+        "raw_parent_executable": "/usr/bin/dash"
+      },
+      "evidence_id": "a74ed558-d6bb-4b23-9e0f-6629ab339538",
+      "evidence_type": "execution",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:05.062856Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 3,
+      "source_id": "9caf57347198ee497d592ed2d79b91879e07f6c55b811aae5ecb8a63dd78172b",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "89b7c459-49e6-425b-92e9-eb8e1b54d4e4",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:05.131254Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 4,
+      "source_id": "ce63899039d337d2c68ff9b8e4988bf5c3aae3249cc105a71c9ba5c9d14ac65c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "c99dc83e-c4ea-4232-9102-cebd8267778f",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:06.910188Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 5,
+      "source_id": "3117c9259c0d5f95c11ac16cad2e0108c5227c195c1a7f05dcbb1809d3011eb6",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "f0f41463-7fe6-4d30-931f-fc11a233c295",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:06.910315Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 6,
+      "source_id": "5e6c3fd6577ed0a78d338a86b71f8090ab6f5d5c2c17ba10e1611f599782bde7",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "b33f5998-2e0e-428f-bda6-bcd4ace9b11f",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:07.287787Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 7,
+      "source_id": "2a1ba93aec2f55c138fd660bc95664c5a84c7e6e78db1084bb36b42248736c7a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "55d2b66c-9a9d-49f2-9801-26b3473aaac7",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:17.289168Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 8,
+      "source_id": "fdd3f499da0b92eee2299370c7690ed1f5868227c1d852d1adfd1a02d31fa162",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "054ea152-709f-42ee-9027-f655699c22e3",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:17.289361Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 9,
+      "source_id": "ccee5cf3270b2dde342518658348d56ff443a5b464ef2439cc728c40e0606979",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "9ec4429b-2e0e-446a-ba96-81b98e5ffd6c",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:17.540763Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "2a27ee3cd9ee9d17cb4753a4e44bf6c2e4d7237ac82e03ff13c2267bf0cd7659",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "064d058a-aca4-4644-8d21-c81886da6a4c",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:27.541371Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "6140924bf10a9a1a75f1807fb129e8a62851390e077528d73169b7b5f5e6ed49",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "6395c431-2386-468d-9071-29a0ff3a621c",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:27.541453Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "fabeb35461b80ee7509a58c349fff75de60f4142840762f33e80e86904e1e270",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "6b4e9252-670d-425f-8747-bf17c6fa2e05",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:27.771309Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "e9228412a35043bb01ae427a62abefa6f09199b20d1414e656586a2991101eb0",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "b1c28a89-3144-4b87-8dfb-d76bcc2e94ae",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:37.761216Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "e501ac6299754944e00e455364b75da033146ffbcc83bfe1cd5530b94de7a9ba",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "7485dc4f-d1f2-4ae4-83de-df9d036427fa",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:37.761370Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "875eda58fec5b5b2037fb1aecb5bc16409f408fb4dc0faac11d168550dd4b282",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "f9a27340-bfcf-4eb1-bcb9-b314dd86a198",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:38.017135Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "b30564285e56f9a488d56a833fbf5f96738ea8c63f204bc46170066a31f533d0",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "80c0679e-4f3c-47ac-8e10-91898a6798ab",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:48.021333Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "f9fd5cc991a8852f349c8cca8539bf2312897b205a76f032c3cb2ed2d8567b62",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "26ebe0aa-8a10-4d5e-9762-25847bf28145",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:48.021400Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "4434b476f965d4ab2e9ad8c80d80f8b9a41ff8a87c10bdb5ddc3c08e816d6f3c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "a4c30663-ff0b-4a84-9d48-9ee5c373fa2d",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:48.282056Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "38a588dd8e326d312ca0d04971d1acc62cdadc2eb8edc9d2d0d03fb47f90f218",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "9dae9eb9-44b1-43dd-b0d1-2871e5836c86",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:58.285833Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "14b423672bb69c41aa2ea2cdc5c1648ba549b76950b919be79db8a5a18e7ba55",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c rabbitmq-diagnostics -q check_port_connectivity"
+      },
+      "evidence_id": "4c987a8b-bd92-4fe1-a0e1-774dd97e6caa",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:58.285977Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "6b642efca9dde4a26b270d51d44b1bfa44ea3515f42eda1ec23e17203cff6e01",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "action": "exec_die",
+        "command": "rabbitmq-server"
+      },
+      "evidence_id": "665f62a7-d38e-4fb3-bf78-5422af91d399",
+      "evidence_type": "container-control",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:10:58.514072Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "7600440d41790ea10795ab2a16c497218872629b8b774a3a303dfb85e4877f69",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T10:11:45.067091Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "995457f2-0b1b-4c33-bd08-c60275bbb5ea",
+        "profile_version": 2,
+        "score_band": "baseline_like",
+        "total_score": 0.063557137859
+      },
+      "evidence_id": "1b3dc6a5-5a08-49fd-964b-02520dd096da",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "2b20a9cb-6854-499d-87ae-5e9c0ff7d70b",
+      "occurred_at": "2026-12-17T10:11:00Z",
+      "rule_id": null,
+      "sequence_no": 23,
+      "source_id": "e166181a-cca6-4a57-9fa3-77da00b59dcb",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.064 (baseline_like)."
+    }
+  ]
+}

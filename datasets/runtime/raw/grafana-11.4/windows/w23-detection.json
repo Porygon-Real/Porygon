@@ -1,0 +1,1875 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.151273762517,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6"
+    ],
+    "created_at": "2026-12-17T06:14:45.054341Z",
+    "detection_run_id": "7adc3435-c312-4236-bc24-afb66ef08a6e",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c id; ls -la /root; head -n 5 /proc/1/status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:05.042054+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "27284fc6c507ce2eb79543fe2296e74e5487136e5cf2990e2994a8720b2955a4",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c id; ls -la /root; head -n 5 /proc/1/status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:05.047285+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a3704a9fb8ed66f3d90e259e2ae60a3681c4bff0cd76a9a9f9713768c5171ee0",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "privilege",
+        "confidence_weight": 0.9,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+        "details": {
+          "executable": "sh",
+          "parent_event_id": null,
+          "process_chain": [
+            {
+              "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+              "executable": "sh",
+              "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "sh",
+          "raw_executable": "/bin/busybox",
+          "user_uid": 0
+        },
+        "incident_eligible": true,
+        "name": "Novel Root Process",
+        "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+        "rule_id": "POR-DET-003",
+        "severity_weight": 0.78,
+        "source_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+        "source_type": "process_event",
+        "summary": "UID 0 process sh was absent from the baseline user set."
+      },
+      {
+        "category": "privilege",
+        "confidence_weight": 0.9,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+        "details": {
+          "executable": "id",
+          "parent_event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+          "process_chain": [
+            {
+              "event_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+              "executable": "id",
+              "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+              "parent_executable": "sh"
+            },
+            {
+              "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+              "executable": "sh",
+              "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "id",
+          "raw_executable": "/bin/busybox",
+          "user_uid": 0
+        },
+        "incident_eligible": true,
+        "name": "Novel Root Process",
+        "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+        "rule_id": "POR-DET-003",
+        "severity_weight": 0.78,
+        "source_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+        "source_type": "process_event",
+        "summary": "UID 0 process id was absent from the baseline user set."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "id",
+          "executable": "id",
+          "parent_executable": "sh",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+              "executable": "id",
+              "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+              "parent_executable": "sh"
+            },
+            {
+              "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+              "executable": "sh",
+              "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "id",
+          "raw_executable": "/bin/busybox",
+          "raw_parent_executable": "/bin/busybox"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable id executed."
+      },
+      {
+        "category": "privilege",
+        "confidence_weight": 0.9,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+        "details": {
+          "executable": "ls",
+          "parent_event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+          "process_chain": [
+            {
+              "event_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+              "executable": "ls",
+              "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+              "parent_executable": "sh"
+            },
+            {
+              "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+              "executable": "sh",
+              "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "ls",
+          "raw_executable": "/bin/busybox",
+          "user_uid": 0
+        },
+        "incident_eligible": true,
+        "name": "Novel Root Process",
+        "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+        "rule_id": "POR-DET-003",
+        "severity_weight": 0.78,
+        "source_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+        "source_type": "process_event",
+        "summary": "UID 0 process ls was absent from the baseline user set."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "ls -la /root",
+          "executable": "ls",
+          "parent_executable": "sh",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+              "executable": "ls",
+              "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+              "parent_executable": "sh"
+            },
+            {
+              "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+              "executable": "sh",
+              "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "ls",
+          "raw_executable": "/bin/busybox",
+          "raw_parent_executable": "/bin/busybox"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable ls executed."
+      },
+      {
+        "category": "privilege",
+        "confidence_weight": 0.9,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+        "details": {
+          "executable": "head",
+          "parent_event_id": null,
+          "process_chain": [
+            {
+              "event_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+              "executable": "head",
+              "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "head",
+          "raw_executable": "/bin/busybox",
+          "user_uid": 0
+        },
+        "incident_eligible": true,
+        "name": "Novel Root Process",
+        "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+        "rule_id": "POR-DET-003",
+        "severity_weight": 0.78,
+        "source_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+        "source_type": "process_event",
+        "summary": "UID 0 process head was absent from the baseline user set."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "head -n 5 /proc/1/status",
+          "executable": "head",
+          "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+          "parent_name": "containerd-shim",
+          "process_chain": [
+            {
+              "event_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+              "executable": "head",
+              "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "head",
+          "raw_executable": "/bin/busybox",
+          "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable head executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:05.076321+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "1f50be8f2ff8a5ca8e8cc0d52b513baa92a63869c4206fe8cf53cb2cac99e2bd",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:06.336020+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b7a271aafebfa5234c563804aeb6e7170e6941cfb5323aeb05d4c63948b69322",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:06.336183+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "75c88b61c0578aa637235dc784ed3b02de375f2da7f601d6f7cec395a1a13358",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:06.365226+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9919b367dbb9efae9fb066144c5bce5d7ae5c13fdef5a5ae3da135c9a569929e",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:16.367195+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "0321c8e56bb6e7849a890dada004e99d2033118fa2250d16f809a8620f6980a1",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:16.367903+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "29952ab9e73cc4dc0167fc07b74be32c30951f633b495bc8304de4099afc7399",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:16.401966+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d0c2e9c06606cc73354e6182a664b65b6a11bae0343d6276188cb08e43e9f0c5",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:26.406348+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "501f0d586e0e9ea2eff5b55828accbd433530119118f6d8936f12412889668bf",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:26.406660+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "eeb76a84fdddd2fb3fbbc571b137080c9bc68acf4037a8e4cd5ff3c2cd97b889",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:26.438735+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "74d24183c9fbc140b2dbd591c10a82cbfe101924ff51c39f8c54a17042e1afff",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:36.442780+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5eb8e8c919348f9bb67366530ef541822d7ae398f314befde10f6ac375d0f1c0",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:36.443138+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d71f9b59a10feb3356cc77939cd775f3e5f91a873a27de6cb90cceafcb987540",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:36.480746+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "765ff464607f9cca2056d406ef56d6c24dc3dd0841fd06abceac5e8f3b5c2eee",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:46.482289+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d4cc222bce8a15630d92f82a7729d2fcc5d1187afee3b8e57ede3f54086f46ef",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:46.482373+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3cf299ea29059e12cd94cf9a8924a7f13ce2c634b8d538c3b367d3b16c1dc7d2",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:46.509829+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "18bce33acc781c35c4542a34d693c08c7d1d55888f2929ca17e9506701be2d26",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:56.510923+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "425a15e584b2c78a522caf7c2ff3f5fad6c90ef52f102f9b324602a74965e626",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:56.511253+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9ed389457d7fcba2c2459431c85ff3ae88bb8c44780f83625b1e33a2b0882938",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": null
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T06:13:56.550886+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c457dc706b4cb1ba91d71eb3a9d0064eb2851635246306581176beaa70352650",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-17T06:13:05.042054Z",
+    "image_digest": "grafana/grafana@sha256:d8ea37798ccc41061a62ab080f2676dda6bf7815558499f901bdb0f533a456fb",
+    "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+    "last_seen_at": "2026-12-17T06:13:56.550886Z",
+    "score_id": "8ea611e4-a30f-4b7d-95c8-cf2ebaeba4c5",
+    "severity_level": "high",
+    "severity_score": 0.679945816881,
+    "status": "open",
+    "summary": "7 incident-eligible rule match(es) correlated for grafana/grafana@sha256:d8ea37798ccc41061a62ab080f2676dda6bf7815558499f901bdb0f533a456fb.",
+    "title": "Novel Root Process in grafana/grafana",
+    "updated_at": "2026-12-17T06:14:45.054341Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-17T06:14:45.054341Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "grafana/grafana@sha256:d8ea37798ccc41061a62ab080f2676dda6bf7815558499f901bdb0f533a456fb",
+    "incident_created": true,
+    "matches_count": 28,
+    "result": {
+      "anomaly_score": 0.151273762517,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c id; ls -la /root; head -n 5 /proc/1/status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:05.042054+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "27284fc6c507ce2eb79543fe2296e74e5487136e5cf2990e2994a8720b2955a4",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c id; ls -la /root; head -n 5 /proc/1/status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:05.047285+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a3704a9fb8ed66f3d90e259e2ae60a3681c4bff0cd76a9a9f9713768c5171ee0",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "privilege",
+          "confidence_weight": 0.9,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+          "details": {
+            "executable": "sh",
+            "parent_event_id": null,
+            "process_chain": [
+              {
+                "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+                "executable": "sh",
+                "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "sh",
+            "raw_executable": "/bin/busybox",
+            "user_uid": 0
+          },
+          "incident_eligible": true,
+          "name": "Novel Root Process",
+          "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+          "rule_id": "POR-DET-003",
+          "severity_weight": 0.78,
+          "source_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+          "source_type": "process_event",
+          "summary": "UID 0 process sh was absent from the baseline user set."
+        },
+        {
+          "category": "privilege",
+          "confidence_weight": 0.9,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+          "details": {
+            "executable": "id",
+            "parent_event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "process_chain": [
+              {
+                "event_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+                "executable": "id",
+                "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+                "parent_executable": "sh"
+              },
+              {
+                "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+                "executable": "sh",
+                "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "id",
+            "raw_executable": "/bin/busybox",
+            "user_uid": 0
+          },
+          "incident_eligible": true,
+          "name": "Novel Root Process",
+          "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+          "rule_id": "POR-DET-003",
+          "severity_weight": 0.78,
+          "source_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+          "source_type": "process_event",
+          "summary": "UID 0 process id was absent from the baseline user set."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "id",
+            "executable": "id",
+            "parent_executable": "sh",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+                "executable": "id",
+                "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+                "parent_executable": "sh"
+              },
+              {
+                "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+                "executable": "sh",
+                "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "id",
+            "raw_executable": "/bin/busybox",
+            "raw_parent_executable": "/bin/busybox"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable id executed."
+        },
+        {
+          "category": "privilege",
+          "confidence_weight": 0.9,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+          "details": {
+            "executable": "ls",
+            "parent_event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "process_chain": [
+              {
+                "event_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+                "executable": "ls",
+                "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+                "parent_executable": "sh"
+              },
+              {
+                "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+                "executable": "sh",
+                "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "ls",
+            "raw_executable": "/bin/busybox",
+            "user_uid": 0
+          },
+          "incident_eligible": true,
+          "name": "Novel Root Process",
+          "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+          "rule_id": "POR-DET-003",
+          "severity_weight": 0.78,
+          "source_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+          "source_type": "process_event",
+          "summary": "UID 0 process ls was absent from the baseline user set."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "ls -la /root",
+            "executable": "ls",
+            "parent_executable": "sh",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+                "executable": "ls",
+                "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+                "parent_executable": "sh"
+              },
+              {
+                "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+                "executable": "sh",
+                "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "ls",
+            "raw_executable": "/bin/busybox",
+            "raw_parent_executable": "/bin/busybox"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable ls executed."
+        },
+        {
+          "category": "privilege",
+          "confidence_weight": 0.9,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A UID 0 process executed although UID 0 was absent from the baseline.",
+          "details": {
+            "executable": "head",
+            "parent_event_id": null,
+            "process_chain": [
+              {
+                "event_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+                "executable": "head",
+                "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "head",
+            "raw_executable": "/bin/busybox",
+            "user_uid": 0
+          },
+          "incident_eligible": true,
+          "name": "Novel Root Process",
+          "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+          "rule_id": "POR-DET-003",
+          "severity_weight": 0.78,
+          "source_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+          "source_type": "process_event",
+          "summary": "UID 0 process head was absent from the baseline user set."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "head -n 5 /proc/1/status",
+            "executable": "head",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+            "parent_name": "containerd-shim",
+            "process_chain": [
+              {
+                "event_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+                "executable": "head",
+                "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "head",
+            "raw_executable": "/bin/busybox",
+            "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable head executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:05.076321+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "1f50be8f2ff8a5ca8e8cc0d52b513baa92a63869c4206fe8cf53cb2cac99e2bd",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:06.336020+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b7a271aafebfa5234c563804aeb6e7170e6941cfb5323aeb05d4c63948b69322",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:06.336183+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "75c88b61c0578aa637235dc784ed3b02de375f2da7f601d6f7cec395a1a13358",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:06.365226+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9919b367dbb9efae9fb066144c5bce5d7ae5c13fdef5a5ae3da135c9a569929e",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:16.367195+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "0321c8e56bb6e7849a890dada004e99d2033118fa2250d16f809a8620f6980a1",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:16.367903+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "29952ab9e73cc4dc0167fc07b74be32c30951f633b495bc8304de4099afc7399",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:16.401966+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d0c2e9c06606cc73354e6182a664b65b6a11bae0343d6276188cb08e43e9f0c5",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:26.406348+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "501f0d586e0e9ea2eff5b55828accbd433530119118f6d8936f12412889668bf",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:26.406660+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "eeb76a84fdddd2fb3fbbc571b137080c9bc68acf4037a8e4cd5ff3c2cd97b889",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:26.438735+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "74d24183c9fbc140b2dbd591c10a82cbfe101924ff51c39f8c54a17042e1afff",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:36.442780+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5eb8e8c919348f9bb67366530ef541822d7ae398f314befde10f6ac375d0f1c0",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:36.443138+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d71f9b59a10feb3356cc77939cd775f3e5f91a873a27de6cb90cceafcb987540",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:36.480746+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "765ff464607f9cca2056d406ef56d6c24dc3dd0841fd06abceac5e8f3b5c2eee",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:46.482289+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d4cc222bce8a15630d92f82a7729d2fcc5d1187afee3b8e57ede3f54086f46ef",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:46.482373+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3cf299ea29059e12cd94cf9a8924a7f13ce2c634b8d538c3b367d3b16c1dc7d2",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:46.509829+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "18bce33acc781c35c4542a34d693c08c7d1d55888f2929ca17e9506701be2d26",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:56.510923+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "425a15e584b2c78a522caf7c2ff3f5fad6c90ef52f102f9b324602a74965e626",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:56.511253+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9ed389457d7fcba2c2459431c85ff3ae88bb8c44780f83625b1e33a2b0882938",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "18a07ca05466467dfc2de599b4a36b362fe73dd73da4e87858004ac75c3aeaf6",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": null
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T06:13:56.550886+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c457dc706b4cb1ba91d71eb3a9d0064eb2851635246306581176beaa70352650",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 7,
+        "informational_matches": 21,
+        "process_events": 16,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "high",
+      "severity_score": 0.679945816881,
+      "status": "incident_created",
+      "summary": "7 incident-eligible rule match(es) correlated for grafana/grafana@sha256:d8ea37798ccc41061a62ab080f2676dda6bf7815558499f901bdb0f533a456fb.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "7adc3435-c312-4236-bc24-afb66ef08a6e",
+    "run_key": "5d01f8a7f8c5fefec8f88a505862131a5453655c30e338b81ad0825a099957c3",
+    "score_id": "8ea611e4-a30f-4b7d-95c8-cf2ebaeba4c5",
+    "status": "incident_created",
+    "window_end": "2026-12-17T06:14:00Z",
+    "window_start": "2026-12-17T06:13:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c id; ls -la /root; head -n 5 /proc/1/status"
+      },
+      "evidence_id": "0dd97572-c708-4014-988d-e6ed15bc02ea",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.042054Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "27284fc6c507ce2eb79543fe2296e74e5487136e5cf2990e2994a8720b2955a4",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c id; ls -la /root; head -n 5 /proc/1/status"
+      },
+      "evidence_id": "3e796a9c-c990-4479-84c9-d151e9f041fc",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.047285Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "a3704a9fb8ed66f3d90e259e2ae60a3681c4bff0cd76a9a9f9713768c5171ee0",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "executable": "sh",
+        "parent_event_id": null,
+        "process_chain": [
+          {
+            "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "executable": "sh",
+            "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "sh",
+        "raw_executable": "/bin/busybox",
+        "user_uid": 0
+      },
+      "evidence_id": "08068ce6-b0fe-4786-96e5-3bf98b5aa416",
+      "evidence_type": "privilege",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.063669Z",
+      "rule_id": "POR-DET-003",
+      "sequence_no": 3,
+      "source_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+      "source_type": "process_event",
+      "summary": "UID 0 process sh was absent from the baseline user set."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "executable": "id",
+        "parent_event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+        "process_chain": [
+          {
+            "event_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+            "executable": "id",
+            "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+            "parent_executable": "sh"
+          },
+          {
+            "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "executable": "sh",
+            "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "id",
+        "raw_executable": "/bin/busybox",
+        "user_uid": 0
+      },
+      "evidence_id": "c4d2982e-ea8a-439c-b530-41875e0a97e6",
+      "evidence_type": "privilege",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.064214Z",
+      "rule_id": "POR-DET-003",
+      "sequence_no": 4,
+      "source_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+      "source_type": "process_event",
+      "summary": "UID 0 process id was absent from the baseline user set."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "command_line": "id",
+        "executable": "id",
+        "parent_executable": "sh",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+            "executable": "id",
+            "occurred_at": "2026-12-17T06:13:05.064214+00:00",
+            "parent_executable": "sh"
+          },
+          {
+            "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "executable": "sh",
+            "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "id",
+        "raw_executable": "/bin/busybox",
+        "raw_parent_executable": "/bin/busybox"
+      },
+      "evidence_id": "5ec06439-68b0-42e0-9559-3b8478ed12be",
+      "evidence_type": "execution",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.064214Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 5,
+      "source_id": "6cef8b08769b2b204b92333aafa8efaae6d95ff0d1a3a330c8ae144d3a4fae31",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable id executed."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "executable": "ls",
+        "parent_event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+        "process_chain": [
+          {
+            "event_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+            "executable": "ls",
+            "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+            "parent_executable": "sh"
+          },
+          {
+            "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "executable": "sh",
+            "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "ls",
+        "raw_executable": "/bin/busybox",
+        "user_uid": 0
+      },
+      "evidence_id": "9f0c0ad3-d3cb-4c57-b2cf-55a6122fc73b",
+      "evidence_type": "privilege",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.064797Z",
+      "rule_id": "POR-DET-003",
+      "sequence_no": 6,
+      "source_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+      "source_type": "process_event",
+      "summary": "UID 0 process ls was absent from the baseline user set."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "command_line": "ls -la /root",
+        "executable": "ls",
+        "parent_executable": "sh",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+            "executable": "ls",
+            "occurred_at": "2026-12-17T06:13:05.064797+00:00",
+            "parent_executable": "sh"
+          },
+          {
+            "event_id": "6363558f24a25769a1fd1f1b4891d04d5af988d854934f6ff478ed6810ccaff1",
+            "executable": "sh",
+            "occurred_at": "2026-12-17T06:13:05.063669+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "ls",
+        "raw_executable": "/bin/busybox",
+        "raw_parent_executable": "/bin/busybox"
+      },
+      "evidence_id": "b67c8c80-9460-4752-b1e6-3f3e52a58a22",
+      "evidence_type": "execution",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.064797Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 7,
+      "source_id": "5b807d348680698f723ffe3115a99d6b0b3ec55895cdfbd3067683605e080154",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable ls executed."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "executable": "head",
+        "parent_event_id": null,
+        "process_chain": [
+          {
+            "event_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+            "executable": "head",
+            "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "head",
+        "raw_executable": "/bin/busybox",
+        "user_uid": 0
+      },
+      "evidence_id": "c009337d-eb7e-4214-b7a5-220fc2f9804f",
+      "evidence_type": "privilege",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.065581Z",
+      "rule_id": "POR-DET-003",
+      "sequence_no": 8,
+      "source_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+      "source_type": "process_event",
+      "summary": "UID 0 process head was absent from the baseline user set."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "command_line": "head -n 5 /proc/1/status",
+        "executable": "head",
+        "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+        "parent_name": "containerd-shim",
+        "process_chain": [
+          {
+            "event_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+            "executable": "head",
+            "occurred_at": "2026-12-17T06:13:05.065581+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "head",
+        "raw_executable": "/bin/busybox",
+        "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+      },
+      "evidence_id": "35cc0e73-c3d5-4dd5-a2ee-8b139f7041a0",
+      "evidence_type": "execution",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.065581Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 9,
+      "source_id": "98df9f5afe0b6b9c95012ea6705bedf7731cf6983863d627efd2c41c3522d62e",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable head executed."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "570163a2-b148-4911-aa12-40588c6b0c4c",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:05.076321Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "1f50be8f2ff8a5ca8e8cc0d52b513baa92a63869c4206fe8cf53cb2cac99e2bd",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "8a8bf3aa-c611-419f-a002-667f92d3cc1d",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:06.336020Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "b7a271aafebfa5234c563804aeb6e7170e6941cfb5323aeb05d4c63948b69322",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "ab502426-7650-465c-8479-3ff0f2672632",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:06.336183Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "75c88b61c0578aa637235dc784ed3b02de375f2da7f601d6f7cec395a1a13358",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "3d6d4089-14b1-4812-a1d5-dd43da7a3702",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:06.365226Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "9919b367dbb9efae9fb066144c5bce5d7ae5c13fdef5a5ae3da135c9a569929e",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "9d81d4c7-a221-44e7-8f50-e0c14193e616",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:16.367195Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "0321c8e56bb6e7849a890dada004e99d2033118fa2250d16f809a8620f6980a1",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "a360ebb7-494b-4d4d-8fac-19d9369ead9c",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:16.367903Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "29952ab9e73cc4dc0167fc07b74be32c30951f633b495bc8304de4099afc7399",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "03f44543-9263-4c9c-a208-908c4a737fa6",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:16.401966Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "d0c2e9c06606cc73354e6182a664b65b6a11bae0343d6276188cb08e43e9f0c5",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "67015967-e4b3-4b10-b81b-dded1006c871",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:26.406348Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "501f0d586e0e9ea2eff5b55828accbd433530119118f6d8936f12412889668bf",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "15b83d5e-b43b-41df-96cc-4a6b41806bef",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:26.406660Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "eeb76a84fdddd2fb3fbbc571b137080c9bc68acf4037a8e4cd5ff3c2cd97b889",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "9291a1cc-43a6-4dac-910b-db1d838bcef6",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:26.438735Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "74d24183c9fbc140b2dbd591c10a82cbfe101924ff51c39f8c54a17042e1afff",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "c36d7be2-5e27-41a3-8985-c6b38fc2e6c2",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:36.442780Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "5eb8e8c919348f9bb67366530ef541822d7ae398f314befde10f6ac375d0f1c0",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "e48580c2-cc84-4e54-9eb4-c918b1296fd2",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:36.443138Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "d71f9b59a10feb3356cc77939cd775f3e5f91a873a27de6cb90cceafcb987540",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "052807bb-d553-4e9f-ae31-13ef00097c52",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:36.480746Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "765ff464607f9cca2056d406ef56d6c24dc3dd0841fd06abceac5e8f3b5c2eee",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "4319dfe2-b9e5-4c0e-aa1d-6319aa674620",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:46.482289Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 23,
+      "source_id": "d4cc222bce8a15630d92f82a7729d2fcc5d1187afee3b8e57ede3f54086f46ef",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "2d4d48aa-6f54-4148-95ba-64e6baa3c9da",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:46.482373Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 24,
+      "source_id": "3cf299ea29059e12cd94cf9a8924a7f13ce2c634b8d538c3b367d3b16c1dc7d2",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "9c33a168-9867-4af1-9a30-73367ec88fd8",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:46.509829Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 25,
+      "source_id": "18bce33acc781c35c4542a34d693c08c7d1d55888f2929ca17e9506701be2d26",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "3f2f90ca-b945-4895-b6c8-911237386e11",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:56.510923Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 26,
+      "source_id": "425a15e584b2c78a522caf7c2ff3f5fad6c90ef52f102f9b324602a74965e626",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+      },
+      "evidence_id": "101951c7-7b0b-4d11-8a3f-12f00f821071",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:56.511253Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 27,
+      "source_id": "9ed389457d7fcba2c2459431c85ff3ae88bb8c44780f83625b1e33a2b0882938",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "action": "exec_die",
+        "command": null
+      },
+      "evidence_id": "c02bfb74-9f09-4d01-8052-dee9fcd1647d",
+      "evidence_type": "container-control",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:13:56.550886Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 28,
+      "source_id": "c457dc706b4cb1ba91d71eb3a9d0064eb2851635246306581176beaa70352650",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T06:14:45.054341Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "92e40de4-b710-4b98-9251-0ba3756c4957",
+        "profile_version": 2,
+        "score_band": "baseline_like",
+        "total_score": 0.151273762517
+      },
+      "evidence_id": "9b3f8ecb-b8f4-42bf-a83a-17ed3be184de",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "ba63a82d-b2a6-49fe-999a-ebb7f41a3208",
+      "occurred_at": "2026-12-17T06:14:00Z",
+      "rule_id": null,
+      "sequence_no": 29,
+      "source_id": "8ea611e4-a30f-4b7d-95c8-cf2ebaeba4c5",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.151 (baseline_like)."
+    }
+  ]
+}

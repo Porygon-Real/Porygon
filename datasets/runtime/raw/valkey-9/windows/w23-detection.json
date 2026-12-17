@@ -1,0 +1,1299 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.147299572944,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2"
+    ],
+    "created_at": "2026-12-17T08:19:45.073580Z",
+    "detection_run_id": "4c52e17a-05fb-4deb-9448-6b09aaeea590",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:05.038776+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "8261544726b719454773cee513f97850c4a26bee6c0470cf9971598295d0c87c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:05.040936+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "1239f1de43f2595d2d28fec6f259be1b3a3ce61dc8dff80a361e07a7b37905c3",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+          "executable": "/usr/bin/perl",
+          "parent_executable": "/usr/bin/dash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "8d331caa4de92fd6784808d60dd038d47482ae2baef71271b2f9b81755192957",
+              "executable": "/usr/bin/perl",
+              "occurred_at": "2026-12-17T08:18:05.090080+00:00",
+              "parent_executable": "/usr/bin/dash"
+            },
+            {
+              "event_id": "ef9b7c83da4c7a357eb2ae95f738e2b6d0c950f1e85dd9f7c3c59a5567ddc67e",
+              "executable": "/usr/bin/dash",
+              "occurred_at": "2026-12-17T08:18:05.088323+00:00",
+              "parent_executable": "/usr/bin/runc"
+            }
+          ],
+          "process_name": "perl",
+          "raw_executable": "/usr/bin/perl",
+          "raw_parent_executable": "/usr/bin/dash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-17T08:18:05.090080+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "8d331caa4de92fd6784808d60dd038d47482ae2baef71271b2f9b81755192957",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:05.092302+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a5515cf1ebd01ce17a98d79077efd539ec2a00300a8c2eeca6919c1bfccc21cd",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:05.543349+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "7c15687e22a52068d2fad5d6d5e990df8c5fb144b633e83619322b152b937582",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:05.543494+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "164a54c5051ebc415e5a37dc6fa75aa659d4ae1e9b42c07331bc962e37200add",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:05.574369+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "80b26b770687999e75fa7e4453b50bd1242f002e5c048187ea6573577c9e7540",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:15.496471+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c45deb53db5f9c6db55878e1e2880f7cb5b5c4a14376113579646f993f628785",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:15.496592+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "8b2f09d112c784b74d2beecb162c1a6c7f3e7c3f9211f06c17cf8e22e65ebe2a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:15.530775+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3ad7f33b3cfabe826ce30f9f690cf86b3f22127fbb899335fad827338314f501",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:25.533540+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "8cf029b17eb60ce5f33426fa3858716bfb0984357eaebffcc23799bef73b907b",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:25.533669+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "209785f3c6a114e04ced3d20527cb624685d6653657bbdee057dc29291f27200",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:25.565776+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "44b0fb1de40cf944c01068758fda56bf5aae19ddf53a90d34610fb88096ad8c5",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:35.568333+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9bcce239b1b03eb411f46d312f0fa9afa0d81464773c6648238d42505ca88df5",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:35.568469+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b31611bd5496a30f5936121e44033961d8d5c193fd437851012e95af660aec19",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:35.599452+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "91d757aa45728839c063917e1063bc4f5712711e003255cc7af61eaa3b4859bd",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:45.600824+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5a9565a55d33c8f16cc8bcea4dde2484578163df77e905528d8de353ee70f837",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:45.600936+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "de359776f24c840c9ee354aa58f0c810a2cefb9873a5fee14a635b78822e4471",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:45.628444+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3b53bd40fe53d35855d45accf87f0d77e0143a88ce4fba502c52142951d2256a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:55.629035+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "ea0f33f68b813679ef5a5bdd06685602e02251a75a46fe324e57962564539576",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c valkey-cli ping"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:55.629273+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2d959f4740fc6328533f951f24be02ebf8f1d62d6dde3b92cf15146f015123a7",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "valkey-server"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T08:18:55.678112+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "88101cfb1bab7ed28d4b69ef02cfbb47b25d41505dc356dd832f9a344ebad15c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-17T08:18:05.038776Z",
+    "image_digest": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+    "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+    "last_seen_at": "2026-12-17T08:18:55.678112Z",
+    "score_id": "9d8f2760-78d7-47f9-8c94-f73270a1dad1",
+    "severity_level": "medium",
+    "severity_score": 0.46755485053,
+    "status": "open",
+    "summary": "1 incident-eligible rule match(es) correlated for valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91.",
+    "title": "Previously Unseen Non-Shell Executable in valkey/valkey",
+    "updated_at": "2026-12-17T08:19:45.073580Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-17T08:19:45.073580Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+    "incident_created": true,
+    "matches_count": 22,
+    "result": {
+      "anomaly_score": 0.147299572944,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:05.038776+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "8261544726b719454773cee513f97850c4a26bee6c0470cf9971598295d0c87c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:05.040936+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "1239f1de43f2595d2d28fec6f259be1b3a3ce61dc8dff80a361e07a7b37905c3",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+            "executable": "/usr/bin/perl",
+            "parent_executable": "/usr/bin/dash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "8d331caa4de92fd6784808d60dd038d47482ae2baef71271b2f9b81755192957",
+                "executable": "/usr/bin/perl",
+                "occurred_at": "2026-12-17T08:18:05.090080+00:00",
+                "parent_executable": "/usr/bin/dash"
+              },
+              {
+                "event_id": "ef9b7c83da4c7a357eb2ae95f738e2b6d0c950f1e85dd9f7c3c59a5567ddc67e",
+                "executable": "/usr/bin/dash",
+                "occurred_at": "2026-12-17T08:18:05.088323+00:00",
+                "parent_executable": "/usr/bin/runc"
+              }
+            ],
+            "process_name": "perl",
+            "raw_executable": "/usr/bin/perl",
+            "raw_parent_executable": "/usr/bin/dash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-17T08:18:05.090080+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "8d331caa4de92fd6784808d60dd038d47482ae2baef71271b2f9b81755192957",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:05.092302+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a5515cf1ebd01ce17a98d79077efd539ec2a00300a8c2eeca6919c1bfccc21cd",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:05.543349+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "7c15687e22a52068d2fad5d6d5e990df8c5fb144b633e83619322b152b937582",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:05.543494+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "164a54c5051ebc415e5a37dc6fa75aa659d4ae1e9b42c07331bc962e37200add",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:05.574369+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "80b26b770687999e75fa7e4453b50bd1242f002e5c048187ea6573577c9e7540",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:15.496471+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c45deb53db5f9c6db55878e1e2880f7cb5b5c4a14376113579646f993f628785",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:15.496592+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "8b2f09d112c784b74d2beecb162c1a6c7f3e7c3f9211f06c17cf8e22e65ebe2a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:15.530775+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3ad7f33b3cfabe826ce30f9f690cf86b3f22127fbb899335fad827338314f501",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:25.533540+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "8cf029b17eb60ce5f33426fa3858716bfb0984357eaebffcc23799bef73b907b",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:25.533669+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "209785f3c6a114e04ced3d20527cb624685d6653657bbdee057dc29291f27200",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:25.565776+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "44b0fb1de40cf944c01068758fda56bf5aae19ddf53a90d34610fb88096ad8c5",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:35.568333+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9bcce239b1b03eb411f46d312f0fa9afa0d81464773c6648238d42505ca88df5",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:35.568469+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b31611bd5496a30f5936121e44033961d8d5c193fd437851012e95af660aec19",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:35.599452+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "91d757aa45728839c063917e1063bc4f5712711e003255cc7af61eaa3b4859bd",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:45.600824+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5a9565a55d33c8f16cc8bcea4dde2484578163df77e905528d8de353ee70f837",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:45.600936+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "de359776f24c840c9ee354aa58f0c810a2cefb9873a5fee14a635b78822e4471",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:45.628444+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3b53bd40fe53d35855d45accf87f0d77e0143a88ce4fba502c52142951d2256a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:55.629035+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "ea0f33f68b813679ef5a5bdd06685602e02251a75a46fe324e57962564539576",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c valkey-cli ping"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:55.629273+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2d959f4740fc6328533f951f24be02ebf8f1d62d6dde3b92cf15146f015123a7",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "050526132bb094cbfe7d34a174dd99efc949d68ce209d07f1faa70589685f4f2",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "valkey-server"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T08:18:55.678112+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "88101cfb1bab7ed28d4b69ef02cfbb47b25d41505dc356dd832f9a344ebad15c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 1,
+        "informational_matches": 21,
+        "process_events": 14,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "medium",
+      "severity_score": 0.46755485053,
+      "status": "incident_created",
+      "summary": "1 incident-eligible rule match(es) correlated for valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "4c52e17a-05fb-4deb-9448-6b09aaeea590",
+    "run_key": "8fb5aa81c7753e4224f61cb1977019799af6b2efafdb7cc300af9a73d5e1ce34",
+    "score_id": "9d8f2760-78d7-47f9-8c94-f73270a1dad1",
+    "status": "incident_created",
+    "window_end": "2026-12-17T08:19:00Z",
+    "window_start": "2026-12-17T08:18:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "fab028a6-8366-4e1b-a5b7-fe193620c69b",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.038776Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "8261544726b719454773cee513f97850c4a26bee6c0470cf9971598295d0c87c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "7cbc5610-3255-42dd-8726-949b4c425a69",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.040936Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "1239f1de43f2595d2d28fec6f259be1b3a3ce61dc8dff80a361e07a7b37905c3",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+        "executable": "/usr/bin/perl",
+        "parent_executable": "/usr/bin/dash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "8d331caa4de92fd6784808d60dd038d47482ae2baef71271b2f9b81755192957",
+            "executable": "/usr/bin/perl",
+            "occurred_at": "2026-12-17T08:18:05.090080+00:00",
+            "parent_executable": "/usr/bin/dash"
+          },
+          {
+            "event_id": "ef9b7c83da4c7a357eb2ae95f738e2b6d0c950f1e85dd9f7c3c59a5567ddc67e",
+            "executable": "/usr/bin/dash",
+            "occurred_at": "2026-12-17T08:18:05.088323+00:00",
+            "parent_executable": "/usr/bin/runc"
+          }
+        ],
+        "process_name": "perl",
+        "raw_executable": "/usr/bin/perl",
+        "raw_parent_executable": "/usr/bin/dash"
+      },
+      "evidence_id": "dea8dc5d-a773-44cc-a12e-e7177d12363f",
+      "evidence_type": "execution",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.090080Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 3,
+      "source_id": "8d331caa4de92fd6784808d60dd038d47482ae2baef71271b2f9b81755192957",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "7b0bafde-70fe-4b1e-8a1b-03a5d26c8487",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.092302Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 4,
+      "source_id": "a5515cf1ebd01ce17a98d79077efd539ec2a00300a8c2eeca6919c1bfccc21cd",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "8e8fd7d8-0581-4a82-9f58-e93e328c13cf",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.543349Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 5,
+      "source_id": "7c15687e22a52068d2fad5d6d5e990df8c5fb144b633e83619322b152b937582",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "37150c90-5278-4b0d-add2-1fca8fa71034",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.543494Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 6,
+      "source_id": "164a54c5051ebc415e5a37dc6fa75aa659d4ae1e9b42c07331bc962e37200add",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "26a885a0-23b4-4f21-bc08-884732b3f934",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:05.574369Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 7,
+      "source_id": "80b26b770687999e75fa7e4453b50bd1242f002e5c048187ea6573577c9e7540",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "d59f6da2-abb1-4ec3-a2a9-83727d66a755",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:15.496471Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 8,
+      "source_id": "c45deb53db5f9c6db55878e1e2880f7cb5b5c4a14376113579646f993f628785",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "74325b9b-b184-402e-8358-f3910ffdfc30",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:15.496592Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 9,
+      "source_id": "8b2f09d112c784b74d2beecb162c1a6c7f3e7c3f9211f06c17cf8e22e65ebe2a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "d688546d-8cdf-4643-96df-a55c6f4e2eca",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:15.530775Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "3ad7f33b3cfabe826ce30f9f690cf86b3f22127fbb899335fad827338314f501",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "144f327d-c493-418f-9fae-a63b43c62002",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:25.533540Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "8cf029b17eb60ce5f33426fa3858716bfb0984357eaebffcc23799bef73b907b",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "c29adc9a-6b74-44f2-a81d-4b416b922e34",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:25.533669Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "209785f3c6a114e04ced3d20527cb624685d6653657bbdee057dc29291f27200",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "96fdab92-8cca-4c12-beeb-2b8f28300dde",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:25.565776Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "44b0fb1de40cf944c01068758fda56bf5aae19ddf53a90d34610fb88096ad8c5",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "65969e9c-c4b7-40a5-8000-8645d7187bc0",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:35.568333Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "9bcce239b1b03eb411f46d312f0fa9afa0d81464773c6648238d42505ca88df5",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "651f9f67-0de5-45f7-b9e1-e6bf6d89e957",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:35.568469Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "b31611bd5496a30f5936121e44033961d8d5c193fd437851012e95af660aec19",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "06365485-8724-4db8-9bc7-c2363e8bba5c",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:35.599452Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "91d757aa45728839c063917e1063bc4f5712711e003255cc7af61eaa3b4859bd",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "a6d378cc-50e3-4a6d-b60f-e30a4ae68b3d",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:45.600824Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "5a9565a55d33c8f16cc8bcea4dde2484578163df77e905528d8de353ee70f837",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "de3809ce-dddd-40d4-b4fd-dfb38445447d",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:45.600936Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "de359776f24c840c9ee354aa58f0c810a2cefb9873a5fee14a635b78822e4471",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "06f1ebee-af0c-42ea-a88f-b0fa4f2a9455",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:45.628444Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "3b53bd40fe53d35855d45accf87f0d77e0143a88ce4fba502c52142951d2256a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "5d16e836-0350-452b-a90b-b34adeb26aaa",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:55.629035Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "ea0f33f68b813679ef5a5bdd06685602e02251a75a46fe324e57962564539576",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c valkey-cli ping"
+      },
+      "evidence_id": "3e35073d-88be-44e6-937b-73349f5ca848",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:55.629273Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "2d959f4740fc6328533f951f24be02ebf8f1d62d6dde3b92cf15146f015123a7",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "action": "exec_die",
+        "command": "valkey-server"
+      },
+      "evidence_id": "d1197cd3-97b4-4c10-90b4-c68747b3593c",
+      "evidence_type": "container-control",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:18:55.678112Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "88101cfb1bab7ed28d4b69ef02cfbb47b25d41505dc356dd832f9a344ebad15c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T08:19:45.073580Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "b3d21f96-826b-44e8-badb-61844dcdc8ed",
+        "profile_version": 2,
+        "score_band": "baseline_like",
+        "total_score": 0.147299572944
+      },
+      "evidence_id": "834040ce-d856-429e-9a56-b41a50e5b211",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "f8641953-d305-42e8-9cf8-551dd91f28ae",
+      "occurred_at": "2026-12-17T08:19:00Z",
+      "rule_id": null,
+      "sequence_no": 23,
+      "source_id": "9d8f2760-78d7-47f9-8c94-f73270a1dad1",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.147 (baseline_like)."
+    }
+  ]
+}
