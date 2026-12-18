@@ -1,0 +1,1299 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.205850913255,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623"
+    ],
+    "created_at": "2026-12-18T02:56:45.041933Z",
+    "detection_run_id": "f1aed1f4-ec62-48a5-8c4e-9018df382974",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:05.029430+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "1d06ecd354214435bd759f11eab26f1ba77487b6f1aa4966864f1c1a00611513",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:05.032706+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "4a7668766b9733c13832d5700ca2cb8e5f49fbfef1c09227bdb53306f5f918cc",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "curl -s -m 5 http://203.0.113.1/",
+          "executable": "/usr/bin/curl",
+          "parent_executable": "/usr/bin/bash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "b01691b85d4606f36069c6bcffe41d1f7c1b7d98cc1462cc6e5c23f5d733ba06",
+              "executable": "/usr/bin/curl",
+              "occurred_at": "2026-12-18T02:55:05.044072+00:00",
+              "parent_executable": "/usr/bin/bash"
+            },
+            {
+              "event_id": "d93fef7a5cb9fa75591ba0b91e086f99e959d6d3c6dc671a01f9e2bc35252bf6",
+              "executable": "/usr/bin/bash",
+              "occurred_at": "2026-12-18T02:55:05.040733+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "curl",
+          "raw_executable": "/usr/bin/curl",
+          "raw_parent_executable": "/usr/bin/bash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-18T02:55:05.044072+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "b01691b85d4606f36069c6bcffe41d1f7c1b7d98cc1462cc6e5c23f5d733ba06",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/curl executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:05.110545+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "82c06c07bd8c00cff215184f64275507c5a67fbbff117868b550175c4609984f",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:06.164192+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b2a773f161c6862c6bfe31e6286b08630b5f1f17f5b9416b19e47caf3e21f823",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:06.164344+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "30e58cc0e089d525cc49aadbc3e2a670e15ba144fb92256a8ab030f2b0ad21e2",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:06.200472+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a4f05c64559c0f796c7e65def41663fa68d790240e72b5fb6cfcd541a1c1b030",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:16.201258+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c8ed9c65feaf138a30702e24aea8011e77d986e19a57ad17a2bf91f9876c3dfd",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:16.202307+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "dfa5ff9189be42ebd59ddac1097895ff46da227089a4873e09650bc79f043545",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:16.261506+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9b4902c79b8b528c110fd1dadd3f5954b22a51627c4c109c391ad9a46ed2010e",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:26.262358+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "ea364d62cb2783e5bdcd06fdc0ac6dd6c5fa21640151e24d0fcf4365b7d05b26",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:26.262973+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "72c0a61eff70992d30908fb9cecf04bf2f4705c05580e1c7a7c497439fcc5ac0",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:26.323034+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "554b078b445d729c1e66719dd05c6a7349af95d6d7a84e3801c77f5e0e50c867",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:36.323642+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "7904138d0c2729f0463049c250e18c2a0cec47c235a6f53a0b4c4560bf9e9931",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:36.323827+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e55c824c2e47d4a01be2feeafd46818f0d12c09feb354207e9938157e8dfc951",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:36.372092+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "cca45934af3b2907d53e7c6d8ca98a7ffad6fd747e493b5dc6be5f1fe876675e",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:46.374218+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "31e9e2e10bbfd12bbd108a4da3a71e17f2328e496b6f4821cc3dc2c975ce1ad4",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:46.374342+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "7f0e2388780d4f720ebc5f1c396632a20ed78ae3545b86cf19a05a66625eaa92",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:46.405362+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "120a6dae9f07d2f56de6161e2653fa53f87ade0d75d3de152ceaaa19994f8c19",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:56.406315+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e9a90fd3444b950ed2e8d7c35802b795942b2361f8a083ba8a51218ab8c16ec4",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:56.406953+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5eb3838ea59d1cfe2dcb9c2ede282a9d7405d9a6f995cf201d95527c73b55c0c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "mysqld"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T02:55:56.462857+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "45e404d562b0c80e3f36a4bc3df9c26159a7076ac866deeeb80887751bfb6519",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-18T02:55:05.029430Z",
+    "image_digest": "mysql@sha256:0596fa224cdf3b3355ce3ddbfd7ce77be27ec9e51841dfc5d2e1c8b81eea69d2",
+    "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+    "last_seen_at": "2026-12-18T02:55:56.462857Z",
+    "score_id": "e8e31388-3ac4-4f8f-ab4f-8a5fabd84236",
+    "severity_level": "medium",
+    "severity_score": 0.488047819639,
+    "status": "open",
+    "summary": "1 incident-eligible rule match(es) correlated for mysql@sha256:0596fa224cdf3b3355ce3ddbfd7ce77be27ec9e51841dfc5d2e1c8b81eea69d2.",
+    "title": "Previously Unseen Non-Shell Executable in mysql",
+    "updated_at": "2026-12-18T02:56:45.041933Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-18T02:56:45.041933Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "mysql@sha256:0596fa224cdf3b3355ce3ddbfd7ce77be27ec9e51841dfc5d2e1c8b81eea69d2",
+    "incident_created": true,
+    "matches_count": 22,
+    "result": {
+      "anomaly_score": 0.205850913255,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:05.029430+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "1d06ecd354214435bd759f11eab26f1ba77487b6f1aa4966864f1c1a00611513",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:05.032706+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "4a7668766b9733c13832d5700ca2cb8e5f49fbfef1c09227bdb53306f5f918cc",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "curl -s -m 5 http://203.0.113.1/",
+            "executable": "/usr/bin/curl",
+            "parent_executable": "/usr/bin/bash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "b01691b85d4606f36069c6bcffe41d1f7c1b7d98cc1462cc6e5c23f5d733ba06",
+                "executable": "/usr/bin/curl",
+                "occurred_at": "2026-12-18T02:55:05.044072+00:00",
+                "parent_executable": "/usr/bin/bash"
+              },
+              {
+                "event_id": "d93fef7a5cb9fa75591ba0b91e086f99e959d6d3c6dc671a01f9e2bc35252bf6",
+                "executable": "/usr/bin/bash",
+                "occurred_at": "2026-12-18T02:55:05.040733+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "curl",
+            "raw_executable": "/usr/bin/curl",
+            "raw_parent_executable": "/usr/bin/bash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-18T02:55:05.044072+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "b01691b85d4606f36069c6bcffe41d1f7c1b7d98cc1462cc6e5c23f5d733ba06",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/curl executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:05.110545+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "82c06c07bd8c00cff215184f64275507c5a67fbbff117868b550175c4609984f",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:06.164192+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b2a773f161c6862c6bfe31e6286b08630b5f1f17f5b9416b19e47caf3e21f823",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:06.164344+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "30e58cc0e089d525cc49aadbc3e2a670e15ba144fb92256a8ab030f2b0ad21e2",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:06.200472+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a4f05c64559c0f796c7e65def41663fa68d790240e72b5fb6cfcd541a1c1b030",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:16.201258+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c8ed9c65feaf138a30702e24aea8011e77d986e19a57ad17a2bf91f9876c3dfd",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:16.202307+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "dfa5ff9189be42ebd59ddac1097895ff46da227089a4873e09650bc79f043545",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:16.261506+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9b4902c79b8b528c110fd1dadd3f5954b22a51627c4c109c391ad9a46ed2010e",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:26.262358+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "ea364d62cb2783e5bdcd06fdc0ac6dd6c5fa21640151e24d0fcf4365b7d05b26",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:26.262973+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "72c0a61eff70992d30908fb9cecf04bf2f4705c05580e1c7a7c497439fcc5ac0",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:26.323034+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "554b078b445d729c1e66719dd05c6a7349af95d6d7a84e3801c77f5e0e50c867",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:36.323642+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "7904138d0c2729f0463049c250e18c2a0cec47c235a6f53a0b4c4560bf9e9931",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:36.323827+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e55c824c2e47d4a01be2feeafd46818f0d12c09feb354207e9938157e8dfc951",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:36.372092+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "cca45934af3b2907d53e7c6d8ca98a7ffad6fd747e493b5dc6be5f1fe876675e",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:46.374218+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "31e9e2e10bbfd12bbd108a4da3a71e17f2328e496b6f4821cc3dc2c975ce1ad4",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:46.374342+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "7f0e2388780d4f720ebc5f1c396632a20ed78ae3545b86cf19a05a66625eaa92",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:46.405362+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "120a6dae9f07d2f56de6161e2653fa53f87ade0d75d3de152ceaaa19994f8c19",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:56.406315+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e9a90fd3444b950ed2e8d7c35802b795942b2361f8a083ba8a51218ab8c16ec4",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:56.406953+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5eb3838ea59d1cfe2dcb9c2ede282a9d7405d9a6f995cf201d95527c73b55c0c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "eb00e929130e36cef3065b5354f9ef02358d1331cefe8a3662185929153c4623",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "mysqld"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T02:55:56.462857+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "45e404d562b0c80e3f36a4bc3df9c26159a7076ac866deeeb80887751bfb6519",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 1,
+        "informational_matches": 21,
+        "process_events": 14,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "medium",
+      "severity_score": 0.488047819639,
+      "status": "incident_created",
+      "summary": "1 incident-eligible rule match(es) correlated for mysql@sha256:0596fa224cdf3b3355ce3ddbfd7ce77be27ec9e51841dfc5d2e1c8b81eea69d2.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "f1aed1f4-ec62-48a5-8c4e-9018df382974",
+    "run_key": "cdb96c82a9d7e020479d74ffa8294d64c421098f56f8e77e3a30335175094fc9",
+    "score_id": "e8e31388-3ac4-4f8f-ab4f-8a5fabd84236",
+    "status": "incident_created",
+    "window_end": "2026-12-18T02:56:00Z",
+    "window_start": "2026-12-18T02:55:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "a06a5331-0b4b-4465-8fbe-79666945de57",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:05.029430Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "1d06ecd354214435bd759f11eab26f1ba77487b6f1aa4966864f1c1a00611513",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "3f712b42-d179-4eae-89a9-ceba8c8bd8f2",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:05.032706Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "4a7668766b9733c13832d5700ca2cb8e5f49fbfef1c09227bdb53306f5f918cc",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "command_line": "curl -s -m 5 http://203.0.113.1/",
+        "executable": "/usr/bin/curl",
+        "parent_executable": "/usr/bin/bash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "b01691b85d4606f36069c6bcffe41d1f7c1b7d98cc1462cc6e5c23f5d733ba06",
+            "executable": "/usr/bin/curl",
+            "occurred_at": "2026-12-18T02:55:05.044072+00:00",
+            "parent_executable": "/usr/bin/bash"
+          },
+          {
+            "event_id": "d93fef7a5cb9fa75591ba0b91e086f99e959d6d3c6dc671a01f9e2bc35252bf6",
+            "executable": "/usr/bin/bash",
+            "occurred_at": "2026-12-18T02:55:05.040733+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "curl",
+        "raw_executable": "/usr/bin/curl",
+        "raw_parent_executable": "/usr/bin/bash"
+      },
+      "evidence_id": "b55ff748-d7d9-4fe2-ac89-932767ad418d",
+      "evidence_type": "execution",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:05.044072Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 3,
+      "source_id": "b01691b85d4606f36069c6bcffe41d1f7c1b7d98cc1462cc6e5c23f5d733ba06",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/curl executed."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "74004f9f-dc96-4361-bc02-01775c4e2463",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:05.110545Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 4,
+      "source_id": "82c06c07bd8c00cff215184f64275507c5a67fbbff117868b550175c4609984f",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "961b83be-92f9-4d54-a36f-2486bb5675db",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:06.164192Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 5,
+      "source_id": "b2a773f161c6862c6bfe31e6286b08630b5f1f17f5b9416b19e47caf3e21f823",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "6eb4da3e-9ec5-45e2-8a72-c84bec675c5f",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:06.164344Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 6,
+      "source_id": "30e58cc0e089d525cc49aadbc3e2a670e15ba144fb92256a8ab030f2b0ad21e2",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "a0888e8d-c98a-4d2d-8c94-8abc3a27e0ee",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:06.200472Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 7,
+      "source_id": "a4f05c64559c0f796c7e65def41663fa68d790240e72b5fb6cfcd541a1c1b030",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "6db6aa47-6bf3-49bf-8591-7df608faa549",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:16.201258Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 8,
+      "source_id": "c8ed9c65feaf138a30702e24aea8011e77d986e19a57ad17a2bf91f9876c3dfd",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "1419d498-3d55-41ff-a2e6-4d6f64082caf",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:16.202307Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 9,
+      "source_id": "dfa5ff9189be42ebd59ddac1097895ff46da227089a4873e09650bc79f043545",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "86383eaf-e41d-49d2-b68b-48b4bf748aac",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:16.261506Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "9b4902c79b8b528c110fd1dadd3f5954b22a51627c4c109c391ad9a46ed2010e",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "0643485c-0958-43a2-a5a6-f1f1a12fd468",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:26.262358Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "ea364d62cb2783e5bdcd06fdc0ac6dd6c5fa21640151e24d0fcf4365b7d05b26",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "a1297523-e97e-47a0-889b-68117f2c1d5c",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:26.262973Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "72c0a61eff70992d30908fb9cecf04bf2f4705c05580e1c7a7c497439fcc5ac0",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "b56849e3-a6cb-4c61-81a4-a81f6fcab306",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:26.323034Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "554b078b445d729c1e66719dd05c6a7349af95d6d7a84e3801c77f5e0e50c867",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "3faaac0c-9c3e-48e4-b7d1-afe68515d8ae",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:36.323642Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "7904138d0c2729f0463049c250e18c2a0cec47c235a6f53a0b4c4560bf9e9931",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "7f046520-d04a-47a5-bf6d-6a3d4a8cff04",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:36.323827Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "e55c824c2e47d4a01be2feeafd46818f0d12c09feb354207e9938157e8dfc951",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "f82f04bd-29c8-4d4a-b77d-d86c15930644",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:36.372092Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "cca45934af3b2907d53e7c6d8ca98a7ffad6fd747e493b5dc6be5f1fe876675e",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "2ae4a713-dc3b-4f3d-b75d-392ad95164a1",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:46.374218Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "31e9e2e10bbfd12bbd108a4da3a71e17f2328e496b6f4821cc3dc2c975ce1ad4",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "28ff45a4-bc20-4311-9464-4d3c685bd88b",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:46.374342Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "7f0e2388780d4f720ebc5f1c396632a20ed78ae3545b86cf19a05a66625eaa92",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "bf82c675-4cb5-4b32-a1bd-0184770cee34",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:46.405362Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "120a6dae9f07d2f56de6161e2653fa53f87ade0d75d3de152ceaaa19994f8c19",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "494b494c-d8e7-4b63-9605-4bcb694adf0d",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:56.406315Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "e9a90fd3444b950ed2e8d7c35802b795942b2361f8a083ba8a51218ab8c16ec4",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c mysqladmin ping -h 127.0.0.1 -uroot -pporygon-runtime-throwaway-pw"
+      },
+      "evidence_id": "13adf7cf-5e7e-41c3-8197-eed64826b9b9",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:56.406953Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "5eb3838ea59d1cfe2dcb9c2ede282a9d7405d9a6f995cf201d95527c73b55c0c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "action": "exec_die",
+        "command": "mysqld"
+      },
+      "evidence_id": "a56c335f-1ec5-484b-a50a-3f79bcd1abfb",
+      "evidence_type": "container-control",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:55:56.462857Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "45e404d562b0c80e3f36a4bc3df9c26159a7076ac866deeeb80887751bfb6519",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T02:56:45.041933Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "e7e3b6a0-8511-450b-858e-80ca241aba8f",
+        "profile_version": 2,
+        "score_band": "baseline_like",
+        "total_score": 0.205850913255
+      },
+      "evidence_id": "921bbca8-2a97-4194-a1df-748644348b4d",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "a4f5fff1-24ab-4f29-bcdc-c96816db789b",
+      "occurred_at": "2026-12-18T02:56:00Z",
+      "rule_id": null,
+      "sequence_no": 23,
+      "source_id": "e8e31388-3ac4-4f8f-ab4f-8a5fabd84236",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.206 (baseline_like)."
+    }
+  ]
+}

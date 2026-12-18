@@ -1,0 +1,1143 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.040836299839,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349"
+    ],
+    "created_at": "2026-12-17T23:01:45.145852Z",
+    "detection_run_id": "552f1b07-27cb-4251-8f43-659236a5d429",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:05.055444+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e420a4a030182967d90bdc70a3bd416fcad84b8510ec622d5d28568ee5ec3653",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:05.062230+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "80a0d8528f4f88502fa22ad5958036ec45bc41bac750ceb5b943cb0ef74c62bb",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+          "executable": "/usr/bin/perl",
+          "parent_executable": "/usr/bin/dash",
+          "parent_name": "sh",
+          "process_chain": [
+            {
+              "event_id": "eac776b30c85cfbad285676234b30cd8a3d5285c4bc66c4bade909206a7d752b",
+              "executable": "/usr/bin/perl",
+              "occurred_at": "2026-12-17T23:00:05.099958+00:00",
+              "parent_executable": "/usr/bin/dash"
+            },
+            {
+              "event_id": "fc5ac0c423b963eac2d1f13c0004b5109b94183c2b2c89c75eafb46bd4510400",
+              "executable": "/usr/bin/dash",
+              "occurred_at": "2026-12-17T23:00:05.092874+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "perl",
+          "raw_executable": "/usr/bin/perl",
+          "raw_parent_executable": "/usr/bin/dash"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-17T23:00:05.099958+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "eac776b30c85cfbad285676234b30cd8a3d5285c4bc66c4bade909206a7d752b",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/opt/emqx/bin/emqx foreground"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:05.174380+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b4a7811d3d7e3935d144ee98bf4dc117f1d8686cac3096167770a668625ce1fa",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:08.216989+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5c7fac4986efc33cc2333823c174d90d54622dd87d35a07ac259ea4d1af6a9d8",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:08.217152+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "37abe1424d0aa6b1b204bfbcabbe4955b1c199931a9b76bbf9c7e0d0635feb7e",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/opt/emqx/bin/emqx foreground"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:09.029577+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "50bafee4a98c38bef1a13bcb9ca313216a2eaee5117b0b28cd7358f681f19fd7",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:19.030839+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "4318c5b7e8da0da68f0198690f427e57139459f72dd8a386c69760b864678972",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:19.031166+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "4f23c9773e76ad5f5904c119df239dd6c30ce5626f6064a73ee724513ed8059c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/opt/emqx/bin/emqx foreground"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:19.515327+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "a75ec3cb5bcea6b38311afea305b6e24c0f64c8acac5fcdaef3adfd4d030a68c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:29.520437+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9fec2e0b153d4896fde61507a26cc4868195fe442046ef1c73059882ca41f72d",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:29.520556+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "de69694085d0e3f3065d5072675d18948da465627432f6d4c4580a432018a0eb",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/opt/emqx/bin/emqx foreground"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:29.944303+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "6e5d4106f1220d67e9f887b146d20f616471e1034b81699a6f18c43d5f16dc9c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:39.946370+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b3af7ec355c671cd3656946ec4fb0d1985dfce16ad76d7ba4617cee2ad8ba08e",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:39.946811+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f90e61fa96f61f1249a5c93342ab01418b18de36052b8d1ad20ce2db23850878",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/opt/emqx/bin/emqx foreground"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:40.390159+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2d9006f2cc09937b58f1869315099ff181003461651d7d3b51ca645f74d7a3e4",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:50.394027+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "7a950f00f495b26d0476e6bf90c49c5917c196637b512d8fc22bbd3a4ee24a48",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c emqx ctl status"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:50.394168+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f12b8cb5253c5e1ae25077547d472670fd6eed5d658fc3184896643e21693f4b",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "/opt/emqx/bin/emqx foreground"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-17T23:00:51.070045+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9b65c92023be3b90de43b32e6859833f1daeea31e42430e44592b6d79b59cbda",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-17T23:00:05.055444Z",
+    "image_digest": "emqx/emqx@sha256:b14a3c6d04f680869e3ca181b552c9338b7cd20c2d43d8af6c1e3b8aec48a0cc",
+    "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+    "last_seen_at": "2026-12-17T23:00:51.070045Z",
+    "score_id": "399b49b2-a1ea-4ff4-ad28-37adc8084acc",
+    "severity_level": "medium",
+    "severity_score": 0.430292704944,
+    "status": "open",
+    "summary": "1 incident-eligible rule match(es) correlated for emqx/emqx@sha256:b14a3c6d04f680869e3ca181b552c9338b7cd20c2d43d8af6c1e3b8aec48a0cc.",
+    "title": "Previously Unseen Non-Shell Executable in emqx/emqx",
+    "updated_at": "2026-12-17T23:01:45.145852Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-17T23:01:45.145852Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "emqx/emqx@sha256:b14a3c6d04f680869e3ca181b552c9338b7cd20c2d43d8af6c1e3b8aec48a0cc",
+    "incident_created": true,
+    "matches_count": 19,
+    "result": {
+      "anomaly_score": 0.040836299839,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:05.055444+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e420a4a030182967d90bdc70a3bd416fcad84b8510ec622d5d28568ee5ec3653",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:05.062230+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "80a0d8528f4f88502fa22ad5958036ec45bc41bac750ceb5b943cb0ef74c62bb",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+            "executable": "/usr/bin/perl",
+            "parent_executable": "/usr/bin/dash",
+            "parent_name": "sh",
+            "process_chain": [
+              {
+                "event_id": "eac776b30c85cfbad285676234b30cd8a3d5285c4bc66c4bade909206a7d752b",
+                "executable": "/usr/bin/perl",
+                "occurred_at": "2026-12-17T23:00:05.099958+00:00",
+                "parent_executable": "/usr/bin/dash"
+              },
+              {
+                "event_id": "fc5ac0c423b963eac2d1f13c0004b5109b94183c2b2c89c75eafb46bd4510400",
+                "executable": "/usr/bin/dash",
+                "occurred_at": "2026-12-17T23:00:05.092874+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "perl",
+            "raw_executable": "/usr/bin/perl",
+            "raw_parent_executable": "/usr/bin/dash"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-17T23:00:05.099958+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "eac776b30c85cfbad285676234b30cd8a3d5285c4bc66c4bade909206a7d752b",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/opt/emqx/bin/emqx foreground"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:05.174380+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b4a7811d3d7e3935d144ee98bf4dc117f1d8686cac3096167770a668625ce1fa",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:08.216989+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5c7fac4986efc33cc2333823c174d90d54622dd87d35a07ac259ea4d1af6a9d8",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:08.217152+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "37abe1424d0aa6b1b204bfbcabbe4955b1c199931a9b76bbf9c7e0d0635feb7e",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/opt/emqx/bin/emqx foreground"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:09.029577+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "50bafee4a98c38bef1a13bcb9ca313216a2eaee5117b0b28cd7358f681f19fd7",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:19.030839+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "4318c5b7e8da0da68f0198690f427e57139459f72dd8a386c69760b864678972",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:19.031166+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "4f23c9773e76ad5f5904c119df239dd6c30ce5626f6064a73ee724513ed8059c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/opt/emqx/bin/emqx foreground"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:19.515327+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "a75ec3cb5bcea6b38311afea305b6e24c0f64c8acac5fcdaef3adfd4d030a68c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:29.520437+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9fec2e0b153d4896fde61507a26cc4868195fe442046ef1c73059882ca41f72d",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:29.520556+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "de69694085d0e3f3065d5072675d18948da465627432f6d4c4580a432018a0eb",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/opt/emqx/bin/emqx foreground"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:29.944303+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "6e5d4106f1220d67e9f887b146d20f616471e1034b81699a6f18c43d5f16dc9c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:39.946370+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b3af7ec355c671cd3656946ec4fb0d1985dfce16ad76d7ba4617cee2ad8ba08e",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:39.946811+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f90e61fa96f61f1249a5c93342ab01418b18de36052b8d1ad20ce2db23850878",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/opt/emqx/bin/emqx foreground"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:40.390159+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2d9006f2cc09937b58f1869315099ff181003461651d7d3b51ca645f74d7a3e4",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:50.394027+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "7a950f00f495b26d0476e6bf90c49c5917c196637b512d8fc22bbd3a4ee24a48",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c emqx ctl status"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:50.394168+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f12b8cb5253c5e1ae25077547d472670fd6eed5d658fc3184896643e21693f4b",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "e8bd7e1ecdf09be948c036023dd6ec396e40862095d8351992f78954eadcc349",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "/opt/emqx/bin/emqx foreground"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-17T23:00:51.070045+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9b65c92023be3b90de43b32e6859833f1daeea31e42430e44592b6d79b59cbda",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 1,
+        "informational_matches": 18,
+        "process_events": 322,
+        "runtime_events": 18,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "medium",
+      "severity_score": 0.430292704944,
+      "status": "incident_created",
+      "summary": "1 incident-eligible rule match(es) correlated for emqx/emqx@sha256:b14a3c6d04f680869e3ca181b552c9338b7cd20c2d43d8af6c1e3b8aec48a0cc.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "552f1b07-27cb-4251-8f43-659236a5d429",
+    "run_key": "6735bac6b5728ea75af1774b66eff2b463c1056dbc80323a1b7e49a852208db6",
+    "score_id": "399b49b2-a1ea-4ff4-ad28-37adc8084acc",
+    "status": "incident_created",
+    "window_end": "2026-12-17T23:01:00Z",
+    "window_start": "2026-12-17T23:00:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "0b31f407-6209-4051-826d-e174ba6f2a26",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:05.055444Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "e420a4a030182967d90bdc70a3bd416fcad84b8510ec622d5d28568ee5ec3653",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "156b1bcd-aaa6-4a35-99a8-928082735cc9",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:05.062230Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "80a0d8528f4f88502fa22ad5958036ec45bc41bac750ceb5b943cb0ef74c62bb",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "command_line": "perl -e eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;",
+        "executable": "/usr/bin/perl",
+        "parent_executable": "/usr/bin/dash",
+        "parent_name": "sh",
+        "process_chain": [
+          {
+            "event_id": "eac776b30c85cfbad285676234b30cd8a3d5285c4bc66c4bade909206a7d752b",
+            "executable": "/usr/bin/perl",
+            "occurred_at": "2026-12-17T23:00:05.099958+00:00",
+            "parent_executable": "/usr/bin/dash"
+          },
+          {
+            "event_id": "fc5ac0c423b963eac2d1f13c0004b5109b94183c2b2c89c75eafb46bd4510400",
+            "executable": "/usr/bin/dash",
+            "occurred_at": "2026-12-17T23:00:05.092874+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "perl",
+        "raw_executable": "/usr/bin/perl",
+        "raw_parent_executable": "/usr/bin/dash"
+      },
+      "evidence_id": "3ed5b01e-f827-4f37-9d94-5bac6d158108",
+      "evidence_type": "execution",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:05.099958Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 3,
+      "source_id": "eac776b30c85cfbad285676234b30cd8a3d5285c4bc66c4bade909206a7d752b",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable /usr/bin/perl executed."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/opt/emqx/bin/emqx foreground"
+      },
+      "evidence_id": "caca4e6a-9b0c-4de3-aee8-b35b41cc91c5",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:05.174380Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 4,
+      "source_id": "b4a7811d3d7e3935d144ee98bf4dc117f1d8686cac3096167770a668625ce1fa",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "2fb1c71b-1d57-4304-9256-c3ec06944269",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:08.216989Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 5,
+      "source_id": "5c7fac4986efc33cc2333823c174d90d54622dd87d35a07ac259ea4d1af6a9d8",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "cece1c93-c5ce-4269-8bc1-97b36961411f",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:08.217152Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 6,
+      "source_id": "37abe1424d0aa6b1b204bfbcabbe4955b1c199931a9b76bbf9c7e0d0635feb7e",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/opt/emqx/bin/emqx foreground"
+      },
+      "evidence_id": "d5b3e310-e43b-4b2e-9eb1-50e3683f9555",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:09.029577Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 7,
+      "source_id": "50bafee4a98c38bef1a13bcb9ca313216a2eaee5117b0b28cd7358f681f19fd7",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "274b0c57-337e-412f-b315-ef2b65261612",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:19.030839Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 8,
+      "source_id": "4318c5b7e8da0da68f0198690f427e57139459f72dd8a386c69760b864678972",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "1000fd40-92af-46db-996b-db643b87a687",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:19.031166Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 9,
+      "source_id": "4f23c9773e76ad5f5904c119df239dd6c30ce5626f6064a73ee724513ed8059c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/opt/emqx/bin/emqx foreground"
+      },
+      "evidence_id": "1aabed51-d9dc-4fc6-85df-9bfc79dbc283",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:19.515327Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "a75ec3cb5bcea6b38311afea305b6e24c0f64c8acac5fcdaef3adfd4d030a68c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "a568b77e-ff15-444d-9d77-c5ae47b1aec3",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:29.520437Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "9fec2e0b153d4896fde61507a26cc4868195fe442046ef1c73059882ca41f72d",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "162ddd38-19e2-4290-9186-9416cc0732ff",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:29.520556Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "de69694085d0e3f3065d5072675d18948da465627432f6d4c4580a432018a0eb",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/opt/emqx/bin/emqx foreground"
+      },
+      "evidence_id": "9c53d44a-1eeb-4c77-9cd3-ef6570435880",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:29.944303Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "6e5d4106f1220d67e9f887b146d20f616471e1034b81699a6f18c43d5f16dc9c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "8d31c1c0-8253-48f6-8662-579256b51957",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:39.946370Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "b3af7ec355c671cd3656946ec4fb0d1985dfce16ad76d7ba4617cee2ad8ba08e",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "f3c7d9fb-ee63-4123-8b1f-652cb3078d2f",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:39.946811Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "f90e61fa96f61f1249a5c93342ab01418b18de36052b8d1ad20ce2db23850878",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/opt/emqx/bin/emqx foreground"
+      },
+      "evidence_id": "4976e254-acb9-4c36-8377-56b617772072",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:40.390159Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "2d9006f2cc09937b58f1869315099ff181003461651d7d3b51ca645f74d7a3e4",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "b7e450e2-ac6a-489d-9975-4d6b01349b37",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:50.394027Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "7a950f00f495b26d0476e6bf90c49c5917c196637b512d8fc22bbd3a4ee24a48",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c emqx ctl status"
+      },
+      "evidence_id": "1d2ea193-90c4-4679-8114-e98aa27e47ca",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:50.394168Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "f12b8cb5253c5e1ae25077547d472670fd6eed5d658fc3184896643e21693f4b",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "action": "exec_die",
+        "command": "/opt/emqx/bin/emqx foreground"
+      },
+      "evidence_id": "61ebfc36-fc93-4b5a-970a-13e4d249e650",
+      "evidence_type": "container-control",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:00:51.070045Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "9b65c92023be3b90de43b32e6859833f1daeea31e42430e44592b6d79b59cbda",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-17T23:01:45.145852Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "3a8abc80-97d5-4775-b7f3-062037c02da0",
+        "profile_version": 2,
+        "score_band": "baseline_like",
+        "total_score": 0.040836299839
+      },
+      "evidence_id": "bedcfa69-20fd-4fb2-973e-e2d19bcb9f2e",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "bad2e524-3b0a-4bb4-aab3-0b274530d78b",
+      "occurred_at": "2026-12-17T23:01:00Z",
+      "rule_id": null,
+      "sequence_no": 20,
+      "source_id": "399b49b2-a1ea-4ff4-ad28-37adc8084acc",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.041 (baseline_like)."
+    }
+  ]
+}
