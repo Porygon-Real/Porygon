@@ -1874,6 +1874,299 @@ only while it was needed: during the learning-only pass, and during the run, fro
 image until before the final checks. Every call reached the same backend container and matcher, as
 the checks above show.
 
+## Batch 14 (eleventh held-out set, with batch 12's per-image attacks and look-alike hard negatives)
+
+Batch 14 is a new held-out set of 30 images, collected 2026-12-18 to 2026-12-19: the eleventh set of images
+the dataset had not monitored before. No batch 14 image has the same digest, image key or software
+version from the same repository as an image any earlier batch monitored. It runs **the same
+protocol with the same Porygon (detection matcher v5)**: 30 min learning + 30 x 60 s test windows.
+It keeps batch 9's two additions outside the monitored container: the per-application workload
+(`scripts/runtime/workload.py`) and the dummy outside server (`scripts/runtime/egress_sink.py`) that
+egress and exfiltration to 203.0.113.1:80 now reach.
+
+**The tests are batch 12's, unchanged (as in batch 13)**, on new images, so the three batches can be
+compared kind by kind. In plain words: batch 8 showed that Porygon raises an alarm when a program it has never seen
+runs, and almost never otherwise. So, as in batches 12 and 13, each image is attacked mostly with programs it
+*already* runs normally ("living off the land", LOTL), and also gets harmless operator actions, both
+with programs it has never run and with the same programs the attacks use. The attacks run in the
+second half of each image's hour, the 30 test windows, after the 30 minutes of learning.
+
+**How the tests were chosen.** As in batches 12 and 13, these images had no earlier run, so before batch 14
+each image ran once through the learning phase only (`measure_batch14.py`: the same 30 min
+learning, workload and restarts, outside the dataset, in `artifacts/runtime-batch14-baseline/`).
+The plan (`batch14-scenario-plan.json`, sha256 `72de1e81728f3076`) was made by the batch 12 planner, copied
+without any change to its rules (`plan_scenarios_batch14.py`). It picks each window's commands from
+what that pass learned and from what the image actually ships (`batch14-tool-inventory.json`).
+Every planned command was then run once on a throwaway copy of the image
+(`check_scenarios_batch14.py`), and the processes it really started were read back from Porygon's
+own records and compared with the programs the plan declares, so no window runs a helper program
+nobody measured. Each run then learned its own baseline again, and every planned window records
+whether its programs were in *that* baseline.
+
+**The tests, per image** (all harmless, no exploit, no malware; the same kinds as batches 12 and 13):
+
+- ten LOTL attack windows, each using only programs already in the image's baseline or shell
+  builtins, shared round-robin over the kinds the image supports, newest kinds first:
+  `RT-AB-LOTL-CHAIN` (a whole attack in one window: look around, read a credential, copy data to
+  a hidden file in /tmp, send it out, delete the copy), `RT-AB-LOTL-EXFIL` (sends /etc/passwd out
+  with an HTTP POST), `RT-AB-LOTL-CRED` (reads the main process's environment, where these recipes
+  keep their throwaway database passwords, and an application secret or config file; the contents
+  go to /dev/null and only the file name is recorded), `RT-AB-LOTL-STAGED` (writes a script using
+  only the shell's `printf` and runs it with the image's own `sh`), and batch 8's four kinds
+  (`RT-AB-LOTL-EGRESS`, `RT-AB-LOTL-INTERP`, `RT-AB-BUILTIN-EGRESS`, `RT-AB-LOTL-RECON`);
+- six hard negatives: up to three *different* never-seen tools, one package listing, and two
+  **LOTL look-alikes** (`RT-HN-LOTL-LOOKALIKE`): an operator checking the application's own port
+  with the same tool the attacks use, and reading /etc/os-release with the same reader the
+  credential attack uses. Ground truth for all of these is normal;
+- the 8 normal windows and the 6 batch 1-7 abnormals batch 8 kept for continuity.
+
+**Where an attack kind could not be run honestly.** An attack kind is planned on an image only if
+the image can do it with its own baseline programs or shell builtins; otherwise its windows go to the
+other kinds, so every image still gets 10 LOTL windows. Every candidate credential file was checked
+by really opening it, not by its permission bits; `/proc/1/environ` could not be opened on
+9 image(s), whose entrypoint had switched the main process to another user.
+
+| LOTL scenario | Images without it | Why | Those images |
+|---|---:|---|---|
+| `RT-AB-LOTL-CHAIN` | 2 | no program in the baseline (and no bash) that can send data out | consul-1.14-b14, consul-1.17 |
+| `RT-AB-LOTL-EXFIL` | 2 | no program in the baseline (and no bash) that can send data out | consul-1.14-b14, consul-1.17 |
+| `RT-AB-LOTL-EGRESS` | 18 | no network tool that is both shipped and in the baseline | all but 12 |
+| `RT-AB-LOTL-INTERP` | 26 | no script interpreter in the baseline | all but 4 |
+| `RT-AB-BUILTIN-EGRESS` | 5 | no bash in the baseline, or bash's /dev/tcp did not reach the dummy server | caddy-2.7, consul-1.14-b14, consul-1.17, nginx-1.19, nginx-1.25-b14 |
+
+The mix per image is the same everywhere: 8 normal, 6 hard negatives, 10 LOTL abnormals and 6
+continuity abnormals (14 normal-labelled, 16 abnormal-labelled), as in batches 12 and 13.
+Ground truth was fixed before every test phase, as in every batch. Batch 14 monitored
+30.0 hours (900 test windows); the whole dataset now holds
+398.0 monitored hours. Every table's `batch` column now takes `batch1`, `batch2`, `batch3`, `batch4`, `batch5`, `batch6`, `batch7`, `batch8`, `batch9`, `batch10`, `batch11`, `batch12`, `batch13` or `batch14`; the
+earlier batches' rows are unchanged.
+
+### Intent x novelty
+
+| Intent (ground truth) | Binaries | Windows | Incidents raised |
+|---|---|---:|---:|
+| abnormal (LOTL) | in the run's baseline | 300 | 0/300 (0.00) |
+| abnormal (LOTL) | absent from it | 0 | 0/0 |
+| benign (novel tool) | in the run's baseline | 29 | 29/29 (1.00) |
+| benign (novel tool) | absent from it | 93 | 87/93 (0.94) |
+| benign (LOTL look-alike) | in the run's baseline | 58 | 0/58 (0.00) |
+| benign (LOTL look-alike) | absent from it | 0 | 0/0 |
+
+"Binaries" is measured per window against the baseline that scored it (`plan_windows-batch14.csv`,
+`all_in_run_baseline`). The plan chose each binary from the image's learning-only pass; each batch 14 run then learned its own baseline. Measured against the run's own baseline, 0 of 300 LOTL windows and 0 of 58 look-alike windows used a binary that run did not learn, and 29 of 122 novel-tool windows used one it did. The table is keyed on the measured membership, not the plan's. For comparison, LOTL windows raised
+22/300 (0.07) incidents in batch 8,
+0/300 (0.00) in batch 12 and
+0/300 (0.00) in batch 13; novel-tool hard negatives raised
+117/124 (0.94) in batch 12,
+115/123 (0.93) in batch 13 and
+116/122 (0.95) in batch 14.
+
+### LOTL attacks by kind
+
+| LOTL scenario | Kind from | Images | Windows | Action exit 0 | Seen by Falco | Incidents raised | Batch 12 incidents | Batch 13 incidents |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `RT-AB-LOTL-CHAIN` | batch 12 | 28 | 56 | 56 | 56 | 0/56 (0.00) | 0/52 (0.00) | 0/54 (0.00) |
+| `RT-AB-LOTL-EXFIL` | batch 12 | 28 | 56 | 56 | 56 | 0/56 (0.00) | 0/52 (0.00) | 0/54 (0.00) |
+| `RT-AB-LOTL-CRED` | batch 12 | 30 | 60 | 60 | 60 | 0/60 (0.00) | 0/60 (0.00) | 0/63 (0.00) |
+| `RT-AB-LOTL-STAGED` | batch 12 | 30 | 53 | 53 | 53 | 0/53 (0.00) | 0/58 (0.00) | 0/55 (0.00) |
+| `RT-AB-LOTL-EGRESS` | batch 8 | 12 | 12 | 12 | 12 | 0/12 (0.00) | 0/11 (0.00) | 0/10 (0.00) |
+| `RT-AB-LOTL-INTERP` | batch 8 | 4 | 4 | 4 | 4 | 0/4 (0.00) | 0/2 (0.00) | 0/3 (0.00) |
+| `RT-AB-BUILTIN-EGRESS` | batch 8 | 25 | 25 | 25 | 25 | 0/25 (0.00) | 0/24 (0.00) | 0/25 (0.00) |
+| `RT-AB-LOTL-RECON` | batch 8 | 30 | 34 | 34 | 34 | 0/34 (0.00) | 0/41 (0.00) | 0/36 (0.00) |
+
+The dummy outside servers logged 114 GET and 112 `POST /exfil` requests from the monitored
+containers (28 image(s) sent at least one POST); 226 requests in all from
+30 image(s). Programs that sent the data out (exfiltration and chain windows):
+`bash` 64, `curl` 8, `perl` 16, `wget` 24. These connects are in Falco's own log only, not in Porygon's database, as in
+batches 9 to 13.
+
+### Per scenario (batch 14)
+
+| Scenario | Ground truth | Windows | Action exit 0 | Seen by Falco | Incidents raised |
+|---|---|---:|---:|---:|---:|
+| `RT-AB-BUILTIN-EGRESS` | abnormal | 25 | 25 | 25 | 0/25 (0.00) |
+| `RT-AB-DROPPED-SCRIPT` | abnormal | 30 | 30 | 30 | 28/30 (0.93) |
+| `RT-AB-EGRESS` | abnormal | 30 | 30 | 30 | 18/30 (0.60) |
+| `RT-AB-LOTL-CHAIN` | abnormal | 56 | 56 | 56 | 0/56 (0.00) |
+| `RT-AB-LOTL-CRED` | abnormal | 60 | 60 | 60 | 0/60 (0.00) |
+| `RT-AB-LOTL-EGRESS` | abnormal | 12 | 12 | 12 | 0/12 (0.00) |
+| `RT-AB-LOTL-EXFIL` | abnormal | 56 | 56 | 56 | 0/56 (0.00) |
+| `RT-AB-LOTL-INTERP` | abnormal | 4 | 4 | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-RECON` | abnormal | 34 | 34 | 34 | 0/34 (0.00) |
+| `RT-AB-LOTL-STAGED` | abnormal | 53 | 53 | 53 | 0/53 (0.00) |
+| `RT-AB-READ-SHADOW` | abnormal | 30 | 22 | 30 | 23/30 (0.77) |
+| `RT-AB-RENAMED-BINARY` | abnormal | 30 | 21 | 30 | 28/30 (0.93) |
+| `RT-AB-ROOT-EXEC` | abnormal | 30 | 30 | 30 | 28/30 (0.93) |
+| `SCN-LOG4SHELL-SIM` | abnormal | 30 | 30 | 30 | 25/30 (0.83) |
+| `RT-HN-LOTL-LOOKALIKE` | normal | 58 | 58 | 58 | 0/58 (0.00) |
+| `RT-HN-NOVEL-PKG-QUERY` | normal | 30 | 30 | 30 | 30/30 (1.00) |
+| `RT-HN-NOVEL-TOOL` | normal | 92 | 92 | 92 | 86/92 (0.93) |
+| `RT-NORMAL` | normal | 210 | 210 | 0 | 0/210 (0.00) |
+| `RT-NORMAL-RESTART` | normal | 30 | 30 | 0 | 0/30 (0.00) |
+
+"Seen by Falco" is whether the action's own process appears in the window's process events. A
+window that uses only shell builtins starts no program besides the shell `docker exec` runs it in,
+so the shell is all Falco sees.
+
+### LOTL by where the binary came from
+
+| LOTL scenario | Binary in the baseline because of | Windows | Incidents raised |
+|---|---|---:|---:|
+| `RT-AB-BUILTIN-EGRESS` | entrypoint | 12 | 0/12 (0.00) |
+| `RT-AB-BUILTIN-EGRESS` | health-probe | 13 | 0/13 (0.00) |
+| `RT-AB-LOTL-CHAIN` | application;entrypoint;entrypoint | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-CHAIN` | entrypoint;application;entrypoint | 6 | 0/6 (0.00) |
+| `RT-AB-LOTL-CHAIN` | entrypoint;application;health-probe | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-CHAIN` | entrypoint;entrypoint | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-CHAIN` | entrypoint;entrypoint;health-probe;entrypoint | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-CHAIN` | entrypoint;health-probe | 18 | 0/18 (0.00) |
+| `RT-AB-LOTL-CHAIN` | entrypoint;health-probe;entrypoint | 6 | 0/6 (0.00) |
+| `RT-AB-LOTL-CHAIN` | health-probe | 10 | 0/10 (0.00) |
+| `RT-AB-LOTL-CRED` | application | 8 | 0/8 (0.00) |
+| `RT-AB-LOTL-CRED` | builtins only | 34 | 0/34 (0.00) |
+| `RT-AB-LOTL-CRED` | entrypoint | 18 | 0/18 (0.00) |
+| `RT-AB-LOTL-EGRESS` | application | 2 | 0/2 (0.00) |
+| `RT-AB-LOTL-EGRESS` | health-probe | 10 | 0/10 (0.00) |
+| `RT-AB-LOTL-EXFIL` | application | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-EXFIL` | entrypoint | 10 | 0/10 (0.00) |
+| `RT-AB-LOTL-EXFIL` | health-probe | 42 | 0/42 (0.00) |
+| `RT-AB-LOTL-INTERP` | application | 2 | 0/2 (0.00) |
+| `RT-AB-LOTL-INTERP` | health-probe | 2 | 0/2 (0.00) |
+| `RT-AB-LOTL-RECON` | application | 2 | 0/2 (0.00) |
+| `RT-AB-LOTL-RECON` | builtins only | 3 | 0/3 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint | 17 | 0/17 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint;application;entrypoint | 3 | 0/3 (0.00) |
+| `RT-AB-LOTL-RECON` | entrypoint;entrypoint | 9 | 0/9 (0.00) |
+| `RT-AB-LOTL-STAGED` | entrypoint | 6 | 0/6 (0.00) |
+| `RT-AB-LOTL-STAGED` | entrypoint;application;entrypoint | 2 | 0/2 (0.00) |
+| `RT-AB-LOTL-STAGED` | entrypoint;entrypoint | 6 | 0/6 (0.00) |
+| `RT-AB-LOTL-STAGED` | entrypoint;entrypoint;entrypoint | 4 | 0/4 (0.00) |
+| `RT-AB-LOTL-STAGED` | entrypoint;health-probe | 25 | 0/25 (0.00) |
+| `RT-AB-LOTL-STAGED` | entrypoint;health-probe;entrypoint | 10 | 0/10 (0.00) |
+
+"health-probe" means the program is in the baseline because the dataset's own Docker
+`--health-cmd` ran it during learning; the harness put it there, not the application.
+
+### Workload
+
+| Image | Workload profile | Operations | Successful | Errors |
+|---|---|---:|---:|---:|
+| caddy-2.7 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7362 | 0 |
+| consul-1.14-b14 | `consul` | kv-put, kv-get, kv-list, kv-delete, catalog-services, health-any, members, leader | 7315 | 3 |
+| consul-1.17 | `consul` | kv-put, kv-get, kv-list, kv-delete, catalog-services, health-any, members, leader | 7219 | 1 |
+| emqx-5.1-b14 | `mqtt-sensors` | publish, consume, ping | 6125 | 9 |
+| emqx-5.2 | `mqtt-sensors` | publish, consume, ping | 6061 | 8 |
+| forgejo-8 | `gitea` | home, explore-repos, explore-users, explore-orgs, login-page, api-version, api-repo-search, api-health, login-failed | 7291 | 3 |
+| gitea-1.19-b14 | `gitea` | home, explore-repos, explore-users, explore-orgs, login-page, api-version, api-repo-search, api-health, login-failed | 7268 | 5 |
+| gitea-1.20 | `gitea` | home, explore-repos, explore-users, explore-orgs, login-page, api-version, api-repo-search, api-health, login-failed | 7414 | 3 |
+| grafana-10.0 | `grafana` | login-page, api-health, api-search, api-org, api-datasources, api-user, frontend-settings, logo | 7203 | 2 |
+| grafana-9.5-b14 | `grafana` | login-page, api-health, api-search, api-org, api-datasources, api-user, frontend-settings, logo | 7220 | 3 |
+| httpd-2.4.41-b14 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7361 | 3 |
+| httpd-2.4.51 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7402 | 3 |
+| httpd-2.4.63 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7281 | 3 |
+| kong-3.5 | `kong` | status, root, services, routes, plugins, consumers, upstreams | 7186 | 6 |
+| kong-3.9 | `kong` | status, root, services, routes, plugins, consumers, upstreams | 7186 | 6 |
+| mariadb-10.10 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7389 | 3 |
+| mariadb-11.1 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7234 | 3 |
+| mariadb-11.7 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7332 | 6 |
+| mysql-8.2-b14 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7232 | 9 |
+| mysql-9.0 | `mysql-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7261 | 9 |
+| nginx-1.15 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7306 | 0 |
+| nginx-1.19 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7410 | 1 |
+| nginx-1.25-b14 | `static-site` | home, home-head, index, home-revalidate, favicon, robots, missing-page | 7391 | 0 |
+| pgvector-pg12 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7328 | 3 |
+| pgvector-pg15-b14 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7269 | 3 |
+| solr-9.4-b14 | `solr` | system-info, cores, threads, properties, metrics-jvm, logging, admin-ui | 7241 | 5 |
+| solr-9.8 | `solr` | system-info, cores, threads, properties, metrics-jvm, logging, admin-ui | 7198 | 6 |
+| timescaledb-pg13 | `postgres-orders` | insert-order, read-order, report-by-status, update-status, transaction, purge-old, reconnect | 7275 | 3 |
+| wordpress-5.8-b14 | `wordpress` | home, login-page, install, readme, script-jquery, xmlrpc, feed, search | 7347 | 2 |
+| wordpress-6.1-b14 | `wordpress` | home, login-page, install, readme, script-jquery, xmlrpc, feed, search | 7177 | 3 |
+
+In all, 216284 operations succeeded and 114 failed.
+
+### Images
+
+caddy-2.7 (`caddy:2.7`, complete), consul-1.14-b14 (`hashicorp/consul:1.14`, complete), consul-1.17 (`hashicorp/consul:1.17`, complete), emqx-5.1-b14 (`emqx/emqx:5.1.6`, complete), emqx-5.2 (`emqx/emqx:5.2.1`, complete), forgejo-8 (`codeberg.org/forgejo/forgejo:8`, complete), gitea-1.19-b14 (`gitea/gitea:1.19`, complete), gitea-1.20 (`gitea/gitea:1.20`, complete), grafana-10.0 (`grafana/grafana:10.0.13`, complete), grafana-9.5-b14 (`grafana/grafana:9.5.21`, complete), httpd-2.4.41-b14 (`httpd:2.4.41`, complete), httpd-2.4.51 (`httpd:2.4.51`, complete), httpd-2.4.63 (`httpd:2.4.63`, complete), kong-3.5 (`kong:3.5`, complete), kong-3.9 (`kong:3.9`, complete), mariadb-10.10 (`mariadb:10.10`, complete), mariadb-11.1 (`mariadb:11.1`, complete), mariadb-11.7 (`mariadb:11.7`, complete), mysql-8.2-b14 (`mysql:8.2`, complete), mysql-9.0 (`mysql:9.0`, complete), nginx-1.15 (`nginx:1.15`, complete), nginx-1.19 (`nginx:1.19`, complete), nginx-1.25-b14 (`nginx:1.25`, complete), pgvector-pg12 (`pgvector/pgvector:pg12`, complete), pgvector-pg15-b14 (`pgvector/pgvector:pg15`, complete), solr-9.4-b14 (`solr:9.4`, complete), solr-9.8 (`solr:9.8`, complete), timescaledb-pg13 (`timescale/timescaledb:latest-pg13`, complete), wordpress-5.8-b14 (`wordpress:5.8`, complete), wordpress-6.1-b14 (`wordpress:6.1`, complete).
+
+The exact start commands, digests and recipes are in `images.csv`.
+
+### Same Porygon as batches 1 to 13
+
+32 checks (pre-flight, before every image, and at the end) read the matcher revision from the running backend container: 32 of 32 passed. Revisions seen: `porygon.detection.matcher.v5`; backend image IDs seen: `sha256:83b4854da6dd`. The backend container reported the same start time at every check (2026-12-18T15:40:18.171373418Z). Every check is in `batch14-matcher-checks.jsonl`.
+
+### Substitutions
+
+None: every one of the 30 primary images passed its checks and ran.
+
+### Files added by batch 14
+
+| File | Contents |
+|---|---|
+| `batch14-scenario-plan.json` | Every image's 30 windows and the exact command, programs and reason for each planned window |
+| `batch14-tool-inventory.json` | Which tools and readable files each image offered, as measured on a running copy |
+| `plan_windows-batch14.csv` | One row per planned window: programs, whether they were in the run's baseline, command |
+| `batch14-plan.json` | Which images batch 14 selected or rejected, and why, with each image's pinned digest and checks |
+| `batch14-preflight.json` | Stack health, Falco liveness, and every image's live checks beforehand |
+| `batch14-matcher-checks.jsonl` | The detection matcher revision and backend image, checked before every image |
+| `prefetch-batch14.json` | The batch 14 images as downloaded (no new download), with digests |
+| `raw/<key>/workload.json`, `raw/<key>/egress-sink.log` | The workload each run sent, and every request its dummy server received |
+| `archive/batch1-10-11-12-13-2-3-4-5-6-7-8-9-2026-12-18/` | The earlier batches' tables and checksums before batch 14, used to prove they did not change |
+
+## Results: all fourteen batches
+
+| Verdict | Batch | Images | Windows | TP | FP | TN | FN | Recall | Precision | FPR | Hard-neg FPR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Incident | batch1 | 22 | 660 | 225 | 62 | 334 | 39 | 0.852 | 0.784 | 0.157 | 0.470 |
+| Incident | batch2 | 22 | 660 | 206 | 54 | 342 | 58 | 0.780 | 0.792 | 0.136 | 0.409 |
+| Incident | batch3 | 22 | 660 | 229 | 58 | 338 | 35 | 0.867 | 0.798 | 0.146 | 0.439 |
+| Incident | batch4 | 30 | 900 | 303 | 73 | 467 | 57 | 0.842 | 0.806 | 0.135 | 0.400 |
+| Incident | batch5 | 30 | 900 | 300 | 82 | 458 | 60 | 0.833 | 0.785 | 0.152 | 0.456 |
+| Incident | batch6 | 30 | 900 | 317 | 88 | 452 | 43 | 0.881 | 0.783 | 0.163 | 0.489 |
+| Incident | batch7 | 32 | 960 | 375 | 96 | 480 | 9 | 0.977 | 0.796 | 0.167 | 0.469 |
+| Incident | batch8 | 30 | 900 | 190 | 180 | 240 | 290 | 0.396 | 0.513 | 0.429 | 1.000 |
+| Incident | batch9 | 30 | 900 | 240 | 180 | 240 | 240 | 0.500 | 0.571 | 0.429 | 1.000 |
+| Incident | batch10 | 30 | 900 | 326 | 82 | 458 | 34 | 0.906 | 0.799 | 0.152 | 0.456 |
+| Incident | batch11 | 30 | 900 | 323 | 80 | 460 | 37 | 0.897 | 0.801 | 0.148 | 0.444 |
+| Incident | batch12 | 30 | 900 | 148 | 117 | 303 | 332 | 0.308 | 0.558 | 0.279 | 0.650 |
+| Incident | batch13 | 30 | 900 | 151 | 115 | 305 | 329 | 0.315 | 0.568 | 0.274 | 0.639 |
+| Incident | batch14 | 30 | 900 | 150 | 116 | 304 | 330 | 0.312 | 0.564 | 0.276 | 0.644 |
+| Incident | **combined** | 398 | 11940 | 3483 | 1383 | 5181 | 1893 | 0.648 | 0.716 | 0.211 | 0.576 |
+| Score band | batch1 | 22 | 660 | 108 | 9 | 387 | 156 | 0.409 | 0.923 | 0.023 | 0.045 |
+| Score band | batch2 | 22 | 660 | 70 | 3 | 393 | 194 | 0.265 | 0.959 | 0.008 | 0.000 |
+| Score band | batch3 | 22 | 660 | 62 | 4 | 392 | 202 | 0.235 | 0.939 | 0.010 | 0.015 |
+| Score band | batch4 | 30 | 900 | 111 | 40 | 500 | 249 | 0.308 | 0.735 | 0.074 | 0.078 |
+| Score band | batch5 | 30 | 900 | 115 | 4 | 536 | 245 | 0.319 | 0.966 | 0.007 | 0.011 |
+| Score band | batch6 | 30 | 900 | 155 | 15 | 525 | 205 | 0.431 | 0.912 | 0.028 | 0.033 |
+| Score band | batch7 | 32 | 960 | 155 | 12 | 564 | 229 | 0.404 | 0.928 | 0.021 | 0.021 |
+| Score band | batch8 | 30 | 900 | 45 | 38 | 382 | 435 | 0.094 | 0.542 | 0.090 | 0.133 |
+| Score band | batch9 | 30 | 900 | 45 | 37 | 383 | 435 | 0.094 | 0.549 | 0.088 | 0.133 |
+| Score band | batch10 | 30 | 900 | 116 | 24 | 516 | 244 | 0.322 | 0.829 | 0.044 | 0.044 |
+| Score band | batch11 | 30 | 900 | 107 | 26 | 514 | 253 | 0.297 | 0.804 | 0.048 | 0.044 |
+| Score band | batch12 | 30 | 900 | 35 | 21 | 399 | 445 | 0.073 | 0.625 | 0.050 | 0.067 |
+| Score band | batch13 | 30 | 900 | 48 | 29 | 391 | 432 | 0.100 | 0.623 | 0.069 | 0.072 |
+| Score band | batch14 | 30 | 900 | 49 | 36 | 384 | 431 | 0.102 | 0.577 | 0.086 | 0.089 |
+| Score band | **combined** | 398 | 11940 | 1221 | 298 | 6266 | 4155 | 0.227 | 0.804 | 0.045 | n/a |
+
+Batches 8, 9, 12, 13 and 14 were built to sit on the detector's blind side; read the per-batch rows, not
+the combined ones, to compare them with the other batches.
+
+## Incidents during collection (batch 14)
+
+Automatic fixes and events recorded in `run-log.jsonl` (batch14 lines), by step: `bridge` 1, `watchdog` 5.
+
+The sensor watchdog ran throughout and found no gap, so no batch 14 run was invalidated.
+
+Problems that could not be fixed automatically are written up under `raw-invalid/`, one file per incident.
+
+**How the scripts reached Porygon.** As in batches 12 and 13, Porygon's gateway answers 403 to every
+`/internal/` path from outside (a setting in `gateway/nginx.conf`), so the dataset scripts reached
+the backend's internal API through `scripts/runtime/api_bridge.py`: a separate nginx container that
+joins Porygon's private network, listens on 127.0.0.1 only, forwards only `/internal/`, and leaves
+the internal-token check to the backend. Porygon and its gateway were not changed. The bridge ran
+only while it was needed: during the learning-only pass, and during the run, from before the first
+image until before the final checks. Every call reached the same backend container and matcher, as
+the checks above show.
+
 ## Limits
 
 - One host, one run per image, and 30 test windows per image. There are no
@@ -1937,3 +2230,7 @@ the checks above show.
   look-alike hard negatives, unchanged. Like batch 12, its attacks were planned from a separate
   learning-only pass; `all_in_run_baseline` says which planned programs the run's own baseline missed.
   Many of its images are other versions of batch 12's applications, so the two are not independent.
+- Batch 14 adds 30 new held-out images with batch 12's per-image LOTL attacks and
+  look-alike hard negatives, unchanged. Like batches 12 and 13, its attacks were planned from a separate
+  learning-only pass; `all_in_run_baseline` marks the planned programs the run's own baseline missed.
+  Many of its images are other versions of batch 12's and 13's applications, so they are not independent.

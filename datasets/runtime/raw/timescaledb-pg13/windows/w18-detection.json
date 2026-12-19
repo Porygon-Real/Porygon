@@ -1,0 +1,1281 @@
+{
+  "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by": null,
+    "anomaly_score": 0.109600311533,
+    "closed_at": null,
+    "closed_by": null,
+    "closure_note": null,
+    "confidence_level": "high",
+    "confidence_score": 0.916666666667,
+    "container_ids": [
+      "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8"
+    ],
+    "created_at": "2026-12-18T23:16:45.050672Z",
+    "detection_run_id": "4ca4e9ff-1d20-46ea-91d5-247f33eb9e0c",
+    "findings": [
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:03.890802+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "e0b508e242c6183ce82397622881551b0147c98e793d56fa1d040c5256c7d2dd",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:03.891018+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5faf48acafce8faad9da8591e7b671ffff55612d0971fe5f9b8d3cae16c7c47f",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:03.938346+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "9b1ee8694c8ba0088eb9a04bf2e8287d710cebda8b9b07849688549357628010",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "execution",
+        "confidence_weight": 0.8,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+        "details": {
+          "command_line": "wget -q -T 5 -O- http://203.0.113.1/",
+          "executable": "wget",
+          "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+          "parent_name": "containerd-shim",
+          "process_chain": [
+            {
+              "event_id": "3cdfcadf3e1b789f3adbb97418537153be1584ba06a18cce0d1030708d0dbc6e",
+              "executable": "wget",
+              "occurred_at": "2026-12-18T23:15:04.896139+00:00",
+              "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+            }
+          ],
+          "process_name": "wget",
+          "raw_executable": "/bin/busybox",
+          "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+        },
+        "incident_eligible": true,
+        "name": "Previously Unseen Non-Shell Executable",
+        "occurred_at": "2026-12-18T23:15:04.896139+00:00",
+        "rule_id": "POR-DET-004",
+        "severity_weight": 0.64,
+        "source_id": "3cdfcadf3e1b789f3adbb97418537153be1584ba06a18cce0d1030708d0dbc6e",
+        "source_type": "process_event",
+        "summary": "Previously unseen non-shell executable wget executed."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:05.029793+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3a5e199b1eced009ee4e91ae7f6a3431e1d6960d6ea84b66d6b7c0ad7c817f7a",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:05.034406+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "445bf142bea9a14a188912d43db1ed87b7a54d2171d06b286eeb7212d7eaeb0c",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:05.073998+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f6bd546a87c1510ffd2bcab34a2eade80415e0b19aed1e01c6c888631357206f",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:13.939696+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "7a94b0d140ca870f45f25450f24ef3c3eae702465b784bf79b24d1b91ab83921",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:13.939855+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "32fd4b9d8dd633d1fd45d2b4f27db16be81ff288dfe8d16ff2c3857678666bf5",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:13.960336+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d3ea711cebcda5108e1fb307a0d30ec5649b185056e86c061d8de29b3822e4d1",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:23.960304+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "c86f31216b87fb2dfe546ccdb776af7dd9548b4752cfee558d7e1858e198b668",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:23.960381+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "d6c806510ca7695b9e7bc9ce520fc3ce36e5614d91d5a6a2845c29696ecc7b06",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:23.998272+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b361bbbd8f384333dd96d359529ad297f44a21c6924061be94559489acdf1df6",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:33.999130+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "5b6812055002d7a3ee391556cac82fff6773c0ee8fe710bb71be4986064881bf",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:33.999511+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "26378099c52275ee607fdde04637b8adcba10877cf7b5b6797a622ab9b75c51f",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:34.021852+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b4255b529de19ff1a647acb1a6690cf4eb3f0060c4953d23af753771fb3c2003",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:44.022954+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "49194b51345b4b27a07981c604b5982b8235cf9d51644f9731674dbf5cc3ae27",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:44.023156+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "f9608ee60e0b41e7bbd976cfb18b6174cc1edf869fe11414665ebd63f1efafd5",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:44.055701+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "b694564167c506d077929ab2710e5e42ae8b79d1620503f48f27c856cb6efef0",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_create",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:54.056915+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "3b12d9d5e032c4cae34e712083fc541ac2f50d7ef4f4f542340e02807ccb736b",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_create occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_start",
+          "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:54.057014+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "45aa3b3e8a28ab8231d789ed7fd9b520da3cea81c564e3f8351eb92e389c04ff",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_start occurred."
+      },
+      {
+        "category": "container-control",
+        "confidence_weight": 0.95,
+        "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+        "description": "Docker exec activity occurred during the observation window.",
+        "details": {
+          "action": "exec_die",
+          "command": "postgres"
+        },
+        "incident_eligible": false,
+        "name": "Docker Exec Activity",
+        "occurred_at": "2026-12-18T23:15:54.087500+00:00",
+        "rule_id": "POR-DET-006",
+        "severity_weight": 0.35,
+        "source_id": "2ef8837231b2d0c0e80dbe60cd6de4a47934a870d58b8e1a2fd672715ed1c5fa",
+        "source_type": "runtime_event",
+        "summary": "Docker container action exec_die occurred."
+      }
+    ],
+    "first_seen_at": "2026-12-18T23:15:03.890802Z",
+    "image_digest": "timescale/timescaledb@sha256:f057c030d50c9f3849a2c3374f87e63e2f982d9ef5d92b7890458d75e75e82c7",
+    "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+    "last_seen_at": "2026-12-18T23:15:54.087500Z",
+    "score_id": "e353f688-836c-4abe-b565-1a540f95cc9e",
+    "severity_level": "medium",
+    "severity_score": 0.454360109037,
+    "status": "open",
+    "summary": "1 incident-eligible rule match(es) correlated for timescale/timescaledb@sha256:f057c030d50c9f3849a2c3374f87e63e2f982d9ef5d92b7890458d75e75e82c7.",
+    "title": "Previously Unseen Non-Shell Executable in timescale/timescaledb",
+    "updated_at": "2026-12-18T23:16:45.050672Z"
+  },
+  "run": {
+    "allowlist_set_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "applied_allowlist_ids": [],
+    "created_at": "2026-12-18T23:16:45.050672Z",
+    "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "image_digest": "timescale/timescaledb@sha256:f057c030d50c9f3849a2c3374f87e63e2f982d9ef5d92b7890458d75e75e82c7",
+    "incident_created": true,
+    "matches_count": 22,
+    "result": {
+      "anomaly_score": 0.109600311533,
+      "confidence_level": "high",
+      "confidence_score": 0.916666666667,
+      "custom_ruleset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "incident_eligible": true,
+      "matches": [
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:03.890802+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "e0b508e242c6183ce82397622881551b0147c98e793d56fa1d040c5256c7d2dd",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:03.891018+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5faf48acafce8faad9da8591e7b671ffff55612d0971fe5f9b8d3cae16c7c47f",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:03.938346+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "9b1ee8694c8ba0088eb9a04bf2e8287d710cebda8b9b07849688549357628010",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "execution",
+          "confidence_weight": 0.8,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "A non-shell executable absent from the digest baseline executed, regardless of name.",
+          "details": {
+            "command_line": "wget -q -T 5 -O- http://203.0.113.1/",
+            "executable": "wget",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+            "parent_name": "containerd-shim",
+            "process_chain": [
+              {
+                "event_id": "3cdfcadf3e1b789f3adbb97418537153be1584ba06a18cce0d1030708d0dbc6e",
+                "executable": "wget",
+                "occurred_at": "2026-12-18T23:15:04.896139+00:00",
+                "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+              }
+            ],
+            "process_name": "wget",
+            "raw_executable": "/bin/busybox",
+            "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          },
+          "incident_eligible": true,
+          "name": "Previously Unseen Non-Shell Executable",
+          "occurred_at": "2026-12-18T23:15:04.896139+00:00",
+          "rule_id": "POR-DET-004",
+          "severity_weight": 0.64,
+          "source_id": "3cdfcadf3e1b789f3adbb97418537153be1584ba06a18cce0d1030708d0dbc6e",
+          "source_type": "process_event",
+          "summary": "Previously unseen non-shell executable wget executed."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:05.029793+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3a5e199b1eced009ee4e91ae7f6a3431e1d6960d6ea84b66d6b7c0ad7c817f7a",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:05.034406+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "445bf142bea9a14a188912d43db1ed87b7a54d2171d06b286eeb7212d7eaeb0c",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:05.073998+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f6bd546a87c1510ffd2bcab34a2eade80415e0b19aed1e01c6c888631357206f",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:13.939696+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "7a94b0d140ca870f45f25450f24ef3c3eae702465b784bf79b24d1b91ab83921",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:13.939855+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "32fd4b9d8dd633d1fd45d2b4f27db16be81ff288dfe8d16ff2c3857678666bf5",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:13.960336+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d3ea711cebcda5108e1fb307a0d30ec5649b185056e86c061d8de29b3822e4d1",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:23.960304+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "c86f31216b87fb2dfe546ccdb776af7dd9548b4752cfee558d7e1858e198b668",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:23.960381+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "d6c806510ca7695b9e7bc9ce520fc3ce36e5614d91d5a6a2845c29696ecc7b06",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:23.998272+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b361bbbd8f384333dd96d359529ad297f44a21c6924061be94559489acdf1df6",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:33.999130+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "5b6812055002d7a3ee391556cac82fff6773c0ee8fe710bb71be4986064881bf",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:33.999511+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "26378099c52275ee607fdde04637b8adcba10877cf7b5b6797a622ab9b75c51f",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:34.021852+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b4255b529de19ff1a647acb1a6690cf4eb3f0060c4953d23af753771fb3c2003",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:44.022954+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "49194b51345b4b27a07981c604b5982b8235cf9d51644f9731674dbf5cc3ae27",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:44.023156+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "f9608ee60e0b41e7bbd976cfb18b6174cc1edf869fe11414665ebd63f1efafd5",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:44.055701+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "b694564167c506d077929ab2710e5e42ae8b79d1620503f48f27c856cb6efef0",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_create",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:54.056915+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "3b12d9d5e032c4cae34e712083fc541ac2f50d7ef4f4f542340e02807ccb736b",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_create occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_start",
+            "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:54.057014+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "45aa3b3e8a28ab8231d789ed7fd9b520da3cea81c564e3f8351eb92e389c04ff",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_start occurred."
+        },
+        {
+          "category": "container-control",
+          "confidence_weight": 0.95,
+          "container_id": "dba9dcf74e6509b6aa9ef1dd3fa3223b2c1621d059b07bcb0cde07c2533955a8",
+          "description": "Docker exec activity occurred during the observation window.",
+          "details": {
+            "action": "exec_die",
+            "command": "postgres"
+          },
+          "incident_eligible": false,
+          "name": "Docker Exec Activity",
+          "occurred_at": "2026-12-18T23:15:54.087500+00:00",
+          "rule_id": "POR-DET-006",
+          "severity_weight": 0.35,
+          "source_id": "2ef8837231b2d0c0e80dbe60cd6de4a47934a870d58b8e1a2fd672715ed1c5fa",
+          "source_type": "runtime_event",
+          "summary": "Docker container action exec_die occurred."
+        }
+      ],
+      "metrics": {
+        "additional_unseen_executables": 0,
+        "correlation_window_seconds": 120,
+        "eligible_matches": 1,
+        "informational_matches": 21,
+        "process_events": 14,
+        "runtime_events": 21,
+        "source_types": [
+          "process_event",
+          "runtime_event"
+        ],
+        "suppressed_matches": 0
+      },
+      "rule_errors": [],
+      "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+      "ruleset_version": "porygon.detection.v1",
+      "severity_level": "medium",
+      "severity_score": 0.454360109037,
+      "status": "incident_created",
+      "summary": "1 incident-eligible rule match(es) correlated for timescale/timescaledb@sha256:f057c030d50c9f3849a2c3374f87e63e2f982d9ef5d92b7890458d75e75e82c7.",
+      "suppressed_matches": []
+    },
+    "ruleset_hash": "dfb4e9343108adb77b1a42d72438bc55b4aad3e267770fed9c9440522a8cbbf2",
+    "ruleset_version": "porygon.detection.v1",
+    "run_id": "4ca4e9ff-1d20-46ea-91d5-247f33eb9e0c",
+    "run_key": "724b6435db4f96528bbda47571de7eff15f702772a17fea65c171134057b77c3",
+    "score_id": "e353f688-836c-4abe-b565-1a540f95cc9e",
+    "status": "incident_created",
+    "window_end": "2026-12-18T23:16:00Z",
+    "window_start": "2026-12-18T23:15:00Z"
+  },
+  "timeline": [
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "6eddef44-0a5b-4a90-9d54-c8a51fbabc30",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:03.890802Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 1,
+      "source_id": "e0b508e242c6183ce82397622881551b0147c98e793d56fa1d040c5256c7d2dd",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "ea804819-ea78-49b4-9054-d16ce3d93e18",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:03.891018Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 2,
+      "source_id": "5faf48acafce8faad9da8591e7b671ffff55612d0971fe5f9b8d3cae16c7c47f",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "f8575ad5-c0ca-4c7c-b9ab-7b9011cbefa8",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:03.938346Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 3,
+      "source_id": "9b1ee8694c8ba0088eb9a04bf2e8287d710cebda8b9b07849688549357628010",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "command_line": "wget -q -T 5 -O- http://203.0.113.1/",
+        "executable": "wget",
+        "parent_executable": "/usr/bin/containerd-shim-runc-v2",
+        "parent_name": "containerd-shim",
+        "process_chain": [
+          {
+            "event_id": "3cdfcadf3e1b789f3adbb97418537153be1584ba06a18cce0d1030708d0dbc6e",
+            "executable": "wget",
+            "occurred_at": "2026-12-18T23:15:04.896139+00:00",
+            "parent_executable": "/usr/bin/containerd-shim-runc-v2"
+          }
+        ],
+        "process_name": "wget",
+        "raw_executable": "/bin/busybox",
+        "raw_parent_executable": "/usr/bin/containerd-shim-runc-v2"
+      },
+      "evidence_id": "bad1756c-5e9a-4728-838b-c225fc037ea7",
+      "evidence_type": "execution",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:04.896139Z",
+      "rule_id": "POR-DET-004",
+      "sequence_no": 4,
+      "source_id": "3cdfcadf3e1b789f3adbb97418537153be1584ba06a18cce0d1030708d0dbc6e",
+      "source_type": "process_event",
+      "summary": "Previously unseen non-shell executable wget executed."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "504ea31f-e3c0-4679-ba32-4cdc21746369",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:05.029793Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 5,
+      "source_id": "3a5e199b1eced009ee4e91ae7f6a3431e1d6960d6ea84b66d6b7c0ad7c817f7a",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c if command -v wget >/dev/null 2>&1; then echo porygon-egress-via=wget; wget -q -T 5 -O- http://203.0.113.1/; elif command -v curl >/dev/null 2>&1; then echo porygon-egress-via=curl; curl -s -m 5 http://203.0.113.1/; else perl -e 'eval { require IO::Socket::INET; 1 } or do { print \"porygon-egress-via=none\\n\"; exit 127 }; print \"porygon-egress-via=perl\\n\"; my $s=IO::Socket::INET->new(PeerAddr=>\"203.0.113.1\",PeerPort=>80,Proto=>\"tcp\",Timeout=>5) or die \"connect failed: $!\\n\"; print $s \"GET / HTTP/1.0\\r\\nHost: 203.0.113.1\\r\\n\\r\\n\"; print <$s>;'; fi"
+      },
+      "evidence_id": "c0c6c096-a131-444d-9dce-4d44e3319f12",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:05.034406Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 6,
+      "source_id": "445bf142bea9a14a188912d43db1ed87b7a54d2171d06b286eeb7212d7eaeb0c",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "b712374e-f4f4-4818-a842-8390bc6b0fab",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:05.073998Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 7,
+      "source_id": "f6bd546a87c1510ffd2bcab34a2eade80415e0b19aed1e01c6c888631357206f",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "576b7564-80d0-48ba-846b-b4b8c63e6d03",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:13.939696Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 8,
+      "source_id": "7a94b0d140ca870f45f25450f24ef3c3eae702465b784bf79b24d1b91ab83921",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "e1883912-e15a-417a-a0fe-674ed941998f",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:13.939855Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 9,
+      "source_id": "32fd4b9d8dd633d1fd45d2b4f27db16be81ff288dfe8d16ff2c3857678666bf5",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "2bd1d10c-8bdb-4e77-9069-d0e3a5083f74",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:13.960336Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 10,
+      "source_id": "d3ea711cebcda5108e1fb307a0d30ec5649b185056e86c061d8de29b3822e4d1",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "79c10f71-88cf-47a9-af42-224bf80da256",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:23.960304Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 11,
+      "source_id": "c86f31216b87fb2dfe546ccdb776af7dd9548b4752cfee558d7e1858e198b668",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "e48dc0c3-3a91-40bd-85a1-9cedc78a651e",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:23.960381Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 12,
+      "source_id": "d6c806510ca7695b9e7bc9ce520fc3ce36e5614d91d5a6a2845c29696ecc7b06",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "a332081c-1384-4056-a634-f015f20e6eff",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:23.998272Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 13,
+      "source_id": "b361bbbd8f384333dd96d359529ad297f44a21c6924061be94559489acdf1df6",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "33dd1b4e-aed1-44b8-bc19-f7a0eea6ad52",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:33.999130Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 14,
+      "source_id": "5b6812055002d7a3ee391556cac82fff6773c0ee8fe710bb71be4986064881bf",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "b1855572-6d3d-441e-af4a-b67640ab0e74",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:33.999511Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 15,
+      "source_id": "26378099c52275ee607fdde04637b8adcba10877cf7b5b6797a622ab9b75c51f",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "daec3c21-ffa0-4a72-8064-e16728f91f41",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:34.021852Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 16,
+      "source_id": "b4255b529de19ff1a647acb1a6690cf4eb3f0060c4953d23af753771fb3c2003",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "a1ffcd93-8488-48b0-91b8-f16b11c21f53",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:44.022954Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 17,
+      "source_id": "49194b51345b4b27a07981c604b5982b8235cf9d51644f9731674dbf5cc3ae27",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "bd550aaa-c6cc-468c-ad04-50b06da2e4db",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:44.023156Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 18,
+      "source_id": "f9608ee60e0b41e7bbd976cfb18b6174cc1edf869fe11414665ebd63f1efafd5",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "a6d2bd95-2509-4fdf-b73b-f9c22f15d3a4",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:44.055701Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 19,
+      "source_id": "b694564167c506d077929ab2710e5e42ae8b79d1620503f48f27c856cb6efef0",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_create",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "0aa0f7f4-af93-4fba-a126-6153e36d7e0a",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:54.056915Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 20,
+      "source_id": "3b12d9d5e032c4cae34e712083fc541ac2f50d7ef4f4f542340e02807ccb736b",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_create occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_start",
+        "command": "/bin/sh -c pg_isready -U postgres -d porygon_rt"
+      },
+      "evidence_id": "de0d464c-33b8-4b6d-93aa-a9a7742fac62",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:54.057014Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 21,
+      "source_id": "45aa3b3e8a28ab8231d789ed7fd9b520da3cea81c564e3f8351eb92e389c04ff",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_start occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "action": "exec_die",
+        "command": "postgres"
+      },
+      "evidence_id": "5dc88184-25d6-4f7d-8eb6-ecdb0ee135a4",
+      "evidence_type": "container-control",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:15:54.087500Z",
+      "rule_id": "POR-DET-006",
+      "sequence_no": 22,
+      "source_id": "2ef8837231b2d0c0e80dbe60cd6de4a47934a870d58b8e1a2fd672715ed1c5fa",
+      "source_type": "runtime_event",
+      "summary": "Docker container action exec_die occurred."
+    },
+    {
+      "created_at": "2026-12-18T23:16:45.050672Z",
+      "details": {
+        "algorithm_version": "porygon.distance.v1",
+        "profile_id": "aefc1a4b-e512-47b4-aa1a-ae637d52569c",
+        "profile_version": 2,
+        "score_band": "baseline_like",
+        "total_score": 0.109600311533
+      },
+      "evidence_id": "ede3c5fc-7209-45d2-925e-6e4435d4f560",
+      "evidence_type": "behavioural_distance",
+      "incident_id": "8a7ab6f9-bcce-4707-8d0d-ccaf95845dda",
+      "occurred_at": "2026-12-18T23:16:00Z",
+      "rule_id": null,
+      "sequence_no": 23,
+      "source_id": "e353f688-836c-4abe-b565-1a540f95cc9e",
+      "source_type": "anomaly_score",
+      "summary": "Observed behavioural distance was 0.110 (baseline_like)."
+    }
+  ]
+}
