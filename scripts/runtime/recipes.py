@@ -1599,3 +1599,75 @@ for _key, _recipe in BATCH13_RECIPES.items():
     RECIPES[_key] = {**_recipe, "egress_sink": True, "scenario_plan": BATCH13_PLAN_FILE, "plan_key": _key}
 del _key, _recipe
 BATCH13_COREUTILS: list[str] = []
+
+# Batch 14: 30 more new images from the same download (artifacts/runtime-batch11-14), none in an
+# earlier batch by digest or software version, run exactly as batches 12 and 13 (learning-only
+# pass, a per-image plan with its own "slots", workload and egress sink), with the same attack
+# kinds and test mix. Several tags were reserves of earlier batches that never ran; their earlier
+# keys still belong to those batches, so they get a "-b14" key here. Each recipe is the same earlier
+# recipe its family already used, with only the tag (and, where the image has no curl, the health
+# command) changed. Two unused downloads are left out: bkimminich/juice-shop:v14.5.1 has no shell
+# and mariadb:10.8 never became healthy in batch 13's check.
+BATCH14_PLAN_FILE = "batch14-scenario-plan.json"
+BATCH14_RECIPES = {
+    "nginx-1.15": _from("nginx-1.22", "nginx:1.15", health=_TCP_HTTP_HEALTH),  # no curl, as in nginx 1.16 and 1.17
+    "nginx-1.19": _from("nginx-1.22", "nginx:1.19"),
+    "nginx-1.25-b14": _from("nginx-1.22", "nginx:1.25"),
+    "httpd-2.4.41-b14": _from("httpd-2.4.54", "httpd:2.4.41"),
+    "httpd-2.4.51": _from("httpd-2.4.54", "httpd:2.4.51"),
+    "httpd-2.4.63": _from("httpd-2.4.54", "httpd:2.4.63"),
+    "caddy-2.7": _from("caddy-2.6", "caddy:2.7"),
+    "mariadb-10.10": _from("mariadb-10.6", "mariadb:10.10"),
+    "mariadb-11.1": _from("mariadb-11.0", "mariadb:11.1"),
+    "mariadb-11.7": _from("mariadb-11.0", "mariadb:11.7"),
+    "mysql-8.2-b14": _from("percona-8.0", "mysql:8.2"),
+    "mysql-9.0": _from("percona-8.0", "mysql:9.0"),
+    "pgvector-pg12": _from("pgvector-pg18", "pgvector/pgvector:pg12"),
+    "pgvector-pg15-b14": _from("pgvector-pg18", "pgvector/pgvector:pg15"),
+    "timescaledb-pg13": _from("timescaledb-pg16", "timescale/timescaledb:latest-pg13"),
+    "emqx-5.1-b14": _from("emqx-b9", "emqx/emqx:5.1.6"),
+    "emqx-5.2": _from("emqx-b9", "emqx/emqx:5.2.1"),
+    "solr-9.4-b14": _from("solr-8", "solr:9.4"),
+    "solr-9.8": _from("solr-8", "solr:9.8"),
+    "kong-3.5": _from("kong-3.4", "kong:3.5"),
+    "kong-3.9": _from("kong-3.4", "kong:3.9"),
+    "consul-1.14-b14": _from("consul-1.15", "hashicorp/consul:1.14"),
+    "consul-1.17": _from("consul-1.15", "hashicorp/consul:1.17"),
+    "gitea-1.19-b14": _from("gitea-1.21", "gitea/gitea:1.19"),
+    "gitea-1.20": _from("gitea-1.21", "gitea/gitea:1.20"),
+    "forgejo-8": _from("forgejo-9", "codeberg.org/forgejo/forgejo:8"),
+    "grafana-9.5-b14": _from("grafana-10.4", "grafana/grafana:9.5.21"),
+    "grafana-10.0": _from("grafana-10.4", "grafana/grafana:10.0.13"),
+    "wordpress-5.8-b14": _from("wordpress-6.4", "wordpress:5.8"),
+    "wordpress-6.1-b14": _from("wordpress-6.4", "wordpress:6.1"),
+    # reserves
+    "httpd-2.4.55": _from("httpd-2.4.54", "httpd:2.4.55"),
+    "httpd-2.4.56": _from("httpd-2.4.54", "httpd:2.4.56"),
+    "mariadb-10.7-b14": _from("mariadb-10.6", "mariadb:10.7"),
+    "mysql-9.3-b14": _from("percona-8.0", "mysql:9.3"),
+    "emqx-5.4-b14": _from("emqx-b9", "emqx/emqx:5.4.1"),
+    "solr-9.5-b14": _from("solr-8", "solr:9.5"),
+    "consul-1.20-b14": _from("consul-1.15", "hashicorp/consul:1.20"),
+    "grafana-11.6-b14": _from("grafana-10.4", "grafana/grafana:11.6.0"),
+    "httpd-2.4.58": _from("httpd-2.4.54", "httpd:2.4.58"),
+    "httpd-2.4.59-b14": _from("httpd-2.4.54", "httpd:2.4.59"),
+    "httpd-2.4.61": _from("httpd-2.4.54", "httpd:2.4.61"),
+}
+BATCH14_ORDER = [
+    "nginx-1.25-b14", "mariadb-10.10", "grafana-10.0", "pgvector-pg12", "emqx-5.2", "httpd-2.4.51",
+    "mysql-9.0", "gitea-1.20", "kong-3.9", "solr-9.8", "caddy-2.7", "timescaledb-pg13",
+    "consul-1.17", "wordpress-6.1-b14", "forgejo-8", "nginx-1.19", "mariadb-11.1", "emqx-5.1-b14",
+    "httpd-2.4.63", "grafana-9.5-b14", "pgvector-pg15-b14", "kong-3.5", "consul-1.14-b14", "solr-9.4-b14",
+    "mysql-8.2-b14", "gitea-1.19-b14", "wordpress-5.8-b14", "httpd-2.4.41-b14", "nginx-1.15", "mariadb-11.7",
+]
+BATCH14_RESERVES = [
+    "httpd-2.4.55", "httpd-2.4.56", "mariadb-10.7-b14", "mysql-9.3-b14", "emqx-5.4-b14", "solr-9.5-b14",
+    "consul-1.20-b14", "grafana-11.6-b14", "httpd-2.4.58", "httpd-2.4.59-b14", "httpd-2.4.61",
+]
+assert not set(BATCH14_RECIPES) & set(RECIPES), set(BATCH14_RECIPES) & set(RECIPES)
+assert set(BATCH14_ORDER) | set(BATCH14_RESERVES) == set(BATCH14_RECIPES)
+assert len(BATCH14_ORDER) == 30 and len(set(BATCH14_ORDER)) == 30
+for _key, _recipe in BATCH14_RECIPES.items():
+    RECIPES[_key] = {**_recipe, "egress_sink": True, "scenario_plan": BATCH14_PLAN_FILE, "plan_key": _key}
+del _key, _recipe
+BATCH14_COREUTILS: list[str] = []
